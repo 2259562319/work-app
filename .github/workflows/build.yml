@@ -13,32 +13,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Build with Script
+        run: bash build.sh
         
-      - name: Create Project Files
-        run: |
-          mkdir -p app/src/main/java/com/example/webview
-          mkdir -p app/src/main/assets
-          
-          echo 'include ":app"' > settings.gradle
-          
-          # 这里换成了阿里云的 Maven 镜像，大幅加速下载
-          echo 'buildscript { repositories { maven { url "https://maven.aliyun.com/repository/google" }; maven { url "https://maven.aliyun.com/repository/public" } } dependencies { classpath "com.android.tools.build:gradle:8.2.2" } } allprojects { repositories { maven { url "https://maven.aliyun.com/repository/google" }; maven { url "https://maven.aliyun.com/repository/public" } } }' > build.gradle
-          
-          echo 'apply plugin: "com.android.application"; android { namespace "com.example.webview"; compileSdk 34; defaultConfig { applicationId "com.example.webview"; minSdk 21; targetSdk 34 } }' > app/build.gradle
-          
-          echo '<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="工时记账" android:theme="@android:style/Theme.NoTitleBar"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity></application></manifest>' > app/src/main/AndroidManifest.xml
-          
-          echo 'package com.example.webview; import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.webkit.WebSettings; public class MainActivity extends Activity { @Override protected void onCreate(Bundle savedInstanceState) { super.onCreate(savedInstanceState); WebView webView = new WebView(this); WebSettings s = webView.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); webView.loadUrl("file:///android_asset/index.html"); setContentView(webView); } }' > app/src/main/java/com/example/webview/MainActivity.java
-          
-      - name: Build with Gradle
-        run: |
-          # 强制使用腾讯云的 Gradle 下载源
-          gradle wrapper --gradle-version 8.2.2
-          sed -i 's|distributionUrl=.*|distributionUrl=https\\://mirrors.cloud.tencent.com/gradle/gradle-8.2.2-bin.zip|' gradle/wrapper/gradle-wrapper.properties
-          ./gradlew assembleDebug
-          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
