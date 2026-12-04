@@ -4,6 +4,9 @@ set -e
 mkdir -p app/src/main/java/com/example/webview
 mkdir -p app/src/main/assets
 
+# 关键一步：把网页塞进安卓文件夹
+cp index.html app/src/main/assets/
+
 echo "include ':app'" > settings.gradle
 
 cat > build.gradle << 'GRADLE'
@@ -65,5 +68,4 @@ public class MainActivity extends Activity {
 }
 JAVA
 
-# 使用系统自带的 Gradle 构建
 gradle assembleDebug
