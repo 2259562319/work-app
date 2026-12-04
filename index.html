@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
     <title>工时记账</title>
     <style>
-        /* 高级灰白配色系统 */
         :root {
             --bg: #F4F5F7;
             --card-bg: #FFFFFF;
@@ -14,13 +14,12 @@
             --text-main: #1C1C1E;
             --text-sub: #8E8E93;
             --border: #E5E5EA;
-            --safe-top: env(safe-area-inset-top, 44px); /* 适配刘海屏 */
+            --safe-top: env(safe-area-inset-top, 44px);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         
         body { background: var(--bg); color: var(--text-main); padding-bottom: 100px; }
         
-        /* 顶部区域 */
         .header { padding: calc(var(--safe-top) + 20px) 20px 20px; background: var(--card-bg); border-radius: 0 0 24px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 20px;}
         .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;}
         .title { font-size: 18px; font-weight: 600; letter-spacing: -0.5px;}
@@ -36,7 +35,6 @@
         .stat-val { font-size: 18px; font-weight: 700; color: var(--text-main); }
         .stat-lbl { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
 
-        /* 日历区域 */
         .calendar { margin: 0 16px 20px; background: var(--card-bg); border-radius: 16px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .cal-title { font-weight: 600; font-size: 16px; }
@@ -48,7 +46,6 @@
         .cal-day.is-rest { background: rgba(255, 59, 48, 0.1); color: var(--danger); font-weight: 700; }
         .cal-day.today { border: 1px solid var(--primary); }
 
-        /* 列表 */
         .list-section { margin: 0 16px; }
         .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; padding-left: 4px; color: var(--text-main);}
         .record-item { background: var(--card-bg); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
@@ -58,10 +55,8 @@
         .rec-right { font-size: 18px; font-weight: 700; color: var(--text-main); }
         .rec-right span { font-size: 13px; color: var(--text-sub); font-weight: 500;}
 
-        /* 底部加号 */
         .fab { position: fixed; bottom: 30px; right: 20px; width: 56px; height: 56px; background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 28px; box-shadow: 0 8px 20px rgba(22, 119, 255, 0.3); border: none; z-index: 10; }
 
-        /* 底部抽屉 */
         .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 20; display: none; opacity: 0; transition: opacity 0.3s; }
         .overlay.show { display: block; opacity: 1; }
         .sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--card-bg); border-radius: 24px 24px 0 0; padding: 24px; z-index: 30; transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; }
@@ -133,7 +128,6 @@
 
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
 
-    <!-- 记账面板 -->
     <div class="sheet" id="recordSheet">
         <div class="sheet-header">
             <div class="sheet-title">记一笔</div>
@@ -176,7 +170,6 @@
         <button class="btn-submit" onclick="saveRecord()">保存记录</button>
     </div>
 
-    <!-- 设置面板 -->
     <div class="sheet" id="settingsSheet">
         <div class="sheet-header">
             <div class="sheet-title">基础设置</div>
