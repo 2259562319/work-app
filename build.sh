@@ -1,8 +1,10 @@
 #!/bin/bash
 set -e
 
+# 创建目录
 mkdir -p app/src/main/java/com/example/webview
 mkdir -p app/src/main/assets
+mkdir -p app/src/main/res/drawable
 
 cp index.html app/src/main/assets/
 
@@ -33,10 +35,21 @@ android {
 }
 APPGRADLE
 
+# 注入自定义矢量图标 (蓝色时钟)
+cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1677FF" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,24c-16.54,0 -30,13.46 -30,30s13.46,30 30,30s30,-13.46 30,-30S70.54,24 54,24zM54,78c-13.23,0 -24,-10.77 -24,-24s10.77,-24 24,-24s24,10.77 24,24S67.23,78 54,78z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M57,40h-6v18l14.25,8.55l3,-4.95L57,55.5z"/>
+</vector>
+SVG
+
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="工时记账" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <application android:label="工时记账" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -57,6 +70,7 @@ import android.graphics.Color;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.os.Build;
 
 public class MainActivity extends Activity {
     @Override
@@ -69,10 +83,15 @@ public class MainActivity extends Activity {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
 
+        // 适配暗黑模式状态栏字体
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+        
         window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         );
 
         WebView webView = new WebView(this);
@@ -80,9 +99,17 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         
-        webView.setBackgroundColor(Color.WHITE);
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // 允许跨域请求（用于导出功能）
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
         
+        // 强制深色模式兼容
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            s.setForceDark(WebSettings.FORCE_DARK_AUTO);
+        }
+
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
     }
