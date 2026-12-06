@@ -6,137 +6,195 @@
     <meta name="color-scheme" content="light dark">
     <title>安心工时</title>
     <style>
-        /* 真正的液态玻璃：更亮的背景和深度的模糊 */
+        /* 核心：深邃流动极光背景 */
         :root {
-            --bg-grad: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-            --glass-bg: rgba(255, 255, 255, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.9);
-            --text: #1d1d1f; --text-sub: #666;
-            --primary: #007aff; --danger: #ff3b30;
-            --safe-top: env(safe-area-inset-top, 44px); --safe-bottom: env(safe-area-inset-bottom, 20px);
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-grad: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
-                --glass-bg: rgba(20, 20, 20, 0.65);
-                --glass-border: rgba(255, 255, 255, 0.15);
-                --text: #fff; --text-sub: #aaa;
-                --primary: #0a84ff; --danger: #ff453a;
-            }
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent;}
-        body { 
-            background: var(--bg-grad);
-            background-attachment: fixed;
-            color: var(--text); padding-bottom: 100px; min-height: 100vh;
+            --text: #1d1d1f; 
+            --text-sub: #555;
+            --primary: #007aff; 
+            --danger: #ff3b30;
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-border-top: rgba(255, 255, 255, 0.9);
+            --glass-border-side: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.2);
+            --safe-top: env(safe-area-inset-top, 44px); 
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
         
-        /* 核心：真正具有高光质感的玻璃 */
-        .glass {
-            background: var(--glass-bg);
-            backdrop-filter: blur(30px) saturate(180%); 
-            -webkit-backdrop-filter: blur(30px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.8);
-            border-radius: 24px;
+        /* 暗黑模式：更纯粹的赛博玻璃 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text: #ffffff; 
+                --text-sub: #a1a1aa;
+                --primary: #0a84ff; 
+                --danger: #ff453a;
+                --glass-bg: rgba(20, 20, 25, 0.5);
+                --glass-border-top: rgba(255, 255, 255, 0.35);
+                --glass-border-side: rgba(255, 255, 255, 0.1);
+                --glass-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+            }
         }
 
-        .page { display: none; animation: fadeIn 0.3s ease; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
+        
+        body { 
+            /* 高级流体渐变背景 */
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text); 
+            padding-bottom: 100px; 
+            min-height: 100vh;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1c1c1e);
+                background-size: 400% 400%;
+                animation: gradientBG 20s ease infinite;
+            }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 真·液态玻璃卡片 */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(200%); 
+            -webkit-backdrop-filter: blur(25px) saturate(200%);
+            /* 用多层边框模拟玻璃高光和侧边折射 */
+            border: 1px solid var(--glass-border-side);
+            border-top: 1.5px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-top);
+            box-shadow: var(--glass-shadow);
+            border-radius: 28px;
+        }
+
+        .page { display: none; animation: fadeIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
         .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
         .header { padding: calc(var(--safe-top) + 16px) 20px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
-        .header-title { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+        .header-title { font-size: 26px; font-weight: 900; letter-spacing: -1px; text-shadow: 0 2px 10px rgba(0,0,0,0.05); }
 
         /* 首页卡片 */
-        .hero { margin: 0 16px 16px; padding: 24px; text-align: center; position: relative; }
-        .hero-label { font-size: 14px; color: var(--text-sub); font-weight: 700; margin-bottom: 8px;}
-        .hero-amount { font-size: 52px; font-weight: 900; letter-spacing: -2px; display: flex; justify-content: center; align-items: baseline; }
-        .hero-amount span { font-size: 22px; margin-right: 6px; }
-        .stats-grid { display: flex; margin-top: 24px; border-top: 1px solid var(--glass-border); padding-top: 16px; }
-        .stat-item { flex: 1; text-align: center; border-right: 1px solid var(--glass-border); }
+        .hero { margin: 0 16px 20px; padding: 28px 24px; text-align: center; position: relative; overflow: hidden;}
+        /* 玻璃反光特效 */
+        .hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 60%);
+            transform: rotate(30deg); pointer-events: none;
+        }
+        .hero-label { font-size: 14px; color: var(--text-sub); font-weight: 800; margin-bottom: 8px; letter-spacing: 1px;}
+        .hero-amount { font-size: 56px; font-weight: 900; letter-spacing: -2px; display: flex; justify-content: center; align-items: baseline; position: relative; z-index: 1;}
+        .hero-amount span { font-size: 24px; margin-right: 6px; font-weight: 700;}
+        
+        .stats-grid { display: flex; margin-top: 24px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 20px; position: relative; z-index: 1;}
+        .stat-item { flex: 1; text-align: center; border-right: 1px solid rgba(128,128,128,0.2); }
         .stat-item:last-child { border-right: none; }
-        .stat-val { font-size: 20px; font-weight: 800; }
-        .stat-lbl { font-size: 12px; color: var(--text-sub); margin-top: 4px; font-weight: 600;}
+        .stat-val { font-size: 22px; font-weight: 900; }
+        .stat-lbl { font-size: 12px; color: var(--text-sub); margin-top: 4px; font-weight: 700;}
 
         /* 日历 */
-        .calendar { margin: 0 16px 16px; padding: 16px; }
-        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .cal-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-        .cal-day-name { font-size: 12px; color: var(--text-sub); font-weight: 700; margin-bottom: 8px;}
-        .cal-day { height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; font-size: 16px; font-weight: 600; }
-        .cal-day.has-record { background: rgba(0, 122, 255, 0.2); color: var(--primary); font-weight: 900; }
-        .cal-day.is-rest { background: rgba(255, 59, 48, 0.15); color: var(--danger); font-weight: 900; }
-        .cal-day.today { border: 2px solid var(--primary); }
+        .calendar { margin: 0 16px 20px; padding: 20px; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .cal-btn { 
+            background: var(--glass-bg); border: 1px solid var(--glass-border-top); 
+            width: 38px; height: 38px; border-radius: 50%; color: var(--text); font-weight: 900; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); font-size: 14px;
+        }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+        .cal-day-name { font-size: 13px; color: var(--text-sub); font-weight: 800; margin-bottom: 8px;}
+        .cal-day { height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-size: 16px; font-weight: 700; border: 1px solid transparent; transition: 0.2s;}
+        .cal-day.has-record { background: rgba(0, 122, 255, 0.25); color: var(--primary); border-color: rgba(0, 122, 255, 0.4); box-shadow: 0 4px 10px rgba(0,122,255,0.1);}
+        .cal-day.is-rest { background: rgba(255, 59, 48, 0.2); color: var(--danger); border-color: rgba(255, 59, 48, 0.3);}
+        .cal-day.today { border: 1.5px solid var(--primary); box-shadow: inset 0 0 10px rgba(0,122,255,0.2);}
 
         /* 列表 */
         .list-section { margin: 0 16px; }
-        .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; padding-left: 4px; }
-        .record-item { padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title { font-size: 20px; font-weight: 900; margin-bottom: 16px; padding-left: 6px; }
+        .record-item { padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .rec-left { display: flex; flex-direction: column; gap: 6px; }
-        .rec-date { font-size: 16px; font-weight: 800; }
-        .rec-desc { font-size: 13px; color: var(--text-sub); font-weight: 500;}
-        .rec-right { font-size: 22px; font-weight: 900; color: var(--primary); }
-        .rec-right span { font-size: 13px; color: var(--text-sub); font-weight: 600;}
+        .rec-date { font-size: 17px; font-weight: 900; }
+        .rec-desc { font-size: 14px; color: var(--text-sub); font-weight: 600;}
+        .rec-right { font-size: 24px; font-weight: 900; color: var(--primary); text-shadow: 0 2px 10px rgba(0,122,255,0.2);}
+        .rec-right span { font-size: 14px; color: var(--text-sub); font-weight: 700;}
 
         /* 底部导航 */
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; padding-bottom: var(--safe-bottom); z-index: 100; border-top: 1px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); }
-        .tab-item { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--text-sub); font-size: 12px; font-weight: 700; }
-        .tab-item.active { color: var(--primary); }
-        .tab-icon { font-size: 24px; margin-bottom: 4px; }
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; padding-bottom: var(--safe-bottom); z-index: 100; 
+            background: var(--glass-bg); backdrop-filter: blur(30px) saturate(200%); -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border-top: 1px solid var(--glass-border-top); box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
+        }
+        .tab-item { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--text-sub); font-size: 12px; font-weight: 800; transition: 0.2s;}
+        .tab-item.active { color: var(--primary); transform: translateY(-2px);}
+        .tab-icon { font-size: 24px; margin-bottom: 4px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));}
 
-        .fab { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: 20px; width: 64px; height: 64px; background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 36px; box-shadow: 0 10px 25px rgba(0, 122, 255, 0.4); border: none; z-index: 50; }
+        /* 悬浮按钮 */
+        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 64px; height: 64px; 
+            background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 36px; 
+            box-shadow: 0 12px 30px rgba(0, 122, 255, 0.5), inset 0 2px 4px rgba(255,255,255,0.4); border: none; z-index: 50; transition: transform 0.2s;}
+        .fab:active { transform: scale(0.9) rotate(90deg); }
         
         /* 弹窗 */
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(5px);}
         .overlay.show { display: block; opacity: 1; }
-        .sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--glass-bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border-radius: 30px 30px 0 0; padding: 24px; z-index: 300; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1); max-height: 90vh; overflow-y: auto; padding-bottom: calc(24px + var(--safe-bottom)); border-top: 1px solid var(--glass-border);}
+        .sheet { position: fixed; bottom: -100%; left: 0; width: 100%; 
+            background: var(--glass-bg); backdrop-filter: blur(40px) saturate(200%); -webkit-backdrop-filter: blur(40px) saturate(200%); 
+            border-radius: 36px 36px 0 0; padding: 24px; z-index: 300; transition: bottom 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); 
+            max-height: 92vh; overflow-y: auto; padding-bottom: calc(24px + var(--safe-bottom)); 
+            border-top: 1.5px solid var(--glass-border-top); border-left: 1px solid var(--glass-border-side); border-right: 1px solid var(--glass-border-side);
+            box-shadow: 0 -20px 40px rgba(0,0,0,0.1);
+        }
         .sheet.show { bottom: 0; }
-        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .sheet-title { font-size: 22px; font-weight: 900; }
-        .close-btn { background: rgba(0,0,0,0.1); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-size: 18px; font-weight: bold;}
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .sheet-title { font-size: 24px; font-weight: 900; letter-spacing: -0.5px;}
+        .close-btn { background: rgba(128,128,128,0.15); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-size: 18px; font-weight: bold;}
 
         /* 表单 */
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 14px; color: var(--text-sub); margin-bottom: 8px; font-weight: 700;}
-        .input { width: 100%; padding: 16px; border: 1px solid var(--glass-border); border-radius: 16px; font-size: 16px; color: var(--text); background: rgba(255,255,255,0.3); outline: none; font-weight: 600;}
-        .input:focus { border-color: var(--primary); background: rgba(255,255,255,0.6); }
+        .form-group label { display: block; font-size: 14px; color: var(--text-sub); margin-bottom: 8px; font-weight: 800;}
+        .input { width: 100%; padding: 16px; border: 1px solid var(--glass-border-side); border-top: 1px solid var(--glass-border-top); border-radius: 16px; font-size: 16px; color: var(--text); background: rgba(128,128,128,0.1); outline: none; font-weight: 700; box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);}
+        .input:focus { border-color: var(--primary); background: rgba(128,128,128,0.15); box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);}
 
-        .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
-        .shift-btn { flex: 1; padding: 14px 0; border-radius: 14px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.3); font-size: 15px; font-weight: 700; color: var(--text-sub); }
-        .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); }
-        .shift-btn.active[data-type="夜班"] { background: #5856d6; color: white; border-color: #5856d6; }
-        .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
+        .shift-selector { display: flex; gap: 12px; margin-bottom: 24px; }
+        .shift-btn { flex: 1; padding: 16px 0; border-radius: 16px; border: 1px solid var(--glass-border-side); background: rgba(128,128,128,0.1); font-size: 15px; font-weight: 800; color: var(--text-sub); transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
+        .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 8px 20px rgba(0,122,255,0.3);}
+        .shift-btn.active[data-type="夜班"] { background: #5856d6; color: white; border-color: #5856d6; box-shadow: 0 8px 20px rgba(88,86,214,0.3);}
+        .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); box-shadow: 0 8px 20px rgba(255,59,48,0.3);}
 
-        .hours-control { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.3); border-radius: 16px; padding: 4px; border: 1px solid var(--glass-border); }
-        .hours-btn { width: 48px; height: 48px; border-radius: 12px; border: none; background: rgba(255,255,255,0.6); font-size: 24px; font-weight: bold; color: var(--text); }
-        .hours-value { font-size: 28px; font-weight: 900; border: none; background: none; text-align: center; width: 80px; color: var(--text); }
+        .hours-control { display: flex; align-items: center; justify-content: space-between; background: rgba(128,128,128,0.1); border-radius: 16px; padding: 6px; border: 1px solid var(--glass-border-side); box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);}
+        .hours-btn { width: 50px; height: 50px; border-radius: 12px; border: 1px solid var(--glass-border-top); background: var(--glass-bg); font-size: 26px; font-weight: bold; color: var(--text); box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
+        .hours-value { font-size: 30px; font-weight: 900; border: none; background: none; text-align: center; width: 80px; color: var(--text); }
 
-        .live-calc { background: rgba(0, 122, 255, 0.1); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px dashed rgba(0, 122, 255, 0.4);}
-        .calc-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 10px; color: var(--text); font-weight: 600;}
+        /* 计算区域 */
+        .live-calc { background: rgba(0, 122, 255, 0.1); border-radius: 20px; padding: 20px; margin-bottom: 24px; border: 1px solid rgba(0, 122, 255, 0.2); box-shadow: inset 0 0 20px rgba(0,122,255,0.05);}
+        .calc-row { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 12px; color: var(--text); font-weight: 700;}
         .calc-row.minus { color: var(--danger); }
-        .calc-row.total { font-size: 22px; font-weight: 900; color: var(--primary); margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0, 122, 255, 0.3); margin-bottom: 0; }
+        .calc-row.total { font-size: 24px; font-weight: 900; color: var(--primary); margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(0,122,255,0.3); margin-bottom: 0; }
         
-        .btn-submit { width: 100%; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 16px; font-size: 18px; font-weight: 800; margin-top: 10px; }
+        .btn-submit { width: 100%; padding: 20px; background: var(--primary); color: white; border: none; border-radius: 18px; font-size: 18px; font-weight: 900; margin-top: 10px; box-shadow: 0 10px 25px rgba(0,122,255,0.3); transition: 0.2s;}
+        .btn-submit:active { transform: scale(0.98); }
 
-        /* 修复溢出的设置列表 */
-        .settings-list { margin: 16px; overflow: hidden; padding: 0 16px; }
-        .setting-item { padding: 16px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); font-size: 16px; font-weight: 700; }
+        /* 设置列表 */
+        .settings-list { margin: 16px; padding: 0 20px; }
+        .setting-item { padding: 20px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 16px; font-weight: 800; }
         .setting-item:last-child { border-bottom: none; }
-        .setting-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 800; outline: none; width: 100px; }
+        .setting-item input { text-align: right; border: none; background: transparent; font-size: 20px; color: var(--primary); font-weight: 900; outline: none; width: 100px; }
         
-        /* 修复：强制两行布局，绝不溢出 */
-        .rule-item { padding: 16px 0; border-bottom: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px; }
+        /* 规则列表上下排布 */
+        .rule-item { padding: 20px 0; border-bottom: 1px solid rgba(128,128,128,0.15); display: flex; flex-direction: column; gap: 16px; }
         .rule-item:last-child { border-bottom: none; }
-        .rule-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .rule-top input[type="text"] { flex: 1; border: none; background: transparent; color: var(--text); font-size: 16px; font-weight: 700; outline: none;}
-        .rule-top input[type="number"] { width: 100px; border: none; background: transparent; color: var(--danger); font-size: 18px; font-weight: 800; text-align: right; outline: none;}
-        .rule-bottom { display: flex; gap: 10px; }
-        .rule-bottom select { flex: 1; padding: 10px; border: 1px solid var(--glass-border); border-radius: 10px; background: rgba(255,255,255,0.4); color: var(--primary); font-size: 14px; font-weight: 700; outline: none;}
-        .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;}
+        .rule-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .rule-top input[type="text"] { flex: 1; border: none; background: transparent; color: var(--text); font-size: 18px; font-weight: 900; outline: none;}
+        .rule-top input[type="number"] { width: 110px; border: none; background: transparent; color: var(--danger); font-size: 20px; font-weight: 900; text-align: right; outline: none;}
+        .rule-bottom { display: flex; gap: 12px; }
+        .rule-bottom select { flex: 1; padding: 12px; border: 1px solid var(--glass-border-side); border-radius: 12px; background: rgba(128,128,128,0.1); color: var(--primary); font-size: 15px; font-weight: 800; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.02);}
+        .rule-del { background: rgba(255,59,48,0.15); color: var(--danger); border: 1px solid rgba(255,59,48,0.2); padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 800;}
 
-        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
+        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.85); color: white; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
@@ -145,7 +203,7 @@
     <div class="page active" id="page-record">
         <div class="header">
             <div class="header-title">安心工时</div>
-            <button class="icon-btn" style="font-size:26px; border:none; background:none;" onclick="switchTab('settings')">⚙️</button>
+            <button class="icon-btn" style="font-size:28px; border:none; background:none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));" onclick="switchTab('settings')">⚙️</button>
         </div>
         
         <div class="glass hero">
@@ -161,7 +219,7 @@
         <div class="glass calendar">
             <div class="cal-header">
                 <button class="cal-btn" onclick="changeMonth(-1)">◀</button>
-                <div class="cal-title" id="calTitle" style="font-weight:900; font-size:18px;">加载中...</div>
+                <div class="cal-title" id="calTitle" style="font-weight:900; font-size:20px; letter-spacing:-0.5px;">加载中...</div>
                 <button class="cal-btn" onclick="changeMonth(1)">▶</button>
             </div>
             <div class="cal-grid" id="calGrid"></div>
@@ -177,23 +235,23 @@
     <div class="page" id="page-settings">
         <div class="header"><div class="header-title">设置</div></div>
         
-        <div style="padding: 10px 20px; font-size:14px; color:var(--text-sub); font-weight:800; margin-top:10px;">基础参数 (全局生效)</div>
+        <div style="padding: 10px 24px; font-size:15px; color:var(--text-sub); font-weight:900; margin-top:10px;">基础参数 (全局生效)</div>
         <div class="glass settings-list">
             <div class="setting-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="saveSettings()"></div>
             <div class="setting-item"><span>午餐补贴 (元)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
             <div class="setting-item"><span>晚餐补贴 (元)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
         </div>
 
-        <div style="padding: 10px 20px; font-size:14px; color:var(--text-sub); font-weight:800; margin-top:20px; display:flex; justify-content:space-between;">
+        <div style="padding: 10px 24px; font-size:15px; color:var(--text-sub); font-weight:900; margin-top:24px; display:flex; justify-content:space-between;">
             <span>自定义扣款 / 补贴</span>
-            <span style="color:var(--primary); font-weight:800;" onclick="addGlobalRule()">+ 添加</span>
+            <span style="color:var(--primary); font-weight:900;" onclick="addGlobalRule()">+ 添加</span>
         </div>
-        <div class="glass" style="margin:16px; padding: 0 16px;" id="globalRulesList"></div>
+        <div class="glass" style="margin:16px; padding: 0 20px;" id="globalRulesList"></div>
 
-        <div style="padding: 20px;">
-            <button class="btn-submit" style="background:rgba(255,255,255,0.4); color:var(--primary); border:1px solid var(--glass-border); font-size:16px;" onclick="backupData()">💾 备份全部数据 (复制)</button>
-            <button class="btn-submit" style="background:rgba(255,255,255,0.4); color:var(--primary); border:1px solid var(--glass-border); font-size:16px; margin-top:12px;" onclick="restoreData()">📥 恢复数据 (粘贴)</button>
-            <button class="btn-submit" style="background:var(--primary); color:white; font-size:16px; margin-top:24px;" onclick="exportData()">📤 导出本月工资单</button>
+        <div style="padding: 24px;">
+            <button class="btn-submit" style="background:rgba(128,128,128,0.1); color:var(--primary); border:1.5px solid var(--glass-border-top); box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-size:16px;" onclick="backupData()">💾 备份全部数据 (复制)</button>
+            <button class="btn-submit" style="background:rgba(128,128,128,0.1); color:var(--primary); border:1.5px solid var(--glass-border-top); box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-size:16px; margin-top:12px;" onclick="restoreData()">📥 恢复数据 (粘贴)</button>
+            <button class="btn-submit" style="font-size:16px; margin-top:24px;" onclick="exportData()">📤 导出本月工资单</button>
         </div>
     </div>
 
@@ -247,10 +305,11 @@
             <div class="calc-row total"><span>当日到手</span><span id="calcTotal">175.00</span></div>
         </div>
         <button class="btn-submit" onclick="saveRecord()">保存记录</button>
-        <button class="btn-submit" style="background:var(--danger); display:none; margin-top:12px;" id="deleteBtn" onclick="deleteCurrentRecord()">删除此记录</button>
+        <button class="btn-submit" style="background:var(--danger); display:none; margin-top:16px; box-shadow: 0 10px 25px rgba(255,59,48,0.3);" id="deleteBtn" onclick="deleteCurrentRecord()">删除此记录</button>
     </div>
 
     <script>
+        // 业务逻辑保持不变
         let appData = JSON.parse(localStorage.getItem('appData')) || {
             settings: { rate: 20, lunch: 15, dinner: 15 },
             globalRules: [
@@ -307,7 +366,7 @@
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
             
             if (monthRecords.length === 0) {
-                listEl.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:40px 0; font-size:16px; font-weight:600;">暂无记录</div>';
+                listEl.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:40px 0; font-size:16px; font-weight:800;">暂无记录</div>';
             } else {
                 monthRecords.forEach(record => {
                     const card = document.createElement('div');
@@ -328,7 +387,6 @@
             updateStatsRecord();
         }
 
-        // 修复核心：如果本月没出勤天数，绝对不扣按月的钱！
         function updateStatsRecord() {
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
@@ -344,7 +402,6 @@
             let ruleDeduction = 0;
             let ruleAllowance = 0;
             
-            // 关键逻辑：只有当月有记录（或出勤）时，才去算按月扣款，防止空月欠钱
             if (monthRecords.length > 0) {
                 appData.globalRules.forEach(rule => {
                     let calcAmount = 0;
@@ -527,7 +584,6 @@
             showToast('参数已更新');
         }
 
-        // 彻底修复布局，采用上下两层结构，绝不溢出屏幕
         function renderGlobalRules() {
             const list = document.getElementById('globalRulesList');
             list.innerHTML = '';
@@ -617,13 +673,11 @@
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => a.date.localeCompare(b.date));
             if (monthRecords.length === 0) return showToast('本月暂无记录');
             let exportText = `【${currentYear}年${currentMonth+1}月】工资单\n`;
-            let total = 0;
             monthRecords.forEach(r => {
                 let line = `${r.date} | ${r.shift} | ${r.hours}h`;
                 if(r.note) line += ` | 备注:${r.note}`;
                 line += ` | 实发:${r.total.toFixed(2)}元`;
                 exportText += line + '\n';
-                total += r.total;
             });
 
             navigator.clipboard.writeText(exportText).then(() => {
