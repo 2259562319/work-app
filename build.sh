@@ -25,18 +25,17 @@ allprojects {
 }
 GRADLE
 
-# 核心：解密固定签名，并增加版本号，防止系统拒绝覆盖
 cat > app/build.gradle << 'APPGRADLE'
 apply plugin: 'com.android.application'
 android {
     namespace 'com.example.webview'
     compileSdk 34
     defaultConfig { 
-        applicationId "com.example.webview"; 
-        minSdk 21; 
-        targetSdk 34 
-        versionCode 2
-        versionName "2.0.0"
+        applicationId "com.example.webview"
+        minSdk 21
+        targetSdk 34
+        versionCode 5
+        versionName "3.0.0"
     }
     signingConfigs {
         release {
@@ -57,7 +56,6 @@ android {
 }
 APPGRADLE
 
-# 自动生成固定签名的密钥文件
 keytool -genkey -v -keystore my_release.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" || true
 
 cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
@@ -73,7 +71,7 @@ SVG
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="工时记账" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <application android:label="安心工时" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
