@@ -4,158 +4,162 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <title>工时记账</title>
+    <title>安心工时</title>
     <style>
+        /* 液态玻璃核心 CSS */
         :root {
-            --bg: #F4F5F7; --card: #FFFFFF; --primary: #1677FF; --primary-light: rgba(22, 119, 255, 0.1);
-            --danger: #FF3B30; --danger-light: rgba(255, 59, 48, 0.1);
-            --text: #1C1C1E; --text-sub: #8E8E93; --border: #E5E5EA;
+            --bg1: #a1c4fd; --bg2: #c2e9fb; --bg3: #fbc2eb;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text: #1d1d1f; --text-sub: #86868b;
+            --primary: #007aff; --danger: #ff3b30;
             --safe-top: env(safe-area-inset-top, 44px); --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --text-sub: #98989D; --border: #38383A;
-                --primary-light: rgba(10, 132, 255, 0.15); --danger-light: rgba(255, 69, 58, 0.15);
+                --bg1: #0f2027; --bg2: #203a43; --bg3: #2c5364;
+                --glass-bg: rgba(30, 30, 30, 0.6);
+                --glass-border: rgba(255, 255, 255, 0.1);
+                --text: #f5f5f7; --text-sub: #98989d;
+                --primary: #0a84ff; --danger: #ff453a;
             }
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
-        body { background: var(--bg); color: var(--text); padding-bottom: 100px; transition: background 0.3s, color 0.3s; overflow-x: hidden;}
-        .page { display: none; animation: fadeIn 0.2s ease; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
+        body { 
+            background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            color: var(--text); padding-bottom: 100px; min-height: 100vh;
+            transition: color 0.3s;
+        }
+        @keyframes gradientBG { 0% {background-position: 0% 50%;} 50% {background-position: 100% 50%;} 100% {background-position: 0% 50%;} }
+        
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            border-radius: 24px;
+        }
+
+        .page { display: none; animation: fadeIn 0.3s ease; }
         .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .header { padding: calc(var(--safe-top) + 16px) 20px 16px; background: var(--card); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--border); }
-        .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
-        .icon-btn { background: none; border: none; font-size: 20px; color: var(--text); padding: 4px; }
-        
-        .hero { padding: 24px 20px 16px; background: var(--card); border-radius: 0 0 24px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 16px;}
-        .hero-label { font-size: 13px; color: var(--text-sub); font-weight: 500; display: flex; align-items: center; justify-content: space-between;}
-        .hero-amount { font-size: 44px; font-weight: 800; letter-spacing: -2px; margin-top: 4px; display: flex; align-items: baseline; margin-bottom: 8px;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { padding: calc(var(--safe-top) + 16px) 20px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
+        .header-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+
+        /* 首页卡片 */
+        .hero { margin: 0 16px 16px; padding: 24px; text-align: center; position: relative; }
+        .hero-label { font-size: 13px; color: var(--text-sub); font-weight: 600; margin-bottom: 8px;}
+        .hero-amount { font-size: 48px; font-weight: 800; letter-spacing: -2px; display: flex; justify-content: center; align-items: baseline; }
         .hero-amount span { font-size: 20px; margin-right: 4px; }
-        
-        /* 本月专项账单入口 */
-        .monthly-bill-btn { display: inline-flex; align-items: center; background: var(--bg); color: var(--text-sub); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; margin-bottom: 16px; cursor: pointer;}
-        
-        .stats-grid { display: flex; border-top: 1px solid var(--border); padding-top: 16px; }
-        .stat-item { flex: 1; text-align: center; border-right: 1px solid var(--border); }
+        .stats-grid { display: flex; margin-top: 20px; border-top: 1px solid var(--glass-border); padding-top: 16px; }
+        .stat-item { flex: 1; text-align: center; border-right: 1px solid var(--glass-border); }
         .stat-item:last-child { border-right: none; }
-        .stat-val { font-size: 17px; font-weight: 700; }
-        .stat-lbl { font-size: 11px; color: var(--text-sub); margin-top: 4px; }
-        
-        .calendar { margin: 0 16px 20px; background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .stat-val { font-size: 18px; font-weight: 700; }
+        .stat-lbl { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+
+        /* 日历 */
+        .calendar { margin: 0 16px 16px; padding: 16px; }
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .cal-title { font-weight: 600; font-size: 16px; }
-        .cal-btn { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 10px; color: var(--text); font-weight: 600; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-        .cal-day-name { font-size: 12px; color: var(--text-sub); font-weight: 500; margin-bottom: 6px;}
-        .cal-day { height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 15px; font-weight: 500; color: var(--text);}
-        .cal-day.has-record { background: var(--primary-light); color: var(--primary); font-weight: 700; }
-        .cal-day.is-rest { background: var(--danger-light); color: var(--danger); font-weight: 700; }
+        .cal-btn { background: rgba(255,255,255,0.3); border: none; width: 32px; height: 32px; border-radius: 50%; color: var(--text); font-weight: 600; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .cal-day-name { font-size: 12px; color: var(--text-sub); font-weight: 500; margin-bottom: 8px;}
+        .cal-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 15px; font-weight: 500; }
+        .cal-day.has-record { background: rgba(0, 122, 255, 0.15); color: var(--primary); font-weight: 700; }
+        .cal-day.is-rest { background: rgba(255, 59, 48, 0.1); color: var(--danger); font-weight: 700; }
         .cal-day.today { border: 1px solid var(--primary); }
-        
+
+        /* 列表 */
         .list-section { margin: 0 16px; }
-        .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; padding-left: 4px; }
-        .record-item { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-        .rec-left { display: flex; flex-direction: column; gap: 4px; }
-        .rec-date { font-size: 15px; font-weight: 600; }
+        .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; padding-left: 4px; }
+        .record-item { padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .rec-left { display: flex; flex-direction: column; gap: 6px; }
+        .rec-date { font-size: 16px; font-weight: 700; }
         .rec-desc { font-size: 13px; color: var(--text-sub); }
-        .rec-right { font-size: 18px; font-weight: 700; color: var(--text); }
-        .rec-right span { font-size: 13px; color: var(--text-sub); font-weight: 500;}
-        
-        .chart-container { margin: 16px; background: var(--card); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-        .donut-chart { width: 160px; height: 160px; border-radius: 50%; position: relative; margin-bottom: 24px; }
-        .donut-inner { position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px; background: var(--card); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-        .donut-inner-label { font-size: 12px; color: var(--text-sub); }
-        .donut-inner-val { font-size: 24px; font-weight: 800; }
-        .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
-        .legend-item { display: flex; align-items: center; font-size: 13px; font-weight: 500; }
-        .legend-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
-        
-        .settings-list { margin: 16px; background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-        .setting-item { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 500; }
-        .setting-item:last-child { border-bottom: none; }
-        .setting-item input { text-align: right; border: none; background: transparent; font-size: 16px; color: var(--primary); font-weight: 600; outline: none; width: 120px; }
-        
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--border); z-index: 100; }
-        .tab-item { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--text-sub); font-size: 11px; font-weight: 500; transition: 0.2s; }
+        .rec-right { font-size: 20px; font-weight: 800; color: var(--primary); }
+        .rec-right span { font-size: 12px; color: var(--text-sub); font-weight: 500;}
+
+        /* 底部导航 */
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; padding-bottom: var(--safe-bottom); z-index: 100; border-top: 1px solid var(--glass-border); background: var(--glass-bg); backdrop-filter: blur(20px); }
+        .tab-item { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--text-sub); font-size: 11px; font-weight: 600; }
         .tab-item.active { color: var(--primary); }
-        .tab-icon { font-size: 20px; margin-bottom: 2px; }
+        .tab-icon { font-size: 22px; margin-bottom: 4px; }
+
+        /* 悬浮按钮 */
+        .fab { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4); border: none; z-index: 50; }
         
-        .fab { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: 20px; width: 56px; height: 56px; background: var(--primary); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 28px; box-shadow: 0 8px 20px rgba(22, 119, 255, 0.3); border: none; z-index: 50; transition: transform 0.2s; }
-        .fab:active { transform: scale(0.9); }
-        
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(4px); }
+        /* 弹窗与抽屉 */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); z-index: 200; display: none; opacity: 0; transition: opacity 0.3s; }
         .overlay.show { display: block; opacity: 1; }
-        .sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--card); border-radius: 24px 24px 0 0; padding: 24px; z-index: 300; transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; padding-bottom: calc(24px + var(--safe-bottom)); }
+        .sheet { position: fixed; bottom: -100%; left: 0; width: 100%; background: var(--glass-bg); backdrop-filter: blur(30px); border-radius: 30px 30px 0 0; padding: 24px; z-index: 300; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1); max-height: 90vh; overflow-y: auto; padding-bottom: calc(24px + var(--safe-bottom)); border-top: 1px solid var(--glass-border);}
         .sheet.show { bottom: 0; }
         .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .sheet-title { font-size: 18px; font-weight: 700; }
-        .close-btn { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; color: var(--text-sub); font-size: 16px; display: flex; justify-content: center; align-items: center; }
-        
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 8px; font-weight: 500;}
-        .input { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; color: var(--text); background: var(--bg); transition: 0.2s; outline: none;}
-        .input:focus { border-color: var(--primary); background: var(--card); }
-        
-        .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
-        .shift-btn { flex: 1; padding: 12px 0; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 14px; font-weight: 600; color: var(--text-sub); transition: 0.2s;}
-        .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); }
-        .shift-btn.active[data-type="夜班"] { background: #1C1C1E; color: white; border-color: #1C1C1E; }
-        .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
-        
-        .hours-control { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 12px; padding: 4px; border: 1px solid var(--border); }
-        .hours-btn { width: 44px; height: 44px; border-radius: 10px; border: none; background: var(--card); font-size: 22px; font-weight: bold; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.05);}
-        .hours-value { font-size: 22px; font-weight: 700; border: none; background: none; text-align: center; width: 80px; color: var(--text); outline: none;}
-        
-        .live-calc { background: var(--bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--border);}
-        .calc-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text-sub); }
-        .calc-row.minus { color: var(--danger); }
-        .calc-row.total { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); margin-bottom: 0; }
-        
-        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; margin-top: 10px; }
-        .btn-danger { background: var(--danger-light); color: var(--danger); margin-top: 12px;}
-        
-        /* 月度专项账单列表样式 */
-        .bill-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; background: var(--bg); padding: 10px; border-radius: 8px;}
-        .bill-row input[type="text"] { width: 100px; border: none; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; outline: none;}
-        .bill-row input[type="number"] { width: 70px; border: none; background: transparent; color: var(--danger); font-size: 14px; font-weight: 600; text-align: right; outline: none;}
-        .bill-del { background: none; border: none; color: var(--danger); font-size: 16px; padding: 0 5px;}
+        .sheet-title { font-size: 20px; font-weight: 800; }
+        .close-btn { background: rgba(0,0,0,0.1); border: none; width: 32px; height: 32px; border-radius: 50%; color: var(--text); font-size: 16px; }
 
-        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
+        /* 表单控件 */
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 8px; font-weight: 600;}
+        .input { width: 100%; padding: 14px; border: 1px solid var(--glass-border); border-radius: 12px; font-size: 16px; color: var(--text); background: rgba(255,255,255,0.2); outline: none;}
+        .input:focus { border-color: var(--primary); background: rgba(255,255,255,0.4); }
+
+        .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
+        .shift-btn { flex: 1; padding: 12px 0; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.2); font-size: 14px; font-weight: 600; color: var(--text-sub); }
+        .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); }
+        .shift-btn.active[data-type="夜班"] { background: #5856d6; color: white; border-color: #5856d6; }
+        .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
+
+        .hours-control { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.2); border-radius: 12px; padding: 4px; border: 1px solid var(--glass-border); }
+        .hours-btn { width: 44px; height: 44px; border-radius: 8px; border: none; background: rgba(255,255,255,0.5); font-size: 22px; font-weight: bold; color: var(--text); }
+        .hours-value { font-size: 24px; font-weight: 800; border: none; background: none; text-align: center; width: 80px; color: var(--text); }
+
+        .live-calc { background: rgba(0, 122, 255, 0.1); border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px dashed rgba(0, 122, 255, 0.3);}
+        .calc-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--text); font-weight: 500;}
+        .calc-row.minus { color: var(--danger); }
+        .calc-row.total { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0, 122, 255, 0.2); margin-bottom: 0; }
+        
+        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 16px; font-size: 17px; font-weight: 700; margin-top: 10px; }
+
+        /* 设置列表 */
+        .settings-list { margin: 16px; overflow: hidden; }
+        .setting-item { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); font-size: 15px; font-weight: 600; }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-item input { text-align: right; border: none; background: transparent; font-size: 16px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
+        
+        .rule-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; background: rgba(255,255,255,0.2); padding: 10px; border-radius: 12px;}
+        .rule-row input[type="text"] { flex: 2; border: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; outline: none;}
+        .rule-row input[type="number"] { flex: 1; border: none; background: transparent; color: var(--danger); font-size: 15px; font-weight: 700; text-align: right; outline: none;}
+        .rule-row select { border: none; background: transparent; color: var(--primary); font-size: 14px; font-weight: 600; outline: none;}
+        .rule-del { background: none; border: none; color: var(--danger); font-size: 18px; padding: 0 5px; }
+
+        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
 
-    <!-- 记录页 -->
+    <!-- 首页 -->
     <div class="page active" id="page-record">
         <div class="header">
-            <div class="header-title">本月概览</div>
-            <button class="icon-btn" onclick="openSettingsSheet()">⚙️</button>
+            <div class="header-title">安心工时</div>
+            <button class="icon-btn" style="font-size:24px; border:none; background:none;" onclick="switchTab('settings')">⚙️</button>
         </div>
-        <div class="hero">
-            <div class="hero-label">
-                预计到手 (元)
-                <span onclick="togglePrivacy()" style="cursor:pointer; font-size:16px;" id="privacyIcon">👁️</span>
-            </div>
-            <div class="hero-amount"><span>¥</span><span id="monthTotal" class="amount-text">0.00</span></div>
-            
-            <!-- 每个月独立账单入口 -->
-            <div class="monthly-bill-btn" onclick="openMonthlyBillSheet()">
-                <span>📄 本月专项扣款/补贴 (点击修改)</span>
-            </div>
-
+        
+        <div class="glass hero">
+            <div class="hero-label">本月预计收入</div>
+            <div class="hero-amount"><span>¥</span><span id="monthTotal">0.00</span></div>
             <div class="stats-grid">
                 <div class="stat-item"><div class="stat-val" id="monthDays">0</div><div class="stat-lbl">出勤(天)</div></div>
-                <div class="stat-item"><div class="stat-val" id="monthHours">0</div><div class="stat-lbl">总工时(h)</div></div>
-                <div class="stat-item"><div class="stat-val" id="monthDeduction">0</div><div class="stat-lbl">总扣款(元)</div></div>
+                <div class="stat-item"><div class="stat-val" id="monthHours">0</div><div class="stat-lbl">总工时</div></div>
+                <div class="stat-item"><div class="stat-val" id="monthDeduction">0</div><div class="stat-lbl">本月扣款</div></div>
             </div>
         </div>
 
-        <div class="calendar">
+        <div class="glass calendar">
             <div class="cal-header">
                 <button class="cal-btn" onclick="changeMonth(-1)">◀</button>
-                <div class="cal-title" id="calTitle">加载中...</div>
+                <div class="cal-title" id="calTitle" style="font-weight:800;">加载中...</div>
                 <button class="cal-btn" onclick="changeMonth(1)">▶</button>
             </div>
             <div class="cal-grid" id="calGrid"></div>
@@ -171,18 +175,18 @@
     <!-- 统计页 -->
     <div class="page" id="page-stats">
         <div class="header"><div class="header-title">数据统计</div></div>
-        <div class="chart-container">
-            <div class="donut-chart" id="donutChart">
-                <div class="donut-inner">
-                    <div class="donut-inner-label">总计收入</div>
-                    <div class="donut-inner-val amount-text" id="chartTotalVal">¥0</div>
+        <div class="glass" style="margin:16px; padding:24px; display:flex; flex-direction:column; align-items:center;">
+            <div style="width: 180px; height: 180px; border-radius: 50%; position: relative; margin-bottom: 24px;" id="donutChart">
+                <div style="position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px; background: var(--glass-bg); border-radius: 50%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <div style="font-size:12px; color:var(--text-sub); font-weight:bold;">总计收入</div>
+                    <div style="font-size:26px; font-weight:900; color:var(--text);" id="chartTotalVal">¥0</div>
                 </div>
             </div>
-            <div class="legend-grid">
-                <div class="legend-item"><div class="legend-dot" style="background:var(--primary);"></div>基础工资 <span class="amount-text" id="legBase" style="margin-left:auto;">¥0</span></div>
-                <div class="legend-item"><div class="legend-dot" style="background:#34C759;"></div>餐补津贴 <span class="amount-text" id="legAllow" style="margin-left:auto;">¥0</span></div>
-                <div class="legend-item"><div class="legend-dot" style="background:#FF9500;"></div>平均时薪 <span class="amount-text" id="legAvg" style="margin-left:auto;">¥0</span></div>
-                <div class="legend-item"><div class="legend-dot" style="background:var(--danger);"></div>扣款支出 <span class="amount-text" id="legDed" style="margin-left:auto;">¥0</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%;">
+                <div style="font-size:14px; font-weight:700;"><span style="color:var(--primary);">●</span> 基础工资 <span id="legBase" style="float:right;">¥0</span></div>
+                <div style="font-size:14px; font-weight:700;"><span style="color:#34C759;">●</span> 补贴津贴 <span id="legAllow" style="float:right;">¥0</span></div>
+                <div style="font-size:14px; font-weight:700;"><span style="color:#FF9500;">●</span> 平均时薪 <span id="legAvg" style="float:right;">¥0</span></div>
+                <div style="font-size:14px; font-weight:700;"><span style="color:var(--danger);">●</span> 扣款支出 <span id="legDed" style="float:right;">¥0</span></div>
             </div>
         </div>
     </div>
@@ -191,23 +195,23 @@
     <div class="page" id="page-settings">
         <div class="header"><div class="header-title">设置</div></div>
         
-        <div style="padding: 10px 20px; font-size:12px; color:var(--text-sub); font-weight:bold; margin-top:10px;">基础参数</div>
-        <div class="settings-list">
-            <div class="setting-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="autoSaveSettings()"></div>
-            <div class="setting-item"><span>午餐补贴 (元)</span><input type="number" id="setLunch" onchange="autoSaveSettings()"></div>
-            <div class="setting-item"><span>晚餐补贴 (元)</span><input type="number" id="setDinner" onchange="autoSaveSettings()"></div>
+        <div style="padding: 10px 20px; font-size:13px; color:var(--text-sub); font-weight:bold; margin-top:10px;">基础参数 (全局生效)</div>
+        <div class="glass settings-list">
+            <div class="setting-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="saveSettings()"></div>
+            <div class="setting-item"><span>午餐补贴 (元)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
+            <div class="setting-item"><span>晚餐补贴 (元)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
         </div>
 
-        <div style="padding: 10px 20px; font-size:12px; color:var(--text-sub); font-weight:bold; margin-top:20px; display:flex; justify-content:space-between;">
-            <span>按日扣款项目 (只要上班就扣)</span>
-            <span style="color:var(--primary);" onclick="addDeductionSetting()">+ 添加</span>
+        <div style="padding: 10px 20px; font-size:13px; color:var(--text-sub); font-weight:bold; margin-top:20px; display:flex; justify-content:space-between;">
+            <span>自定义扣款 / 补贴</span>
+            <span style="color:var(--primary); font-weight:bold;" onclick="addGlobalRule()">+ 添加</span>
         </div>
-        <div class="settings-list" id="deductionSettingsList"></div>
+        <div class="glass" style="margin:16px; padding:16px;" id="globalRulesList"></div>
 
         <div style="padding: 20px;">
-            <button class="btn-submit" style="background:var(--card); color:var(--text); border:1px solid var(--border);" onclick="exportData()">📤 导出本月工资单</button>
-            <button class="btn-submit" style="background:var(--primary-light); color:var(--primary); margin-top:10px;" onclick="backupData()">💾 备份全部数据 (复制)</button>
-            <button class="btn-submit" style="background:var(--primary-light); color:var(--primary); margin-top:10px;" onclick="restoreData()">📥 恢复数据 (粘贴)</button>
+            <button class="btn-submit" style="background:var(--primary-light); color:var(--primary); font-size:15px;" onclick="backupData()">💾 备份全部数据 (复制)</button>
+            <button class="btn-submit" style="background:var(--primary-light); color:var(--primary); font-size:15px; margin-top:10px;" onclick="restoreData()">📥 恢复数据 (粘贴)</button>
+            <button class="btn-submit" style="background:rgba(255,255,255,0.4); color:var(--text); font-size:15px; margin-top:20px; border:1px solid var(--glass-border);" onclick="exportData()">📤 导出本月工资单</button>
         </div>
     </div>
 
@@ -224,7 +228,7 @@
         </div>
     </div>
 
-    <div id="toast">操作成功</div>
+    <div id="toast"></div>
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
 
     <!-- 记账抽屉 -->
@@ -233,17 +237,14 @@
             <div class="sheet-title" id="recordSheetTitle">记一笔</div>
             <button class="close-btn" onclick="closeAllSheets()">✕</button>
         </div>
-        
         <div class="form-group">
             <input type="date" id="inputDate" class="input">
         </div>
-
         <div class="shift-selector">
             <button class="shift-btn active" data-type="白班" onclick="setShift('白班')">☀️ 白班</button>
             <button class="shift-btn" data-type="夜班" onclick="setShift('夜班')">🌙 夜班</button>
             <button class="shift-btn" data-type="休息" onclick="setShift('休息')">🛋️ 休息</button>
         </div>
-
         <div class="form-group" id="hoursGroup">
             <label>工作时长 (小时)</label>
             <div class="hours-control">
@@ -252,98 +253,55 @@
                 <button class="hours-btn" onclick="changeHours(1)">+</button>
             </div>
         </div>
-
         <div class="form-group" id="customDeductionGroup">
             <label>今日单次额外扣款 (元) - 选填</label>
             <input type="number" id="inputCustomDeduction" class="input" placeholder="如：迟到扣款" value="0" oninput="calcLive()">
         </div>
-
         <div class="form-group">
             <label>备注 - 选填</label>
-            <input type="text" id="inputNote" class="input" placeholder="如：换厂区" oninput="calcLive()">
+            <input type="text" id="inputNote" class="input" placeholder="如：换厂区、日结" oninput="calcLive()">
         </div>
-
         <div class="live-calc" id="liveCalcBox">
             <div class="calc-row"><span>基础工资</span><span id="calcBase">160.00</span></div>
             <div class="calc-row" id="lunchRow"><span>午餐补贴</span><span id="calcLunch">15.00</span></div>
             <div class="calc-row" id="dinnerRow" style="display:none;"><span>晚餐补贴</span><span id="calcDinner">15.00</span></div>
-            <div id="dailyDeductionRows"></div>
-            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>额外扣款</span><span id="calcCustomDed">0.00</span></div>
+            <div id="dailyRuleRows"></div>
+            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>单次扣款</span><span id="calcCustomDed">0.00</span></div>
             <div class="calc-row total"><span>当日到手</span><span id="calcTotal">175.00</span></div>
         </div>
-
         <button class="btn-submit" onclick="saveRecord()">保存记录</button>
-        <button class="btn-submit btn-danger" id="deleteBtn" style="display:none;" onclick="deleteCurrentRecord()">删除此记录</button>
-    </div>
-
-    <!-- 专项账单抽屉（按月扣款在这里加） -->
-    <div class="sheet" id="monthlyBillSheet">
-        <div class="sheet-header">
-            <div class="sheet-title" id="billSheetTitle">本月专项账单</div>
-            <button class="close-btn" onclick="closeAllSheets()">✕</button>
-        </div>
-        <p style="font-size:12px; color:var(--text-sub); margin-bottom:15px;">这里的扣款只会在当前选中的月份生效（比如按月交的商保、房租）。</p>
-        
-        <div id="monthlyBillList"></div>
-        <button class="add-btn" style="background:var(--primary-light); color:var(--primary); border:none; padding:10px; border-radius:8px; width:100%; font-weight:600; margin-top:10px;" onclick="addMonthlyBill()">+ 添加本月专项扣款</button>
-
-        <button class="btn-submit" onclick="saveMonthlyBills()">保存本月账单</button>
-    </div>
-
-    <!-- 快速设置抽屉 -->
-    <div class="sheet" id="settingsSheet">
-        <div class="sheet-header">
-            <div class="sheet-title">快速设置</div>
-            <button class="close-btn" onclick="closeAllSheets()">✕</button>
-        </div>
-        <div class="settings-list">
-            <div class="setting-item"><span>基础时薪 (元/h)</span><input type="number" id="quickSetRate" onchange="quickSaveSettings()"></div>
-            <div class="setting-item"><span>午餐补贴 (元)</span><input type="number" id="quickSetLunch" onchange="quickSaveSettings()"></div>
-            <div class="setting-item"><span>晚餐补贴 (元)</span><input type="number" id="quickSetDinner" onchange="quickSaveSettings()"></div>
-        </div>
+        <button class="btn-submit" style="background:var(--danger); display:none; margin-top:10px;" id="deleteBtn" onclick="deleteCurrentRecord()">删除此记录</button>
     </div>
 
     <script>
-        // appSettings 里只有按日扣款了
-        let appSettings = JSON.parse(localStorage.getItem('appSettings')) || { 
-            rate: 20, lunch: 15, dinner: 15, 
-            deductions: [{ name: '商保', amount: 2, cycle: 'day' }] 
+        // 全局设置：包含时薪和自定义的按日/按月规则
+        let appData = JSON.parse(localStorage.getItem('appData')) || {
+            settings: { rate: 20, lunch: 15, dinner: 15 },
+            // rules数组支持按日或按月，mode区分是扣款(deduct)还是补贴(add)
+            globalRules: [
+                { id: 'r1', name: '商保', amount: 100, type: 'month', mode: 'deduct' },
+                { id: 'r2', name: '交通补', amount: 5, type: 'day', mode: 'add' }
+            ],
+            records: []
         };
-        let records = JSON.parse(localStorage.getItem('smartRecords')) || [];
-        
-        // 新增：月份独立账单 { '2026-12': [{name:'商保', amount:100}] }
-        let monthlyBills = JSON.parse(localStorage.getItem('monthlyBills')) || {};
 
         let currentDate = new Date();
         let currentYear = currentDate.getFullYear();
         let currentMonth = currentDate.getMonth();
         let currentShift = '白班';
-        let editingRecordId = null; 
-        let isPrivacyMode = false;  
+        let editingRecordId = null;
 
+        // ============ 页面导航 ============
         function switchTab(tab) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
             document.getElementById(`page-${tab}`).classList.add('active');
             document.getElementById(`tab-${tab}`).classList.add('active');
-            if (tab === 'stats') renderStats();
-            if (tab === 'settings') renderSettingsPage();
+            if(tab === 'stats') renderStats();
+            if(tab === 'settings') renderSettings();
         }
 
-        function togglePrivacy() {
-            isPrivacyMode = !isPrivacyMode;
-            document.getElementById('privacyIcon').innerText = isPrivacyMode ? '🙈' : '👁️';
-            document.querySelectorAll('.amount-text').forEach(el => {
-                if (isPrivacyMode) {
-                    if (!el.dataset.original) el.dataset.original = el.innerText;
-                    el.innerText = '****';
-                } else {
-                    if (el.dataset.original) el.innerText = el.dataset.original;
-                }
-            });
-            updateRecordList(); 
-        }
-
+        // ============ 核心计算 & 渲染 ============
         function renderCalendar() {
             document.getElementById('calTitle').innerText = `${currentYear}年 ${currentMonth + 1}月`;
             const calGrid = document.getElementById('calGrid');
@@ -359,7 +317,7 @@
                 dayDiv.className = 'cal-day';
                 dayDiv.innerText = i;
                 const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-                const dayRecord = records.find(r => r.date === dateStr);
+                const dayRecord = appData.records.find(r => r.date === dateStr);
                 if (dayRecord) {
                     if (dayRecord.shift === '休息') dayDiv.classList.add('is-rest');
                     else dayDiv.classList.add('has-record');
@@ -375,22 +333,22 @@
             const listEl = document.getElementById('recordList');
             listEl.innerHTML = '';
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const monthRecords = records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
+            const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
+            
             if (monthRecords.length === 0) {
-                listEl.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:40px 0; font-size:14px;">暂无记录</div>';
+                listEl.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:40px 0; font-size:15px; font-weight:600;">暂无记录</div>';
             } else {
                 monthRecords.forEach(record => {
                     const card = document.createElement('div');
-                    card.className = 'record-item';
+                    card.className = 'glass record-item';
                     let detailStr = record.shift === '休息' ? '休息日' : `${record.shift} · ${record.hours}小时`;
                     if (record.note) detailStr += ` · ${record.note}`;
-                    let amountStr = isPrivacyMode ? '****' : record.total.toFixed(2);
                     card.innerHTML = `
                         <div class="rec-left">
                             <div class="rec-date">${record.date.split('-')[2]}日</div>
                             <div class="rec-desc">${detailStr}</div>
                         </div>
-                        <div class="rec-right">${record.total >= 0 ? '+' : ''}${amountStr}<span>元</span></div>
+                        <div class="rec-right">${record.total >= 0 ? '+' : ''}${record.total.toFixed(2)}<span>元</span></div>
                     `;
                     card.onclick = () => openRecordSheet(record.date, record);
                     listEl.appendChild(card);
@@ -401,90 +359,48 @@
 
         function updateStatsRecord() {
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const monthRecords = records.filter(r => r.date.startsWith(monthStr));
+            const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
             
-            let totalPay = 0, totalHours = 0, totalDays = 0, dailyDeduction = 0;
+            let totalBase = 0, totalAllowance = 0, totalHours = 0, totalDays = 0;
+            // 1. 算每日工时和当天的基础/补贴
             monthRecords.forEach(r => {
-                totalPay += r.base + r.allowance;
+                totalBase += r.base;
+                totalAllowance += r.allowance;
                 totalHours += r.hours;
                 if (r.shift !== '休息' && r.hours > 0) totalDays++;
-                dailyDeduction += r.totalDeduction; // 这里的totalDeduction是保存时的快照
             });
 
-            // 加上按月专项扣款
-            let monthlyDed = 0;
-            if (monthlyBills[monthStr]) {
-                monthlyBills[monthStr].forEach(b => monthlyDed += b.amount);
-            }
+            // 2. 计算全局规则扣款/补贴
+            let ruleDeduction = 0;
+            let ruleAllowance = 0;
+            appData.globalRules.forEach(rule => {
+                let calcAmount = 0;
+                if (rule.type === 'day') calcAmount = rule.amount * totalDays; // 按日算
+                else calcAmount = rule.amount; // 按月算
+                
+                if (rule.mode === 'deduct') ruleDeduction += calcAmount;
+                else ruleAllowance += calcAmount;
+            });
 
-            const finalTotalPay = totalPay - dailyDeduction - monthlyDed;
-            const totalDedDisplay = dailyDeduction + monthlyDed;
+            // 3. 加上每日单次额外扣款
+            let customDeds = 0;
+            monthRecords.forEach(r => { if(r.customDeduction) customDeds += r.customDeduction; });
 
-            let totalText = isPrivacyMode ? '****' : finalTotalPay.toFixed(2);
-            document.getElementById('monthTotal').innerText = totalText;
-            document.getElementById('monthTotal').dataset.original = totalText;
+            // 4. 总账 = 基础 + 日补贴 + 规则补贴 - 规则扣款 - 单次扣款
+            const finalTotalPay = totalBase + totalAllowance + ruleAllowance - ruleDeduction - customDeds;
+            const finalDedDisplay = ruleDeduction + customDeds;
+
+            document.getElementById('monthTotal').innerText = finalTotalPay.toFixed(2);
             document.getElementById('monthHours').innerText = totalHours;
             document.getElementById('monthDays').innerText = totalDays;
-            document.getElementById('monthDeduction').innerText = isPrivacyMode ? '***' : totalDedDisplay.toFixed(0);
+            document.getElementById('monthDeduction').innerText = finalDedDisplay.toFixed(0);
         }
 
-        // ================= 月度专项账单逻辑 =================
-        function openMonthlyBillSheet() {
-            const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            document.getElementById('billSheetTitle').innerText = `${currentYear}年${currentMonth + 1}月 专项账单`;
-            
-            const listEl = document.getElementById('monthlyBillList');
-            listEl.innerHTML = '';
-            
-            if (monthlyBills[monthStr]) {
-                monthlyBills[monthStr].forEach((bill, index) => {
-                    addMonthlyBillRow(bill.name, bill.amount, index);
-                });
-            }
-
-            document.getElementById('overlay').classList.add('show');
-            document.getElementById('monthlyBillSheet').classList.add('show');
-        }
-
-        function addMonthlyBill() {
-            addMonthlyBillRow('新扣款', '');
-        }
-
-        function addMonthlyBillRow(name, amount, index = -1) {
-            const div = document.createElement('div');
-            div.className = 'bill-row';
-            div.innerHTML = `
-                <input type="text" placeholder="扣款名(如商保)" value="${name}">
-                <input type="number" placeholder="金额" value="${amount}" step="0.01">
-                <button class="bill-del" onclick="this.parentElement.remove()">✕</button>
-            `;
-            document.getElementById('monthlyBillList').appendChild(div);
-        }
-
-        function saveMonthlyBills() {
-            const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const bills = [];
-            document.querySelectorAll('#monthlyBillList .bill-row').forEach(row => {
-                const name = row.querySelectorAll('input')[0].value;
-                const amount = parseFloat(row.querySelectorAll('input')[1].value);
-                if (name && !isNaN(amount) && amount > 0) {
-                    bills.push({ name, amount });
-                }
-            });
-            
-            monthlyBills[monthStr] = bills;
-            localStorage.setItem('monthlyBills', JSON.stringify(monthlyBills));
-            
-            closeAllSheets();
-            updateStatsRecord();
-            showToast('本月专项账单已保存');
-        }
-
-
-        // ================= 记账逻辑 =================
+        // ============ 记账操作 ============
         function openRecordSheet(dateStr = null, existingRecord = null) {
             const dateInput = document.getElementById('inputDate');
-            dateInput.value = dateStr || getTodayStr();
+            dateInput.value = dateStr || new Date().toISOString().split('T')[0];
+            
             if (existingRecord) {
                 editingRecordId = existingRecord.id;
                 document.getElementById('recordSheetTitle').innerText = '修改记录';
@@ -531,29 +447,35 @@
         function calcLive() {
             if (currentShift === '休息') return;
             const hours = parseFloat(document.getElementById('inputHours').value) || 0;
-            const base = hours * appSettings.rate;
+            const base = hours * appData.settings.rate;
+            
             let lunch = 0, dinner = 0;
-            if (currentShift === '白班' && hours >= 8) lunch = appSettings.lunch;
-            if (currentShift === '夜班' && hours >= 8) dinner = appSettings.dinner;
-            
-            let dailyDedTotal = 0;
-            const dailyRows = document.getElementById('dailyDeductionRows');
-            dailyRows.innerHTML = '';
-            if (appSettings.deductions) {
-                appSettings.deductions.forEach(ded => {
-                    // 这里只显示按日扣款
-                    if (ded.amount > 0) {
-                        dailyDedTotal += ded.amount;
-                        dailyRows.innerHTML += `<div class="calc-row minus"><span>${ded.name}</span><span>-${ded.amount.toFixed(2)}</span></div>`;
+            if (currentShift === '白班' && hours >= 8) lunch = appData.settings.lunch;
+            if (currentShift === '夜班' && hours >= 8) dinner = appData.settings.dinner;
+
+            // 动态展示按日规则
+            let dayRuleDed = 0;
+            let dayRuleAdd = 0;
+            const rows = document.getElementById('dailyRuleRows');
+            rows.innerHTML = '';
+            appData.globalRules.forEach(rule => {
+                if (rule.type === 'day') {
+                    if(rule.mode === 'deduct') {
+                        dayRuleDed += rule.amount;
+                        rows.innerHTML += `<div class="calc-row minus"><span>${rule.name}</span><span>-${rule.amount.toFixed(2)}</span></div>`;
+                    } else {
+                        dayRuleAdd += rule.amount;
+                        rows.innerHTML += `<div class="calc-row"><span>${rule.name}</span><span>+${rule.amount.toFixed(2)}</span></div>`;
                     }
-                });
-            }
-            
+                }
+            });
+
             const customDed = parseFloat(document.getElementById('inputCustomDeduction').value) || 0;
             document.getElementById('customDedRow').style.display = customDed > 0 ? 'flex' : 'none';
             if(customDed > 0) document.getElementById('calcCustomDed').innerText = customDed.toFixed(2);
             
-            const total = base + lunch + dinner - dailyDedTotal - customDed;
+            const total = base + lunch + dinner + dayRuleAdd - dayRuleDed - customDed;
+
             document.getElementById('calcBase').innerText = base.toFixed(2);
             document.getElementById('lunchRow').style.display = lunch > 0 ? 'flex' : 'none';
             if(lunch > 0) document.getElementById('calcLunch').innerText = lunch.toFixed(2);
@@ -565,37 +487,40 @@
         function saveRecord() {
             const date = document.getElementById('inputDate').value;
             if (!date) return showToast('请选择日期');
-            let hours = 0, base = 0, allowance = 0, total = 0, totalDeduction = 0, customDeduction = 0;
+            let hours = 0, base = 0, allowance = 0;
+            const customDeduction = parseFloat(document.getElementById('inputCustomDeduction').value) || 0;
             const note = document.getElementById('inputNote').value.trim();
+
             if (currentShift !== '休息') {
                 hours = parseFloat(document.getElementById('inputHours').value) || 0;
-                base = hours * appSettings.rate;
-                if (currentShift === '白班' && hours >= 8) allowance = appSettings.lunch;
-                if (currentShift === '夜班' && hours >= 8) allowance = appSettings.dinner;
-                
-                // 记录快照：把当天的按日扣款存进去
-                if (appSettings.deductions) {
-                    appSettings.deductions.forEach(d => totalDeduction += d.amount);
-                }
-                customDeduction = parseFloat(document.getElementById('inputCustomDeduction').value) || 0;
-                totalDeduction += customDeduction;
-                total = base + allowance - totalDeduction;
+                base = hours * appData.settings.rate;
+                if (currentShift === '白班' && hours >= 8) allowance = appData.settings.lunch;
+                if (currentShift === '夜班' && hours >= 8) allowance = appData.settings.dinner;
             }
-            const existingIndex = records.findIndex(r => r.date === date && r.id !== editingRecordId);
+
+            let dayRuleDed = 0;
+            appData.globalRules.forEach(rule => { if (rule.type === 'day' && rule.mode === 'deduct') dayRuleDed += rule.amount; });
+            let dayRuleAdd = 0;
+            appData.globalRules.forEach(rule => { if (rule.type === 'day' && rule.mode === 'add') dayRuleAdd += rule.amount; });
+            
+            // 这一天的总计快照
+            const total = base + allowance + dayRuleAdd - dayRuleDed - customDeduction;
+
+            const existingIndex = appData.records.findIndex(r => r.date === date && r.id !== editingRecordId);
             if (existingIndex >= 0 && !confirm('该日期已有记录，是否覆盖？')) return;
-            const newRecord = { 
-                id: editingRecordId || Date.now().toString(), 
-                date, shift: currentShift, hours, base, allowance, totalDeduction, customDeduction, total, note 
-            };
+
+            const newRecord = { id: editingRecordId || Date.now().toString(), date, shift: currentShift, hours, base, allowance, customDeduction, total, note };
+            
             if (editingRecordId) {
-                const idx = records.findIndex(r => r.id === editingRecordId);
-                records[idx] = newRecord;
+                const idx = appData.records.findIndex(r => r.id === editingRecordId);
+                appData.records[idx] = newRecord;
             } else if (existingIndex >= 0) {
-                records[existingIndex] = newRecord;
+                appData.records[existingIndex] = newRecord;
             } else {
-                records.push(newRecord);
+                appData.records.push(newRecord);
             }
-            localStorage.setItem('smartRecords', JSON.stringify(records));
+
+            saveAppData();
             closeAllSheets();
             showToast('保存成功');
             const recordDate = new Date(date);
@@ -607,159 +532,131 @@
         function deleteCurrentRecord() {
             if (!editingRecordId) return;
             if (confirm('确定要删除这条记录吗？')) {
-                records = records.filter(r => r.id !== editingRecordId);
-                localStorage.setItem('smartRecords', JSON.stringify(records));
+                appData.records = appData.records.filter(r => r.id !== editingRecordId);
+                saveAppData();
                 closeAllSheets();
                 renderCalendar();
                 showToast('已删除');
             }
         }
 
-        // ================= 统计与设置 =================
+        // ============ 统计图表 ============
         function renderStats() {
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const monthRecords = records.filter(r => r.date.startsWith(monthStr));
-            let totalBase = 0, totalAllowance = 0, totalHours = 0, dailyDed = 0;
+            const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
+            let totalBase = 0, totalAllowance = 0, totalHours = 0;
             
             monthRecords.forEach(r => {
                 totalBase += r.base;
                 totalAllowance += r.allowance;
                 totalHours += r.hours;
-                dailyDed += r.totalDeduction; // 按日+单次快照
             });
 
-            let monthlyDed = 0;
-            if (monthlyBills[monthStr]) {
-                monthlyBills[monthStr].forEach(b => monthlyDed += b.amount);
-            }
+            let ruleDed = 0, ruleAdd = 0;
+            const days = monthRecords.filter(r => r.shift !== '休息').length;
+            appData.globalRules.forEach(rule => {
+                let amt = rule.type === 'day' ? rule.amount * days : rule.amount;
+                if(rule.mode === 'deduct') ruleDed += amt; else ruleAdd += amt;
+            });
+            
+            let customDed = 0;
+            monthRecords.forEach(r => customDed += (r.customDeduction || 0));
 
-            const totalDed = dailyDed + monthlyDed;
-            const totalIncome = totalBase + totalAllowance;
+            const totalIncome = totalBase + totalAllowance + ruleAdd;
+            const totalDed = ruleDed + customDed;
             const finalTotal = totalIncome - totalDed;
             const avgHourly = totalHours > 0 ? (finalTotal / totalHours) : 0;
-            const fmt = (val) => isPrivacyMode ? '****' : '¥' + val.toFixed(0);
-            
-            document.getElementById('chartTotalVal').innerText = fmt(finalTotal);
-            document.getElementById('legBase').innerText = fmt(totalBase);
-            document.getElementById('legAllow').innerText = fmt(totalAllowance);
-            document.getElementById('legAvg').innerText = fmt(avgHourly);
-            document.getElementById('legDed').innerText = fmt(totalDed);
-            
+
+            document.getElementById('chartTotalVal').innerText = '¥' + finalTotal.toFixed(0);
+            document.getElementById('legBase').innerText = '¥' + totalBase.toFixed(0);
+            document.getElementById('legAllow').innerText = '¥' + (totalAllowance + ruleAdd).toFixed(0);
+            document.getElementById('legAvg').innerText = '¥' + avgHourly.toFixed(1);
+            document.getElementById('legDed').innerText = '¥' + totalDed.toFixed(0);
+
             const donut = document.getElementById('donutChart');
-            if (totalIncome === 0) {
-                donut.style.background = 'var(--border)';
-            } else {
-                const basePct = (totalBase / totalIncome) * 100;
-                donut.style.background = `conic-gradient(var(--primary) 0% ${basePct}%, #34C759 ${basePct}% 100%)`;
+            if (totalIncome === 0) donut.style.background = 'rgba(255,255,255,0.2)';
+            else {
+                const pct = (totalBase / totalIncome) * 100;
+                donut.style.background = `conic-gradient(var(--primary) 0% ${pct}%, #34C759 ${pct}% 100%)`;
             }
         }
 
-        function renderSettingsPage() {
-            document.getElementById('setRate').value = appSettings.rate;
-            document.getElementById('setLunch').value = appSettings.lunch;
-            document.getElementById('setDinner').value = appSettings.dinner;
-            
-            const list = document.getElementById('deductionSettingsList');
+        // ============ 设置与全局规则 ============
+        function renderSettings() {
+            document.getElementById('setRate').value = appData.settings.rate;
+            document.getElementById('setLunch').value = appData.settings.lunch;
+            document.getElementById('setDinner').value = appData.settings.dinner;
+            renderGlobalRules();
+        }
+
+        function saveSettings() {
+            appData.settings.rate = parseFloat(document.getElementById('setRate').value) || 20;
+            appData.settings.lunch = parseFloat(document.getElementById('setLunch').value) || 0;
+            appData.settings.dinner = parseFloat(document.getElementById('setDinner').value) || 0;
+            saveAppData();
+            renderCalendar();
+            showToast('参数已更新');
+        }
+
+        function renderGlobalRules() {
+            const list = document.getElementById('globalRulesList');
             list.innerHTML = '';
-            if (appSettings.deductions) {
-                appSettings.deductions.forEach((d, index) => {
-                    const div = document.createElement('div');
-                    div.className = 'setting-item';
-                    div.style.flexWrap = 'wrap';
-                    div.style.gap = '10px';
-                    div.innerHTML = `
-                        <input type="text" value="${d.name}" style="flex:1; text-align:left; font-size:14px; border:1px solid var(--border); border-radius:6px; padding:6px; background:var(--bg); color:var(--text);" onchange="updateDeduction(${index}, 'name', this.value)">
-                        <input type="number" value="${d.amount}" style="width:60px; font-size:14px; border:1px solid var(--border); border-radius:6px; padding:6px; background:var(--bg); color:var(--text);" onchange="updateDeduction(${index}, 'amount', this.value)">
-                        <button onclick="removeDeduction(${index})" style="background:none; border:none; color:var(--danger); font-size:16px;">✕</button>
-                    `;
-                    list.appendChild(div);
-                });
-            }
+            appData.globalRules.forEach(rule => {
+                const div = document.createElement('div');
+                div.className = 'rule-row';
+                div.innerHTML = `
+                    <input type="text" value="${rule.name}" placeholder="名称" onchange="updateRule('${rule.id}', 'name', this.value)">
+                    <input type="number" value="${rule.amount}" placeholder="金额" onchange="updateRule('${rule.id}', 'amount', this.value)">
+                    <select onchange="updateRule('${rule.id}', 'type', this.value)">
+                        <option value="day" ${rule.type === 'day' ? 'selected' : ''}>按日</option>
+                        <option value="month" ${rule.type === 'month' ? 'selected' : ''}>按月</option>
+                    </select>
+                    <select onchange="updateRule('${rule.id}', 'mode', this.value)">
+                        <option value="deduct" ${rule.mode === 'deduct' ? 'selected' : ''}>扣款</option>
+                        <option value="add" ${rule.mode === 'add' ? 'selected' : ''}>补贴</option>
+                    </select>
+                    <button class="rule-del" onclick="delRule('${rule.id}')">✕</button>
+                `;
+                list.appendChild(div);
+            });
         }
 
-        function autoSaveSettings() {
-            appSettings.rate = parseFloat(document.getElementById('setRate').value) || 20;
-            appSettings.lunch = parseFloat(document.getElementById('setLunch').value) || 0;
-            appSettings.dinner = parseFloat(document.getElementById('setDinner').value) || 0;
-            localStorage.setItem('appSettings', JSON.stringify(appSettings));
-            renderCalendar();
-            showToast('设置已更新');
+        function addGlobalRule() {
+            appData.globalRules.push({ id: Date.now().toString(), name: '新项目', amount: 0, type: 'month', mode: 'deduct' });
+            saveAppData();
+            renderGlobalRules();
         }
 
-        function addDeductionSetting() {
-            if (!appSettings.deductions) appSettings.deductions = [];
-            appSettings.deductions.push({ name: '新扣款', amount: 0 });
-            saveAppSettings();
-        }
-
-        function updateDeduction(index, key, val) {
+        function updateRule(id, key, val) {
             if (key === 'amount') val = parseFloat(val) || 0;
-            appSettings.deductions[index][key] = val;
-            saveAppSettings();
+            const rule = appData.globalRules.find(r => r.id === id);
+            if (rule) { rule[key] = val; saveAppData(); renderCalendar(); }
         }
 
-        function removeDeduction(index) {
-            appSettings.deductions.splice(index, 1);
-            saveAppSettings();
-        }
-
-        function saveAppSettings() {
-            localStorage.setItem('appSettings', JSON.stringify(appSettings));
-            renderSettingsPage();
+        function delRule(id) {
+            appData.globalRules = appData.globalRules.filter(r => r.id !== id);
+            saveAppData();
+            renderGlobalRules();
             renderCalendar();
-            showToast('扣款项已更新');
         }
 
-        function exportData() {
-            const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-            const monthRecords = records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => a.date.localeCompare(b.date));
-            if (monthRecords.length === 0) return showToast('本月暂无记录可导出');
-            let exportText = `【${currentYear}年${currentMonth+1}月】工资单明细\n`;
-            let total = 0;
-            monthRecords.forEach(r => {
-                let line = `${r.date} | ${r.shift} | ${r.hours}小时`;
-                if (r.note) line += ` | 备注:${r.note}`;
-                line += ` | 扣款:${r.totalDeduction} | 实发:${r.total.toFixed(2)}元`;
-                exportText += line + '\n';
-                total += r.total;
-            });
-            
-            let monthlyDed = 0;
-            if (monthlyBills[monthStr]) {
-                monthlyBills[monthStr].forEach(b => {
-                    monthlyDed += b.amount;
-                    exportText += `\n[专项账单] ${b.name}: -${b.amount}元`;
-                });
-            }
-            const finalTotal = total - monthlyDed;
-            exportText += `\n\n[汇总] 本月专项扣款总计: ${monthlyDed}元\n`;
-            exportText += `[汇总] 本月应发总计: ${finalTotal.toFixed(2)}元`;
-
-            navigator.clipboard.writeText(exportText).then(() => {
-                showToast('工资单已复制！');
-            }).catch(err => {
-                const ta = document.createElement('textarea');
-                ta.value = exportText;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                showToast('工资单已复制！');
-            });
+        // ============ 数据持久化与备份 ============
+        function saveAppData() {
+            localStorage.setItem('appData', JSON.stringify(appData));
         }
 
         function backupData() {
-            const dataStr = JSON.stringify({ settings: appSettings, records: records, monthlyBills: monthlyBills });
+            const dataStr = JSON.stringify(appData);
             navigator.clipboard.writeText(dataStr).then(() => {
-                showToast('数据已复制，请粘贴到备忘录保存');
-            }).catch(err => {
+                showToast('数据已复制，请务必粘贴到备忘录保存！');
+            }).catch(() => {
                 const ta = document.createElement('textarea');
                 ta.value = dataStr;
                 document.body.appendChild(ta);
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                showToast('数据已复制，请粘贴到备忘录保存');
+                showToast('数据已复制，请务必粘贴保存！');
             });
         }
 
@@ -768,46 +665,46 @@
             if (!dataStr) return;
             try {
                 const data = JSON.parse(dataStr);
-                if (data.records && data.settings) {
-                    appSettings = data.settings;
-                    records = data.records;
-                    if(data.monthlyBills) monthlyBills = data.monthlyBills;
-                    localStorage.setItem('smartRecords', JSON.stringify(records));
-                    localStorage.setItem('appSettings', JSON.stringify(appSettings));
-                    localStorage.setItem('monthlyBills', JSON.stringify(monthlyBills));
+                if (data.records && data.settings && data.globalRules) {
+                    appData = data;
+                    saveAppData();
                     renderCalendar();
-                    renderSettingsPage();
+                    renderSettings();
                     showToast('数据恢复成功！');
                 } else {
-                    showToast('数据格式不正确');
+                    showToast('数据格式不兼容');
                 }
             } catch (e) {
-                showToast('数据解析失败，请检查是否完整复制');
+                showToast('解析失败，请检查是否完整复制');
             }
         }
 
+        function exportData() {
+            const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => a.date.localeCompare(b.date));
+            if (monthRecords.length === 0) return showToast('本月暂无记录');
+            let exportText = `【${currentYear}年${currentMonth+1}月】工资单\n`;
+            let total = 0;
+            monthRecords.forEach(r => {
+                let line = `${r.date} | ${r.shift} | ${r.hours}h`;
+                if(r.note) line += ` | 备注:${r.note}`;
+                line += ` | 实发:${r.total.toFixed(2)}元`;
+                exportText += line + '\n';
+                total += r.total;
+            });
+            exportText += `\n(注: 月度总扣款/补贴请以APP首页为准)`;
+
+            navigator.clipboard.writeText(exportText).then(() => {
+                showToast('工资单已复制！');
+            }).catch(() => {
+                showToast('复制失败');
+            });
+        }
+
+        // ============ 辅助功能 ============
         function closeAllSheets() {
             document.getElementById('overlay').classList.remove('show');
             document.getElementById('recordSheet').classList.remove('show');
-            document.getElementById('settingsSheet').classList.remove('show');
-            document.getElementById('monthlyBillSheet').classList.remove('show');
-        }
-
-        function openSettingsSheet() {
-            document.getElementById('quickSetRate').value = appSettings.rate;
-            document.getElementById('quickSetLunch').value = appSettings.lunch;
-            document.getElementById('quickSetDinner').value = appSettings.dinner;
-            document.getElementById('overlay').classList.add('show');
-            document.getElementById('settingsSheet').classList.add('show');
-        }
-
-        function quickSaveSettings() {
-            appSettings.rate = parseFloat(document.getElementById('quickSetRate').value) || 20;
-            appSettings.lunch = parseFloat(document.getElementById('quickSetLunch').value) || 0;
-            appSettings.dinner = parseFloat(document.getElementById('quickSetDinner').value) || 0;
-            localStorage.setItem('appSettings', JSON.stringify(appSettings));
-            renderCalendar();
-            showToast('参数已更新');
         }
 
         function changeMonth(offset) {
@@ -817,11 +714,6 @@
             renderCalendar();
         }
 
-        function getTodayStr() {
-            const t = new Date();
-            return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-        }
-
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
@@ -829,6 +721,7 @@
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
+        // 启动
         renderCalendar();
     </script>
 </body>
