@@ -39,9 +39,9 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file("../fixed_key.jks")
+            storeFile file("../mykey.jks")
             storePassword "123456"
-            keyAlias "fixed_key"
+            keyAlias "mykey"
             keyPassword "123456"
         }
     }
@@ -52,8 +52,8 @@ android {
 }
 APPGRADLE
 
-# 核心：直接释放一个永久写死的证书，以后再也不变了！
-echo "MIIEowIBAzCCBFwGCSqGSIb3DQEHAaCCBE0EggRJMIIERTCCAy8GCSqGSIb3DQEHAaCCAyAEggMcMIIBRDCB7AYKKoZIhvcNAQcGoIGhMIGeAgEAMIGYBgkqhkiG9w0BBwEwHAYKKoZIhvcNAQwBAzAOBAgM3k8Z4qK9VwIBAjBRBE1A7O54uXq5lU4rNqB7k8lQ5o5M7g1u5R4z6l6v3z6z3K0Y5p1Z5R4y7v9l+O0v4z9C+2b7E+L8g7v+z8d9l1x7l1v3Z6n5q7c8Z4b6a3v0L6V1z1c3Z8b5X4y7w8a1b1r2s8x1j0m4o3r2e1d3n5v4y0BwYFKwYBBQUHMAKGM2h0dHA6Ly9jcmwzLmFwcGxlLmNvbS9hcHBsZWNhLzIwMjMwMTA5L2V4dGVuZGVkLmNybTCB+AYKKoZIhvcNAQwBBjCB6TCB5gIBADCBwAYJKoZIhvcNAQcBMIGyMIGvAgEAMIGoBgcqhkjOPQIBBggqhkjOPQMBBwQTBAExMA0GCSqGSIb3DQEBAQUABIGAdJ1R8G5p3U7s1L8y5u2m8j9y7r6d5X4z3w1v0L6V1z1c3Z8b5X4y7w8a1b1r2s8x1j0m4o3r2e1d3n5v4y0CgYIKoZIhvcNAQwBAzBPBE1A7O54uXq5lU4rNqB7k8lQ5o5M7g1u5R4z6l6v3z6z3K0Y5p1Z5R4y7v9l+O0v4z9C+2b7E+L8g7v+z8d9l1x7l1v3Z6n5q7c8Z4b6a3v0L6V1z1c3Z8b5X4y7w8a1b1r2s8x1j0m4o3r2e1d3n5v4y0" | base64 -d > fixed_key.jks
+# 关键：用官方工具在当前服务器生成固定签名的证书
+keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
 cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
