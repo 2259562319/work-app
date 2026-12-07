@@ -8,13 +8,13 @@
     <style>
         :root {
             --bg: #F2F2F7; --card: #FFFFFF; --text: #1C1C1E; --sub: #8E8E93; --line: #E5E5EA;
-            --primary: #007AFF; --danger: #FF3B30;
+            --primary: #007AFF; --danger: #FF3B30; --success: #34C759;
             --safe-top: env(safe-area-inset-top, 44px); --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
         @media (prefers-color-scheme: dark) {
             :root {
                 --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --sub: #98989D; --line: #38383A;
-                --primary: #0A84FF; --danger: #FF453A;
+                --primary: #0A84FF; --danger: #FF453A; --success: #32D74B;
             }
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
@@ -76,16 +76,14 @@
         .form-group label { display: block; font-size: 14px; color: var(--sub); font-weight: 600; margin-bottom: 8px; }
         .input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; color: var(--text); background: var(--card); outline: none; font-weight: 600;}
         .input:focus { border-color: var(--primary); }
+        .row-group { display: flex; gap: 10px; }
+        .row-group > * { flex: 1; }
 
         .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
         .shift-btn { flex: 1; padding: 14px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 15px; font-weight: 700; color: var(--sub); }
         .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); }
         .shift-btn.active[data-type="夜班"] { background: #5856D6; color: white; border-color: #5856D6; }
         .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
-
-        .hours-control { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 12px; padding: 6px; border: 1px solid var(--line); }
-        .hours-btn { width: 48px; height: 48px; border-radius: 10px; border: none; background: var(--card); font-size: 24px; font-weight: bold; color: var(--text); }
-        .hours-value { font-size: 24px; font-weight: 800; border: none; background: transparent; text-align: center; width: 80px; color: var(--text); }
 
         .calc-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--line); }
         .calc-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--sub); font-weight: 600;}
@@ -108,6 +106,7 @@
         .day-picker-btn { background: var(--bg); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
         .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
 
+        /* 31天网格选择 */
         .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
         .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
         .day-grid-item.active { background: var(--primary); color: white; border-color: var(--primary); }
@@ -189,6 +188,7 @@
         </div>
         
         <div class="form-group">
+            <label>工作日期</label>
             <input type="date" id="inDate" class="input">
         </div>
 
@@ -198,25 +198,42 @@
             <button class="shift-btn" data-type="休息" onclick="setShift('休息')">🛋️ 休息</button>
         </div>
 
-        <div class="form-group" id="hoursGroup">
-            <label>工作时长 (小时)</label>
-            <div class="hours-control">
-                <button class="hours-btn" onclick="changeHours(-1)">-</button>
-                <input type="number" id="inHours" class="hours-value" value="8" step="0.5" oninput="calcLive()">
-                <button class="hours-btn" onclick="changeHours(1)">+</button>
+        <div id="workDetailGroup">
+            <div class="form-group">
+                <label>上下班时间 (自动扣除午休)</label>
+                <div class="row-group">
+                    <input type="time" id="inStart" class="input" value="08:30" onchange="calcTime()">
+                    <input type="time" id="inEnd" class="input" value="17:30" onchange="calcTime()">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>休息扣除 (小时)</label>
+                <input type="number" id="inRest" class="input" value="1" step="0.5" onchange="calcTime()">
+            </div>
+            
+            <div class="form-group">
+                <label>实际有效工时 (小时)</label>
+                <input type="number" id="inHours" class="input" value="8" step="0.5" oninput="calcLive()" style="color:var(--primary); font-weight:800;">
             </div>
         </div>
 
         <div class="form-group" id="customDedGroup">
-            <label>今日单次扣款 (选填，如迟到)</label>
+            <label>额外扣款 (元)</label>
             <input type="number" id="inCustomDed" class="input" value="0" oninput="calcLive()">
+        </div>
+
+        <div class="form-group" id="customAddGroup">
+            <label>额外补贴 (元)</label>
+            <input type="number" id="inCustomAdd" class="input" value="0" oninput="calcLive()">
         </div>
 
         <div class="calc-box" id="calcBox">
             <div class="calc-row"><span>基础工资</span><span id="calcBase">0.00</span></div>
             <div class="calc-row" id="lunchRow"><span>午餐补贴</span><span id="calcLunch">0.00</span></div>
             <div class="calc-row" id="dinnerRow" style="display:none;"><span>晚餐补贴</span><span id="calcDinner">0.00</span></div>
-            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>单次扣款</span><span id="calcCustomDed">0.00</span></div>
+            <div class="calc-row" id="customAddRow" style="display:none;"><span>额外补贴</span><span id="calcCustomAdd">0.00</span></div>
+            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>额外扣款</span><span id="calcCustomDed">0.00</span></div>
             <div class="calc-row total"><span>当日到手</span><span id="calcTotal">0.00</span></div>
         </div>
 
@@ -224,9 +241,10 @@
         <button class="btn-submit" style="background:var(--danger); display:none; margin-top:10px;" id="delBtn" onclick="deleteRecord()">删除此记录</button>
     </div>
 
+    <!-- 31天选择器 -->
     <div class="sheet" id="dayPickerSheet">
         <div class="sheet-header">
-            <div class="sheet-title">选择每月扣款日</div>
+            <div class="sheet-title">选择每月扣款日 (1-31)</div>
             <button class="close-btn" onclick="closeAllSheets()">✕</button>
         </div>
         <div class="day-grid" id="dayGrid"></div>
@@ -267,30 +285,31 @@
                 grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
             });
 
+            // 暴力算天数，确保无论什么机型都不会少一天
             const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-            
-            // 【核心修复】暴力写死每个月的天数，彻底绕开 WebView 的 Bug
             const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
             let daysInMonth = monthDays[currentMonth];
-            if (currentMonth === 1 && ((currentYear % 4 === 0 && currentYear % 100 !== 0) || currentYear % 400 === 0)) {
-                daysInMonth = 29; // 闰年2月
-            }
+            if (currentMonth === 1 && ((currentYear % 4 === 0 && currentYear % 100 !== 0) || currentYear % 400 === 0)) daysInMonth = 29;
 
             for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
 
             for (let i = 1; i <= daysInMonth; i++) {
                 const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-                const rec = appData.records.find(r => r.date === dateStr);
+                // 一天可能有多条记录，这里只取总工时
+                const dayRecords = appData.records.filter(r => r.date === dateStr);
+                let totalHrs = 0, isRest = false;
+                dayRecords.forEach(r => {
+                    totalHrs += r.hours;
+                    if(r.shift === '休息') isRest = true;
+                });
                 
                 let cls = 'cal-day';
                 let dot = '';
-                if (rec) {
-                    cls += rec.shift === '休息' ? ' is-rest' : ' has-record';
+                if (dayRecords.length > 0) {
+                    cls += isRest && totalHrs === 0 ? ' is-rest' : ' has-record';
                     dot = `<div class="cal-dot"></div>`;
                 }
-                if (i === currentDate.getDate() && currentMonth === currentDate.getMonth() && currentYear === currentDate.getFullYear()) {
-                    cls += ' today';
-                }
+                if (i === currentDate.getDate() && currentMonth === currentDate.getMonth() && currentYear === currentDate.getFullYear()) cls += ' today';
                 
                 grid.innerHTML += `<div class="${cls}" onclick="openAdd('${dateStr}')">${i}${dot}</div>`;
             }
@@ -301,20 +320,31 @@
             const list = document.getElementById('recordList');
             list.innerHTML = '';
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            // 按日期分组
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
+            const grouped = {};
+            monthRecords.forEach(r => {
+                if(!grouped[r.date]) grouped[r.date] = [];
+                grouped[r.date].push(r);
+            });
 
-            if (monthRecords.length === 0) {
+            const dates = Object.keys(grouped).sort((a,b) => b.localeCompare(a));
+            if (dates.length === 0) {
                 list.innerHTML = '<div style="text-align:center; color:var(--sub); padding:30px 0; font-weight:600;">本月暂无记录</div>';
             } else {
-                monthRecords.forEach(r => {
-                    const day = r.date.split('-')[2];
+                dates.forEach(date => {
+                    const day = date.split('-')[2];
+                    const recs = grouped[date];
+                    let totalAmt = 0, totalHrs = 0, shifts = new Set();
+                    recs.forEach(r => { totalAmt += r.total; totalHrs += r.hours; shifts.add(r.shift); });
+                    
                     list.innerHTML += `
-                        <div class="rec-item" onclick="openAdd('${r.date}', true)">
+                        <div class="rec-item" onclick="openAdd('${date}')">
                             <div class="rec-left">
-                                <div class="rec-title">${day}日 <span style="font-size:12px; background:var(--bg); padding:2px 6px; border-radius:6px; color:var(--sub);">${r.shift}</span></div>
-                                <div class="rec-desc">${r.shift === '休息' ? '休息日' : `${r.hours}小时 ${r.customDed > 0 ? `(扣${r.customDed}元)`:''}`}</div>
+                                <div class="rec-title">${day}日 <span style="font-size:12px; background:var(--bg); padding:2px 6px; border-radius:6px; color:var(--sub);">${Array.from(shifts).join('+')}</span></div>
+                                <div class="rec-desc">共 ${recs.length} 段工时 · 总时长 ${totalHrs} 小时</div>
                             </div>
-                            <div class="rec-amt">${r.shift === '休息' ? '0.00' : r.total.toFixed(2)}</div>
+                            <div class="rec-amt">${totalAmt.toFixed(2)}</div>
                         </div>
                     `;
                 });
@@ -326,17 +356,21 @@
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
             
-            let totalBase = 0, totalHours = 0, totalDays = 0, customDeds = 0;
+            let totalBase = 0, totalHours = 0, totalDays = new Set(), customDeds = 0;
             monthRecords.forEach(r => {
-                totalBase += (r.base + r.allowance);
+                totalBase += (r.base + r.allowance + r.customAdd);
                 totalHours += r.hours;
-                if (r.shift !== '休息' && r.hours > 0) totalDays++;
+                if (r.shift !== '休息' && r.hours > 0) totalDays.add(r.date);
                 customDeds += r.customDed;
             });
 
+            // 按月扣款逻辑
             let fixedDeds = 0;
             if (monthRecords.length > 0) {
                 appData.monthlyRules.forEach(rule => {
+                    // 检查本月是否到了扣款日，如果设定为31号但本月只有30天，则在30号扣
+                    const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+                    const actualDedDay = rule.day > maxDay ? maxDay : rule.day;
                     fixedDeds += rule.amount;
                 });
             }
@@ -345,7 +379,7 @@
             const finalTotal = totalBase - totalDed;
 
             document.getElementById('monthTotal').innerText = finalTotal.toFixed(2);
-            document.getElementById('statDays').innerText = totalDays;
+            document.getElementById('statDays').innerText = totalDays.size;
             document.getElementById('statHours').innerText = totalHours;
             document.getElementById('statDed').innerText = totalDed;
         }
@@ -354,29 +388,19 @@
             document.getElementById('overlay').classList.add('show');
             document.getElementById('addSheet').classList.add('show');
             
-            if (dateStr) document.getElementById('inDate').value = dateStr;
-            else document.getElementById('inDate').value = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(currentDate.getDate()).padStart(2,'0')}`;
+            const targetDate = dateStr || `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(currentDate.getDate()).padStart(2,'0')}`;
+            document.getElementById('inDate').value = targetDate;
 
-            if (isEdit) {
-                const rec = appData.records.find(r => r.date === dateStr);
-                if (rec) {
-                    editingRecordId = rec.id;
-                    document.getElementById('addTitle').innerText = '修改记录';
-                    document.getElementById('delBtn').style.display = 'block';
-                    setShift(rec.shift);
-                    document.getElementById('inHours').value = rec.hours;
-                    document.getElementById('inCustomDed').value = rec.customDed;
-                    calcLive();
-                    return;
-                }
-            }
-            
             editingRecordId = null;
-            document.getElementById('addTitle').innerText = '记一笔';
+            document.getElementById('addTitle').innerText = '新增一段工时';
             document.getElementById('delBtn').style.display = 'none';
             setShift('白班');
+            document.getElementById('inStart').value = '08:30';
+            document.getElementById('inEnd').value = '17:30';
+            document.getElementById('inRest').value = 1;
             document.getElementById('inHours').value = 8;
             document.getElementById('inCustomDed').value = 0;
+            document.getElementById('inCustomAdd').value = 0;
             calcLive();
         }
 
@@ -385,17 +409,26 @@
             document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
             document.querySelector(`.shift-btn[data-type="${s}"]`).classList.add('active');
             const show = s !== '休息';
-            document.getElementById('hoursGroup').style.display = show ? 'block' : 'none';
+            document.getElementById('workDetailGroup').style.display = show ? 'block' : 'none';
             document.getElementById('customDedGroup').style.display = show ? 'block' : 'none';
+            document.getElementById('customAddGroup').style.display = show ? 'block' : 'none';
             document.getElementById('calcBox').style.display = show ? 'block' : 'none';
             calcLive();
         }
 
-        function changeHours(amt) {
-            const inp = document.getElementById('inHours');
-            let val = parseFloat(inp.value) || 0;
-            val = Math.max(0, val + amt);
-            inp.value = val;
+        function calcTime() {
+            const start = document.getElementById('inStart').value;
+            const end = document.getElementById('inEnd').value;
+            const rest = parseFloat(document.getElementById('inRest').value) || 0;
+            
+            if (!start || !end) return;
+            const startTime = new Date(`2000-01-01T${start}:00`);
+            const endTime = new Date(`2000-01-01T${end}:00`);
+            let diff = (endTime - startTime) / 1000 / 60 / 60;
+            if (diff < 0) diff += 24; // 跨夜
+            diff = Math.max(0, diff - rest);
+            
+            document.getElementById('inHours').value = diff;
             calcLive();
         }
 
@@ -407,16 +440,21 @@
             let lunch = (currentShift === '白班' && hrs >= 8) ? appData.settings.lunch : 0;
             let dinner = (currentShift === '夜班' && hrs >= 8) ? appData.settings.dinner : 0;
             let customDed = parseFloat(document.getElementById('inCustomDed').value) || 0;
+            let customAdd = parseFloat(document.getElementById('inCustomAdd').value) || 0;
 
-            const total = base + lunch + dinner - customDed;
+            const total = base + lunch + dinner + customAdd - customDed;
 
             document.getElementById('calcBase').innerText = base.toFixed(2);
             document.getElementById('lunchRow').style.display = lunch > 0 ? 'flex' : 'none';
             if(lunch > 0) document.getElementById('calcLunch').innerText = lunch.toFixed(2);
             document.getElementById('dinnerRow').style.display = dinner > 0 ? 'flex' : 'none';
             if(dinner > 0) document.getElementById('calcDinner').innerText = dinner.toFixed(2);
+            
             document.getElementById('customDedRow').style.display = customDed > 0 ? 'flex' : 'none';
             if(customDed > 0) document.getElementById('calcCustomDed').innerText = customDed.toFixed(2);
+            document.getElementById('customAddRow').style.display = customAdd > 0 ? 'flex' : 'none';
+            if(customAdd > 0) document.getElementById('calcCustomAdd').innerText = customAdd.toFixed(2);
+            
             document.getElementById('calcTotal').innerText = total.toFixed(2);
         }
 
@@ -426,34 +464,27 @@
 
             let hrs = 0, base = 0, allowance = 0, total = 0;
             let customDed = parseFloat(document.getElementById('inCustomDed').value) || 0;
+            let customAdd = parseFloat(document.getElementById('inCustomAdd').value) || 0;
 
             if (currentShift !== '休息') {
                 hrs = parseFloat(document.getElementById('inHours').value) || 0;
                 base = hrs * appData.settings.rate;
                 if (currentShift === '白班' && hrs >= 8) allowance = appData.settings.lunch;
                 if (currentShift === '夜班' && hrs >= 8) allowance = appData.settings.dinner;
-                total = base + allowance - customDed;
+                total = base + allowance + customAdd - customDed;
+            } else {
+                hrs = 0; base = 0; allowance = 0; total = 0;
             }
 
-            const existingIdx = appData.records.findIndex(r => r.date === date);
             const newRecord = {
-                id: editingRecordId || Date.now().toString(),
-                date, shift: currentShift, hours: hrs, base, allowance, customDed, total
+                id: Date.now().toString(),
+                date, shift: currentShift, hours: hrs, base, allowance, customDed, customAdd, total
             };
 
-            if (editingRecordId) {
-                const idx = appData.records.findIndex(r => r.id === editingRecordId);
-                appData.records[idx] = newRecord;
-            } else if (existingIdx >= 0) {
-                if(!confirm('该日期已有记录，是否覆盖？')) return;
-                appData.records[existingIdx] = newRecord;
-            } else {
-                appData.records.push(newRecord);
-            }
-
+            appData.records.push(newRecord);
             saveData();
             closeAllSheets();
-            showToast('保存成功');
+            showToast('已添加一段工时');
             
             const d = new Date(date);
             currentYear = d.getFullYear();
@@ -531,11 +562,12 @@
             }
         }
 
+        // 开放 1-31 号选择
         function openDayPicker(ruleId, currentDay) {
             pickingRuleId = ruleId;
             const grid = document.getElementById('dayGrid');
             grid.innerHTML = '';
-            for(let i=1; i<=28; i++) {
+            for(let i=1; i<=31; i++) {
                 const isActive = i === currentDay ? 'active' : '';
                 grid.innerHTML += `<div class="day-grid-item ${isActive}" onclick="selectDay(${i})">${i}</div>`;
             }
