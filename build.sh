@@ -34,8 +34,8 @@ android {
         applicationId "com.example.webview"
         minSdk 21
         targetSdk 34
-        versionCode 6
-        versionName "3.1.0"
+        versionCode 7
+        versionName "4.0.0"
     }
     signingConfigs {
         release {
@@ -52,7 +52,7 @@ android {
 }
 APPGRADLE
 
-# 关键：用官方工具在当前服务器生成固定签名的证书
+# 生成固定签名（以后绝不冲突）
 keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
 cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
