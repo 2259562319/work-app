@@ -17,8 +17,8 @@
                 --primary: #0A84FF; --danger: #FF453A;
             }
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
-        body { background: var(--bg); color: var(--text); padding-bottom: calc(80px + var(--safe-bottom)); transition: background 0.3s, color 0.3s; overflow-x: hidden;}
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
+        body { background: var(--bg); color: var(--text); padding-bottom: calc(100px + var(--safe-bottom)); transition: background 0.3s, color 0.3s; overflow-x: hidden;}
         
         .page { display: none; animation: fadeIn 0.25s ease-out; }
         .page.active { display: block; }
@@ -40,7 +40,7 @@
 
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .cal-title { font-weight: 800; font-size: 18px; }
-        .cal-btn { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-weight: bold; }
+        .cal-btn { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-weight: bold; font-size: 16px;}
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-day-name { font-size: 13px; color: var(--sub); margin-bottom: 8px; font-weight: 600;}
         .cal-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 16px; font-weight: 600; position: relative;}
@@ -57,7 +57,8 @@
         .rec-desc { font-size: 13px; color: var(--sub); font-weight: 500;}
         .rec-amt { font-size: 20px; font-weight: 800; color: var(--primary); }
 
-        .fab { position: fixed; bottom: calc(30px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4); z-index: 50; }
+        /* 修复了加号被遮挡的问题 */
+        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4); z-index: 90; }
         
         .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--line); z-index: 100; }
         .tab { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--sub); font-size: 12px; font-weight: 600;}
@@ -99,13 +100,20 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
         
+        /* 修复自定义扣款规则的 UI */
         .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
         .rule-top { display: flex; gap: 10px; }
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
         .rule-top input[type="number"] { width: 80px; font-size: 18px; font-weight: 800; color: var(--danger); border: none; background: transparent; text-align: right; outline: none; }
-        .rule-bottom { display: flex; gap: 10px; align-items: center; }
-        .rule-bottom select { padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--primary); font-weight: 700; font-size: 14px; flex: 1; outline: none;}
-        .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;}
+        
+        .rule-bottom { display: flex; gap: 10px; align-items: center; justify-content: space-between;}
+        .day-picker-btn { background: var(--bg); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+        .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
+
+        /* 自定义数字网格选择器（解决下拉框太丑的问题） */
+        .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
+        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
+        .day-grid-item.active { background: var(--primary); color: white; border-color: var(--primary); }
         
         #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -155,7 +163,7 @@
         </div>
 
         <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
-            <span>按月自定义扣款 (如商保)</span>
+            <span>按月自定义扣款</span>
             <span style="color:var(--primary); font-size:14px; background:rgba(0,122,255,0.1); padding:4px 10px; border-radius:10px;" onclick="addMonthlyRule()">+ 添加</span>
         </div>
         <div id="monthlyRuleList" style="margin: 0 16px;"></div>
@@ -177,6 +185,7 @@
 
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
 
+    <!-- 记账面板 -->
     <div class="sheet" id="addSheet">
         <div class="sheet-header">
             <div class="sheet-title" id="addTitle">记一笔</div>
@@ -219,10 +228,18 @@
         <button class="btn-submit" style="background:var(--danger); display:none; margin-top:10px;" id="delBtn" onclick="deleteRecord()">删除此记录</button>
     </div>
 
+    <!-- 数字网格选择器面板 (完美替代下拉框) -->
+    <div class="sheet" id="dayPickerSheet">
+        <div class="sheet-header">
+            <div class="sheet-title">选择每月扣款日</div>
+            <button class="close-btn" onclick="closeAllSheets()">✕</button>
+        </div>
+        <div class="day-grid" id="dayGrid"></div>
+    </div>
+
     <div id="toast"></div>
 
     <script>
-        // 核心数据：支持自定义按月扣款日
         let appData = JSON.parse(localStorage.getItem('anxin_appdata')) || {
             settings: { rate: 20, lunch: 15, dinner: 15 },
             monthlyRules: [
@@ -236,6 +253,7 @@
         let currentMonth = currentDate.getMonth();
         let currentShift = '白班';
         let editingRecordId = null;
+        let pickingRuleId = null; // 用于记录当前正在选号的规则ID
 
         function switchTab(tab) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -314,7 +332,6 @@
                 customDeds += r.customDed;
             });
 
-            // 严谨计算：当月有记录，才扣固定月扣款
             let fixedDeds = 0;
             if (monthRecords.length > 0) {
                 appData.monthlyRules.forEach(rule => {
@@ -468,12 +485,9 @@
                             <input type="number" value="${rule.amount}" placeholder="金额" onchange="updateRule('${rule.id}', 'amount', this.value)">
                         </div>
                         <div class="rule-bottom">
-                            <span style="font-size:14px; font-weight:600; color:var(--sub);">每月扣款日</span>
-                            <select onchange="updateRule('${rule.id}', 'day', this.value)">
-                                ${Array.from({length: 28}, (_, i) => i + 1).map(d => 
-                                    `<option value="${d}" ${rule.day == d ? 'selected' : ''}>${d} 号</option>`
-                                ).join('')}
-                            </select>
+                            <div class="day-picker-btn" onclick="openDayPicker('${rule.id}', ${rule.day})">
+                                每月 <span style="font-size:16px; color:var(--danger);">${rule.day}</span> 号扣款 ▾
+                            </div>
                             <button class="rule-del" onclick="delRule('${rule.id}')">删除</button>
                         </div>
                     </div>
@@ -497,7 +511,7 @@
         }
 
         function updateRule(id, key, val) {
-            if (key === 'amount' || key === 'day') val = parseInt(val) || 0;
+            if (key === 'amount') val = parseInt(val) || 0;
             const rule = appData.monthlyRules.find(r => r.id === id);
             if (rule) {
                 rule[key] = val;
@@ -513,6 +527,27 @@
                 renderSettings();
                 renderCalendar();
             }
+        }
+
+        // 数字网格选择器逻辑
+        function openDayPicker(ruleId, currentDay) {
+            pickingRuleId = ruleId;
+            const grid = document.getElementById('dayGrid');
+            grid.innerHTML = '';
+            for(let i=1; i<=28; i++) {
+                const isActive = i === currentDay ? 'active' : '';
+                grid.innerHTML += `<div class="day-grid-item ${isActive}" onclick="selectDay(${i})">${i}</div>`;
+            }
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('dayPickerSheet').classList.add('show');
+        }
+
+        function selectDay(day) {
+            if(pickingRuleId) {
+                updateRule(pickingRuleId, 'day', day);
+                renderSettings();
+            }
+            closeAllSheets();
         }
 
         function saveData() {
@@ -556,6 +591,7 @@
         function closeAllSheets() {
             document.getElementById('overlay').classList.remove('show');
             document.getElementById('addSheet').classList.remove('show');
+            document.getElementById('dayPickerSheet').classList.remove('show');
         }
 
         function changeMonth(off) {
