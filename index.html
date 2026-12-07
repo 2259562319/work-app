@@ -99,20 +99,21 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
         
-        /* 按月扣款卡片设计 */
+        /* 扣款卡片设计 */
         .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
         .rule-top { display: flex; gap: 10px; align-items: center;}
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
         .rule-top input[type="number"] { width: 80px; font-size: 18px; font-weight: 800; color: var(--danger); border: none; background: transparent; text-align: right; outline: none; }
         
         .rule-bottom { display: flex; gap: 10px; align-items: center; justify-content: space-between;}
-        .day-picker-btn { background: rgba(0,122,255,0.1); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+        
+        /* 模式切换（按月/按日） */
+        .mode-switch { display: flex; background: var(--bg); border-radius: 8px; padding: 4px; }
+        .mode-btn { padding: 6px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--sub); }
+        .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+
         .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
 
-        .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
-        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
-        .day-grid-item.active { background: var(--primary); color: white; border-color: var(--primary); }
-        
         #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
@@ -156,13 +157,13 @@
         <div class="section-title" style="margin-top:10px;">基础薪资 & 补贴</div>
         <div class="card">
             <div class="set-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="saveSettings()"></div>
-            <div class="set-item"><span>午餐补贴 (满8h自动发)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
-            <div class="set-item"><span>晚餐补贴 (满10h自动发)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
+            <div class="set-item"><span>午餐补贴 (满8h发)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
+            <div class="set-item"><span>晚餐补贴 (满10h发)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
         </div>
 
         <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
-            <span>按月自定义扣款</span>
-            <span style="color:var(--primary); font-size:14px; background:rgba(0,122,255,0.1); padding:6px 12px; border-radius:10px; font-weight:700;" onclick="addMonthlyRule()">+ 添加扣款</span>
+            <span>自定义扣款</span>
+            <span style="color:var(--primary); font-size:14px; background:rgba(0,122,255,0.1); padding:6px 12px; border-radius:10px; font-weight:700;" onclick="addMonthlyRule()">+ 添加</span>
         </div>
         <div id="monthlyRuleList" style="margin: 0 16px;"></div>
 
@@ -209,12 +210,12 @@
         </div>
 
         <div class="form-group" id="customDedGroup">
-            <label>额外扣款 (元)</label>
-            <input type="number" id="inCustomDed" class="input" value="0" oninput="calcLive()">
+            <label>本日单次额外扣款 (元)</label>
+            <input type="number" id="inCustomDed" class="input" value="0" oninput="calcLive()" placeholder="如需指定某天扣钱，在此填写">
         </div>
 
         <div class="form-group" id="customAddGroup">
-            <label>额外补贴 (元)</label>
+            <label>本日额外补贴 (元)</label>
             <input type="number" id="inCustomAdd" class="input" value="0" oninput="calcLive()">
         </div>
 
@@ -223,7 +224,8 @@
             <div class="calc-row" id="lunchRow" style="display:none;"><span>午餐补贴</span><span id="calcLunch">0.00</span></div>
             <div class="calc-row" id="dinnerRow" style="display:none;"><span>晚餐补贴</span><span id="calcDinner">0.00</span></div>
             <div class="calc-row" id="customAddRow" style="display:none;"><span>额外补贴</span><span id="calcCustomAdd">0.00</span></div>
-            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>额外扣款</span><span id="calcCustomDed">0.00</span></div>
+            <div id="dailyRuleRows"></div>
+            <div class="calc-row minus" id="customDedRow" style="display:none;"><span>单次扣款</span><span id="calcCustomDed">0.00</span></div>
             <div class="calc-row total"><span>当日到手</span><span id="calcTotal">0.00</span></div>
         </div>
 
@@ -231,32 +233,29 @@
         <button class="btn-submit" style="background:var(--danger); display:none; margin-top:10px;" id="delBtn" onclick="deleteRecord()">删除此记录</button>
     </div>
 
-    <!-- 31天选择器 -->
-    <div class="sheet" id="dayPickerSheet">
-        <div class="sheet-header">
-            <div class="sheet-title">选择每月扣款日 (1-31)</div>
-            <button class="close-btn" onclick="closeAllSheets()">✕</button>
-        </div>
-        <div class="day-grid" id="dayGrid"></div>
-    </div>
-
     <div id="toast"></div>
 
     <script>
+        // 默认结构：扣款类型 mode 分为 'month'（按月）和 'day'（按日）
         let appData = JSON.parse(localStorage.getItem('anxin_appdata')) || {
             settings: { rate: 20, lunch: 15, dinner: 15 },
             monthlyRules: [
-                { id: 'm1', name: '商保', amount: 100, day: 1 } 
+                { id: 'm1', name: '商保', amount: 100, mode: 'month' },
+                { id: 'm2', name: '住宿水电', amount: 5, mode: 'day' }
             ],
             records: []
         };
+
+        // 为了兼容旧版本数据，如果存在老数据带 'day' 属性，强制清理掉，统一逻辑
+        appData.monthlyRules.forEach(r => {
+            if (!r.mode) r.mode = 'month'; // 默认给老数据按月
+        });
 
         let currentDate = new Date();
         let currentYear = currentDate.getFullYear();
         let currentMonth = currentDate.getMonth();
         let currentShift = '白班';
         let editingRecordId = null; 
-        let pickingRuleId = null;
 
         function switchTab(tab) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -328,22 +327,28 @@
             const monthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
             
-            let totalBase = 0, totalHours = 0, totalDays = 0, customDeds = 0;
+            let totalBase = 0, totalHours = 0, totalDays = 0, singleCustomDeds = 0;
+            
             monthRecords.forEach(r => {
                 totalBase += (r.base + r.allowance + r.customAdd);
                 totalHours += r.hours;
                 if (r.shift !== '休息' && r.hours > 0) totalDays++;
-                customDeds += r.customDed;
+                singleCustomDeds += r.customDed; // 单次扣款
             });
 
-            let fixedDeds = 0;
-            if (monthRecords.length > 0) {
-                appData.monthlyRules.forEach(rule => {
-                    fixedDeds += rule.amount;
-                });
-            }
+            let ruleMonthDed = 0;
+            let ruleDayDed = 0;
+            
+            // 计算自定义规则
+            appData.monthlyRules.forEach(rule => {
+                if (rule.mode === 'month') {
+                    if (monthRecords.length > 0) ruleMonthDed += rule.amount; // 只要有记录就扣一次
+                } else if (rule.mode === 'day') {
+                    ruleDayDed += (rule.amount * totalDays); // 按出勤天数扣
+                }
+            });
 
-            const totalDed = customDeds + fixedDeds;
+            const totalDed = singleCustomDeds + ruleMonthDed + ruleDayDed;
             const finalTotal = totalBase - totalDed;
 
             document.getElementById('monthTotal').innerText = finalTotal.toFixed(2);
@@ -407,26 +412,32 @@
             const hrs = parseFloat(document.getElementById('inHours').value) || 0;
             const base = hrs * appData.settings.rate;
             
-            // 【核心修复】不论白班夜班，满8给午餐，满10给晚餐
             let lunch = hrs >= 8 ? appData.settings.lunch : 0;
             let dinner = hrs >= 10 ? appData.settings.dinner : 0;
-
             let customDed = parseFloat(document.getElementById('inCustomDed').value) || 0;
             let customAdd = parseFloat(document.getElementById('inCustomAdd').value) || 0;
 
-            const total = base + lunch + dinner + customAdd - customDed;
+            let dayDedTotal = 0;
+            const dailyRows = document.getElementById('dailyRuleRows');
+            dailyRows.innerHTML = '';
+            if (hrs > 0) {
+                appData.monthlyRules.forEach(rule => {
+                    if (rule.mode === 'day') {
+                        dayDedTotal += rule.amount;
+                        dailyRows.innerHTML += `<div class="calc-row minus"><span>${rule.name} (按日)</span><span>-${rule.amount.toFixed(2)}</span></div>`;
+                    }
+                });
+            }
+
+            const total = base + lunch + dinner + customAdd - dayDedTotal - customDed;
 
             document.getElementById('calcBase').innerText = base.toFixed(2);
-            
             document.getElementById('lunchRow').style.display = lunch > 0 ? 'flex' : 'none';
             if(lunch > 0) document.getElementById('calcLunch').innerText = lunch.toFixed(2);
-            
             document.getElementById('dinnerRow').style.display = dinner > 0 ? 'flex' : 'none';
             if(dinner > 0) document.getElementById('calcDinner').innerText = dinner.toFixed(2);
-            
             document.getElementById('customDedRow').style.display = customDed > 0 ? 'flex' : 'none';
             if(customDed > 0) document.getElementById('calcCustomDed').innerText = customDed.toFixed(2);
-            
             document.getElementById('customAddRow').style.display = customAdd > 0 ? 'flex' : 'none';
             if(customAdd > 0) document.getElementById('calcCustomAdd').innerText = customAdd.toFixed(2);
             
@@ -447,9 +458,16 @@
                 
                 let lunch = hrs >= 8 ? appData.settings.lunch : 0;
                 let dinner = hrs >= 10 ? appData.settings.dinner : 0;
-                allowance = lunch + dinner; // 合并存入 allowance 字段
+                allowance = lunch + dinner;
 
-                total = base + allowance + customAdd - customDed;
+                let dayDedTotal = 0;
+                if (hrs > 0) {
+                    appData.monthlyRules.forEach(rule => {
+                        if (rule.mode === 'day') dayDedTotal += rule.amount;
+                    });
+                }
+
+                total = base + allowance + customAdd - customDed - dayDedTotal;
             }
 
             const newRecord = {
@@ -478,13 +496,11 @@
 
         function deleteRecord() {
             if (!editingRecordId) return;
-            if (confirm('确认删除这条记录吗？')) {
-                appData.records = appData.records.filter(r => r.id !== editingRecordId);
-                saveData();
-                closeAllSheets();
-                renderCalendar();
-                showToast('已删除');
-            }
+            appData.records = appData.records.filter(r => r.id !== editingRecordId);
+            saveData();
+            closeAllSheets();
+            renderCalendar();
+            showToast('已删除');
         }
 
         function renderSettings() {
@@ -502,8 +518,9 @@
                             <input type="number" value="${rule.amount}" placeholder="金额" onchange="updateRule('${rule.id}', 'amount', this.value)">
                         </div>
                         <div class="rule-bottom">
-                            <div class="day-picker-btn" onclick="openDayPicker('${rule.id}', ${rule.day})">
-                                每月 <span style="font-size:16px; color:var(--danger);">${rule.day}</span> 号扣款 ▾
+                            <div class="mode-switch">
+                                <div class="mode-btn ${rule.mode === 'month' ? 'active' : ''}" onclick="updateRule('${rule.id}', 'mode', 'month')">按月扣</div>
+                                <div class="mode-btn ${rule.mode === 'day' ? 'active' : ''}" onclick="updateRule('${rule.id}', 'mode', 'day')">按日扣</div>
                             </div>
                             <button class="rule-del" onclick="delRule('${rule.id}')">删除</button>
                         </div>
@@ -522,7 +539,7 @@
         }
 
         function addMonthlyRule() {
-            appData.monthlyRules.push({ id: Date.now().toString(), name: '新扣款', amount: 0, day: 1 });
+            appData.monthlyRules.push({ id: Date.now().toString(), name: '新扣款', amount: 0, mode: 'month' });
             saveData();
             renderSettings();
         }
@@ -533,37 +550,17 @@
             if (rule) {
                 rule[key] = val;
                 saveData();
-                renderCalendar();
+                renderSettings(); 
+                renderCalendar(); 
             }
         }
 
         function delRule(id) {
-            if(confirm('确认删除此扣款规则？')) {
-                appData.monthlyRules = appData.monthlyRules.filter(r => r.id !== id);
-                saveData();
-                renderSettings();
-                renderCalendar();
-            }
-        }
-
-        function openDayPicker(ruleId, currentDay) {
-            pickingRuleId = ruleId;
-            const grid = document.getElementById('dayGrid');
-            grid.innerHTML = '';
-            for(let i=1; i<=31; i++) {
-                const isActive = i === currentDay ? 'active' : '';
-                grid.innerHTML += `<div class="day-grid-item ${isActive}" onclick="selectDay(${i})">${i}</div>`;
-            }
-            document.getElementById('overlay').classList.add('show');
-            document.getElementById('dayPickerSheet').classList.add('show');
-        }
-
-        function selectDay(day) {
-            if(pickingRuleId) {
-                updateRule(pickingRuleId, 'day', day);
-                renderSettings();
-            }
-            closeAllSheets();
+            appData.monthlyRules = appData.monthlyRules.filter(r => r.id !== id);
+            saveData();
+            renderSettings();
+            renderCalendar();
+            showToast('扣款项目已删除');
         }
 
         function saveData() {
@@ -592,6 +589,8 @@
                 const data = JSON.parse(str);
                 if (data.records && data.settings) {
                     appData = data;
+                    // 兼容老数据
+                    appData.monthlyRules.forEach(r => { if (!r.mode) r.mode = 'month'; });
                     saveData();
                     renderCalendar();
                     renderSettings();
@@ -607,7 +606,6 @@
         function closeAllSheets() {
             document.getElementById('overlay').classList.remove('show');
             document.getElementById('addSheet').classList.remove('show');
-            document.getElementById('dayPickerSheet').classList.remove('show');
         }
 
         function changeMonth(off) {
