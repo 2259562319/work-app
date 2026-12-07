@@ -57,7 +57,6 @@
         .rec-desc { font-size: 13px; color: var(--sub); font-weight: 500;}
         .rec-amt { font-size: 20px; font-weight: 800; color: var(--primary); }
 
-        /* 修复了加号被遮挡的问题 */
         .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4); z-index: 90; }
         
         .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--line); z-index: 100; }
@@ -100,7 +99,6 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
         
-        /* 修复自定义扣款规则的 UI */
         .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
         .rule-top { display: flex; gap: 10px; }
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
@@ -110,7 +108,6 @@
         .day-picker-btn { background: var(--bg); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
         .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
 
-        /* 自定义数字网格选择器（解决下拉框太丑的问题） */
         .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
         .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
         .day-grid-item.active { background: var(--primary); color: white; border-color: var(--primary); }
@@ -185,7 +182,6 @@
 
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
 
-    <!-- 记账面板 -->
     <div class="sheet" id="addSheet">
         <div class="sheet-header">
             <div class="sheet-title" id="addTitle">记一笔</div>
@@ -228,7 +224,6 @@
         <button class="btn-submit" style="background:var(--danger); display:none; margin-top:10px;" id="delBtn" onclick="deleteRecord()">删除此记录</button>
     </div>
 
-    <!-- 数字网格选择器面板 (完美替代下拉框) -->
     <div class="sheet" id="dayPickerSheet">
         <div class="sheet-header">
             <div class="sheet-title">选择每月扣款日</div>
@@ -253,7 +248,7 @@
         let currentMonth = currentDate.getMonth();
         let currentShift = '白班';
         let editingRecordId = null;
-        let pickingRuleId = null; // 用于记录当前正在选号的规则ID
+        let pickingRuleId = null;
 
         function switchTab(tab) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -273,7 +268,14 @@
             });
 
             const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // 【核心修复】暴力写死每个月的天数，彻底绕开 WebView 的 Bug
+            const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            let daysInMonth = monthDays[currentMonth];
+            if (currentMonth === 1 && ((currentYear % 4 === 0 && currentYear % 100 !== 0) || currentYear % 400 === 0)) {
+                daysInMonth = 29; // 闰年2月
+            }
+
             for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
 
             for (let i = 1; i <= daysInMonth; i++) {
@@ -529,7 +531,6 @@
             }
         }
 
-        // 数字网格选择器逻辑
         function openDayPicker(ruleId, currentDay) {
             pickingRuleId = ruleId;
             const grid = document.getElementById('dayGrid');
