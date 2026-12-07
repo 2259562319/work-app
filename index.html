@@ -83,7 +83,6 @@
         .shift-btn.active[data-type="夜班"] { background: #5856D6; color: white; border-color: #5856D6; }
         .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
 
-        /* 大号工时加减器 */
         .hours-control { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 12px; padding: 6px; border: 1px solid var(--line); }
         .hours-btn { width: 48px; height: 48px; border-radius: 10px; border: none; background: var(--card); font-size: 24px; font-weight: bold; color: var(--text); }
         .hours-value { font-size: 24px; font-weight: 800; border: none; background: transparent; text-align: center; width: 100px; color: var(--text); outline: none;}
@@ -100,13 +99,14 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
         
+        /* 按月扣款卡片设计 */
         .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-        .rule-top { display: flex; gap: 10px; }
+        .rule-top { display: flex; gap: 10px; align-items: center;}
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
         .rule-top input[type="number"] { width: 80px; font-size: 18px; font-weight: 800; color: var(--danger); border: none; background: transparent; text-align: right; outline: none; }
         
         .rule-bottom { display: flex; gap: 10px; align-items: center; justify-content: space-between;}
-        .day-picker-btn { background: var(--bg); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; border: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
+        .day-picker-btn { background: rgba(0,122,255,0.1); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
         .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
 
         .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
@@ -156,13 +156,13 @@
         <div class="section-title" style="margin-top:10px;">基础薪资 & 补贴</div>
         <div class="card">
             <div class="set-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="saveSettings()"></div>
-            <div class="set-item"><span>午餐补贴 (满8h白班)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
-            <div class="set-item"><span>晚餐补贴 (满8h夜班)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
+            <div class="set-item"><span>午餐补贴 (满8h自动发)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
+            <div class="set-item"><span>晚餐补贴 (满10h自动发)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
         </div>
 
         <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
             <span>按月自定义扣款</span>
-            <span style="color:var(--primary); font-size:14px; background:rgba(0,122,255,0.1); padding:4px 10px; border-radius:10px;" onclick="addMonthlyRule()">+ 添加</span>
+            <span style="color:var(--primary); font-size:14px; background:rgba(0,122,255,0.1); padding:6px 12px; border-radius:10px; font-weight:700;" onclick="addMonthlyRule()">+ 添加扣款</span>
         </div>
         <div id="monthlyRuleList" style="margin: 0 16px;"></div>
 
@@ -183,7 +183,6 @@
 
     <div class="overlay" id="overlay" onclick="closeAllSheets()"></div>
 
-    <!-- 记一笔面板（去掉了繁琐的时间） -->
     <div class="sheet" id="addSheet">
         <div class="sheet-header">
             <div class="sheet-title" id="addTitle">记一笔</div>
@@ -221,7 +220,7 @@
 
         <div class="calc-box" id="calcBox">
             <div class="calc-row"><span>基础工资</span><span id="calcBase">0.00</span></div>
-            <div class="calc-row" id="lunchRow"><span>午餐补贴</span><span id="calcLunch">0.00</span></div>
+            <div class="calc-row" id="lunchRow" style="display:none;"><span>午餐补贴</span><span id="calcLunch">0.00</span></div>
             <div class="calc-row" id="dinnerRow" style="display:none;"><span>晚餐补贴</span><span id="calcDinner">0.00</span></div>
             <div class="calc-row" id="customAddRow" style="display:none;"><span>额外补贴</span><span id="calcCustomAdd">0.00</span></div>
             <div class="calc-row minus" id="customDedRow" style="display:none;"><span>额外扣款</span><span id="calcCustomDed">0.00</span></div>
@@ -256,7 +255,7 @@
         let currentYear = currentDate.getFullYear();
         let currentMonth = currentDate.getMonth();
         let currentShift = '白班';
-        let editingRecordId = null; // 用于判断是新增还是修改
+        let editingRecordId = null; 
         let pickingRuleId = null;
 
         function switchTab(tab) {
@@ -353,7 +352,6 @@
             document.getElementById('statDed').innerText = totalDed;
         }
 
-        // ============= 核心修复：点已有记录变成“修改” =============
         function openAdd(dateStr = null) {
             document.getElementById('overlay').classList.add('show');
             document.getElementById('addSheet').classList.add('show');
@@ -361,11 +359,9 @@
             const targetDate = dateStr || `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(currentDate.getDate()).padStart(2,'0')}`;
             document.getElementById('inDate').value = targetDate;
 
-            // 查找这一天是否已经有记录
             const rec = appData.records.find(r => r.date === targetDate);
 
             if (rec) {
-                // 有记录 -> 进入修改模式
                 editingRecordId = rec.id;
                 document.getElementById('addTitle').innerText = '修改记录';
                 document.getElementById('delBtn').style.display = 'block';
@@ -375,7 +371,6 @@
                 document.getElementById('inCustomAdd').value = rec.customAdd;
                 calcLive();
             } else {
-                // 无记录 -> 进入新建模式
                 editingRecordId = null;
                 document.getElementById('addTitle').innerText = '记一笔';
                 document.getElementById('delBtn').style.display = 'none';
@@ -412,21 +407,26 @@
             const hrs = parseFloat(document.getElementById('inHours').value) || 0;
             const base = hrs * appData.settings.rate;
             
-            let lunch = (currentShift === '白班' && hrs >= 8) ? appData.settings.lunch : 0;
-            let dinner = (currentShift === '夜班' && hrs >= 8) ? appData.settings.dinner : 0;
+            // 【核心修复】不论白班夜班，满8给午餐，满10给晚餐
+            let lunch = hrs >= 8 ? appData.settings.lunch : 0;
+            let dinner = hrs >= 10 ? appData.settings.dinner : 0;
+
             let customDed = parseFloat(document.getElementById('inCustomDed').value) || 0;
             let customAdd = parseFloat(document.getElementById('inCustomAdd').value) || 0;
 
             const total = base + lunch + dinner + customAdd - customDed;
 
             document.getElementById('calcBase').innerText = base.toFixed(2);
+            
             document.getElementById('lunchRow').style.display = lunch > 0 ? 'flex' : 'none';
             if(lunch > 0) document.getElementById('calcLunch').innerText = lunch.toFixed(2);
+            
             document.getElementById('dinnerRow').style.display = dinner > 0 ? 'flex' : 'none';
             if(dinner > 0) document.getElementById('calcDinner').innerText = dinner.toFixed(2);
             
             document.getElementById('customDedRow').style.display = customDed > 0 ? 'flex' : 'none';
             if(customDed > 0) document.getElementById('calcCustomDed').innerText = customDed.toFixed(2);
+            
             document.getElementById('customAddRow').style.display = customAdd > 0 ? 'flex' : 'none';
             if(customAdd > 0) document.getElementById('calcCustomAdd').innerText = customAdd.toFixed(2);
             
@@ -444,8 +444,11 @@
             if (currentShift !== '休息') {
                 hrs = parseFloat(document.getElementById('inHours').value) || 0;
                 base = hrs * appData.settings.rate;
-                if (currentShift === '白班' && hrs >= 8) allowance = appData.settings.lunch;
-                if (currentShift === '夜班' && hrs >= 8) allowance = appData.settings.dinner;
+                
+                let lunch = hrs >= 8 ? appData.settings.lunch : 0;
+                let dinner = hrs >= 10 ? appData.settings.dinner : 0;
+                allowance = lunch + dinner; // 合并存入 allowance 字段
+
                 total = base + allowance + customAdd - customDed;
             }
 
@@ -455,14 +458,11 @@
             };
 
             if (editingRecordId) {
-                // 修改旧记录
                 const idx = appData.records.findIndex(r => r.id === editingRecordId);
                 if (idx !== -1) appData.records[idx] = newRecord;
             } else {
-                // 新增记录
-                // 检查这一天有没有别的记录（防止并发冲突）
                 const existIdx = appData.records.findIndex(r => r.date === date);
-                if (existIdx !== -1) appData.records[existIdx] = newRecord; // 有则覆盖
+                if (existIdx !== -1) appData.records[existIdx] = newRecord;
                 else appData.records.push(newRecord);
             }
 
