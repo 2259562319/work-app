@@ -1,25 +1,46 @@
 name: Build APK
 on: [push, workflow_dispatch]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-          
+
       - name: Grant execute permission for build.sh
         run: chmod +x build.sh
-        
+
       - name: Build with Script
         run: ./build.sh
-        
-      - name: Upload APK
+
+      - name: Read version from version.json
+        id: ver
+        run: |
+          VER_NAME=$(grep -o '"versionName"[[:space:]]*:[[:space:]]*"[^"]*"' version.json | sed 's/.*"\([^"]*\)"$/\1/')
+          echo "name=$VER_NAME" >> $GITHUB_OUTPUT
+
+      - name: Rename APK for release
+        run: cp app/build/outputs/apk/debug/app-debug.apk ./anxin-gongshi.apk
+
+      - name: Upload APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.name }}
+          name: v${{ steps.ver.outputs.name }}
+          files: ./anxin-gongshi.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: my-app
