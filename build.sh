@@ -4,6 +4,7 @@ set -e
 mkdir -p app/src/main/java/com/example/webview
 mkdir -p app/src/main/assets
 mkdir -p app/src/main/res/drawable
+mkdir -p app/src/main/res/xml
 
 cp index.html app/src/main/assets/
 
@@ -25,6 +26,7 @@ allprojects {
 }
 GRADLE
 
+# 每次发版记得把 versionCode 改大（比如 11, 12...），versionName 随便写
 cat > app/build.gradle << 'APPGRADLE'
 apply plugin: 'com.android.application'
 android {
@@ -34,15 +36,15 @@ android {
         applicationId "com.example.webview"
         minSdk 21
         targetSdk 34
-        versionCode 7
-        versionName "4.0.0"
+        versionCode 11
+        versionName "5.0.0"
     }
     signingConfigs {
         release {
             storeFile file("../mykey.jks")
-            storePassword "123456"
+            storePass "123456"
             keyAlias "mykey"
-            keyPassword "123456"
+            keyPass "123456"
         }
     }
     buildTypes {
@@ -52,7 +54,6 @@ android {
 }
 APPGRADLE
 
-# 生成固定签名（以后绝不冲突）
 keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
 cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
@@ -65,24 +66,65 @@ cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
 </vector>
 SVG
 
+# 注册文件共享与权限
+cat > app/src/main/res/xml/file_paths.xml << 'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-path name="download" path="Download/" />
+</paths>
+XML
+
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="安心工时" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <!-- 网络权限 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 允许安装应用权限 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- 存储权限 (旧版安卓) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+
+    <application 
+        android:label="安心工时" 
+        android:icon="@drawable/ic_launcher" 
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="true">
+        
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 安全暴露文件 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.example.webview.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>
 XML
 
+# 核心：带有自动下载和 JS 交互的 Java 代码
 cat > app/src/main/java/com/example/webview/MainActivity.java << 'JAVA'
 package com.example.webview;
+
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.graphics.Color;
@@ -90,11 +132,19 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.os.Build;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
+import java.io.File;
 
 public class MainActivity extends Activity {
+    private WebView webView;
+    private long downloadId;
+    private String apkUrl;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -108,17 +158,97 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         );
-        WebView webView = new WebView(this);
+
+        webView = new WebView(this);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            s.setForceDark(WebSettings.FORCE_DARK_AUTO);
+        // 允许混合内容（解决可能出现的跨域请求问题）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
+        
+        // 绑定 JS 接口给网页调用
+        webView.addJavascriptInterface(new WebAppInterface(), "AndroidApp");
+        
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
+
+        // 注册下载完成监听
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            registerReceiver(onDownloadComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(onDownloadComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        }
+    }
+
+    // JS 调用的类
+    public class WebAppInterface {
+        @JavascriptInterface
+        public int getVersionCode() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstall(String url) {
+            apkUrl = url;
+            Toast.makeText(MainActivity.this, "开始下载新版本...", Toast.LENGTH_SHORT).show();
+            
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("安心工时更新");
+            request.setDescription("正在下载最新版本...");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            // 保存到公共下载目录
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "update_app.apk");
+
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            downloadId = manager.enqueue(request);
+        }
+    }
+
+    // 监听下载完成
+    private final BroadcastReceiver onDownloadComplete = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+            if (downloadId == id) {
+                Toast.makeText(MainActivity.this, "下载完成，准备安装...", Toast.LENGTH_SHORT).show();
+                installApk();
+            }
+        }
+    };
+
+    private void installApk() {
+        File apkFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "update_app.apk");
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Uri apkUri = FileProvider.getUriForFile(this, "com.example.webview.fileprovider", apkFile);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+        } else {
+            intent.setDataAndType(Uri.fromFile(apkFile), "application/vnd.android.package-archive");
+        }
+        
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "安装失败，请检查是否允许了安装未知应用权限", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        try {
+            unregisterReceiver(onDownloadComplete);
+        } catch (Exception e) {}
     }
 }
 JAVA
