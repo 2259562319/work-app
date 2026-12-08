@@ -26,7 +26,7 @@ allprojects {
 }
 GRADLE
 
-# 每次发版记得把 versionCode 改大（比如 11, 12...），versionName 随便写
+# 修复了拼写错误：storePassword / keyPassword
 cat > app/build.gradle << 'APPGRADLE'
 apply plugin: 'com.android.application'
 android {
@@ -42,9 +42,9 @@ android {
     signingConfigs {
         release {
             storeFile file("../mykey.jks")
-            storePass "123456"
+            storePassword "123456"
             keyAlias "mykey"
-            keyPass "123456"
+            keyPassword "123456"
         }
     }
     buildTypes {
@@ -66,7 +66,6 @@ cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
 </vector>
 SVG
 
-# 注册文件共享与权限
 cat > app/src/main/res/xml/file_paths.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
@@ -77,11 +76,8 @@ XML
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 网络权限 -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- 允许安装应用权限 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <!-- 存储权限 (旧版安卓) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
 
     <application 
@@ -97,7 +93,6 @@ cat > app/src/main/AndroidManifest.xml << 'XML'
             </intent-filter>
         </activity>
 
-        <!-- 安全暴露文件 -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.example.webview.fileprovider"
@@ -111,7 +106,6 @@ cat > app/src/main/AndroidManifest.xml << 'XML'
 </manifest>
 XML
 
-# 核心：带有自动下载和 JS 交互的 Java 代码
 cat > app/src/main/java/com/example/webview/MainActivity.java << 'JAVA'
 package com.example.webview;
 
@@ -163,12 +157,10 @@ public class MainActivity extends Activity {
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        // 允许混合内容（解决可能出现的跨域请求问题）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
         
-        // 绑定 JS 接口给网页调用
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidApp");
         
         webView.setBackgroundColor(Color.TRANSPARENT);
@@ -176,7 +168,6 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
 
-        // 注册下载完成监听
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             registerReceiver(onDownloadComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
         } else {
@@ -184,7 +175,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // JS 调用的类
     public class WebAppInterface {
         @JavascriptInterface
         public int getVersionCode() {
@@ -204,7 +194,6 @@ public class MainActivity extends Activity {
             request.setTitle("安心工时更新");
             request.setDescription("正在下载最新版本...");
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            // 保存到公共下载目录
             request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "update_app.apk");
 
             DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
@@ -212,7 +201,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // 监听下载完成
     private final BroadcastReceiver onDownloadComplete = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -252,5 +240,12 @@ public class MainActivity extends Activity {
     }
 }
 JAVA
+
+# 加上 androidx 依赖以支持 FileProvider
+cat >> app/build.gradle << 'DEP'
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}
+DEP
 
 gradle assembleDebug
