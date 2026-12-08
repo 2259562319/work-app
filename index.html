@@ -8,40 +8,40 @@
     <style>
         /* --- 你的原有样式全部保留 --- */
         :root {
-            --bg: #EDF0F8; --text: #171A21; --sub: #6A7080;
+            --bg: #F1F0F8; --text: #171A21; --sub: #6A7080;
             --primary: #0A84FF; --danger: #FF3B30;
-            --card: rgba(255, 255, 255, 0.45);
-            --card-strong: rgba(255, 255, 255, 0.60);
-            --input-bg: rgba(255, 255, 255, 0.30);
-            --line: rgba(255, 255, 255, 0.38);
-            --glass-border: rgba(255, 255, 255, 0.72);
-            --glass-shadow: 0 12px 32px rgba(56, 70, 120, 0.14);
-            --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+            --card: rgba(255, 255, 255, 0.42);
+            --card-strong: rgba(255, 255, 255, 0.58);
+            --input-bg: rgba(255, 255, 255, 0.28);
+            --line: rgba(255, 255, 255, 0.34);
+            --glass-border: rgba(255, 255, 255, 0.78);
+            --glass-shadow: 0 14px 34px rgba(90, 80, 150, 0.16);
+            --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
             --blur: 26px;
             --safe-top: env(safe-area-inset-top, 44px); --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #090B12; --text: #F2F4F8; --sub: #9AA0AE;
+                --bg: #0A0B13; --text: #F2F4F8; --sub: #9AA0AE;
                 --primary: #2E9BFF; --danger: #FF453A;
                 --card: rgba(255, 255, 255, 0.08);
                 --card-strong: rgba(255, 255, 255, 0.13);
                 --input-bg: rgba(255, 255, 255, 0.06);
                 --line: rgba(255, 255, 255, 0.10);
-                --glass-border: rgba(255, 255, 255, 0.16);
-                --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+                --glass-border: rgba(255, 255, 255, 0.18);
+                --glass-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
                 --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.10);
             }
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
         body {
-            color: var(--text); padding-bottom: calc(100px + var(--safe-bottom));
+            color: var(--text); padding-bottom: calc(120px + var(--safe-bottom));
             transition: background 0.3s, color 0.3s; overflow-x: hidden;
             background:
-                radial-gradient(1100px 760px at -12% -8%, rgba(10, 132, 255, 0.26), transparent 60%),
-                radial-gradient(960px 700px at 112% 6%, rgba(175, 82, 222, 0.22), transparent 55%),
-                radial-gradient(900px 720px at 108% 108%, rgba(20, 184, 166, 0.18), transparent 55%),
-                radial-gradient(860px 700px at -8% 112%, rgba(255, 159, 10, 0.18), transparent 55%),
+                radial-gradient(1100px 760px at -12% -8%, rgba(10, 132, 255, 0.22), transparent 60%),
+                radial-gradient(960px 700px at 112% 6%, rgba(199, 98, 196, 0.24), transparent 55%),
+                radial-gradient(900px 720px at 108% 108%, rgba(255, 150, 190, 0.20), transparent 55%),
+                radial-gradient(860px 700px at -8% 112%, rgba(20, 184, 166, 0.16), transparent 55%),
                 var(--bg);
             background-attachment: fixed;
         }
@@ -50,15 +50,16 @@
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .header { padding: calc(var(--safe-top) + 10px) 20px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;
+        .header { margin: calc(var(--safe-top) + 10px) 16px 16px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 10px; z-index: 10;
             background: var(--card-strong);
-            border-bottom: 1px solid var(--line);
-            box-shadow: var(--inner-hi);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            box-shadow: var(--glass-shadow), var(--inner-hi);
             backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
         }
-        .header-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+        .header-title { font-size: 25px; font-weight: 800; letter-spacing: -0.5px; }
 
-        .card { background: var(--card); border: 1px solid var(--glass-border); border-radius: 24px; margin: 0 16px 16px; padding: 20px;
+        .card { background: var(--card); border: 1px solid var(--glass-border); border-radius: 26px; margin: 0 16px 16px; padding: 20px;
             box-shadow: var(--glass-shadow), var(--inner-hi); overflow: hidden;
             backdrop-filter: blur(var(--blur)) saturate(180%); -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
         }
@@ -78,10 +79,10 @@
         .cal-btn:active { opacity: 0.75; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-day-name { font-size: 13px; color: var(--sub); margin-bottom: 8px; font-weight: 600;}
-        .cal-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 14px; font-size: 16px; font-weight: 600; position: relative; border: 1px solid transparent;}
+        .cal-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 15px; font-size: 16px; font-weight: 600; position: relative; border: 1px solid transparent;}
         .cal-day.has-record { background: rgba(10,132,255,0.16); color: var(--primary); border-color: rgba(10,132,255,0.22); }
         .cal-day.is-rest { background: rgba(255,59,48,0.14); color: var(--danger); border-color: rgba(255,59,48,0.20); }
-        .cal-day.today { border: 1.5px solid var(--primary); box-shadow: 0 0 0 3px rgba(10,132,255,0.12); }
+        .cal-day.today { border: 1.5px solid var(--primary); box-shadow: 0 0 0 4px rgba(10,132,255,0.12), inset 0 1px 0 rgba(255,255,255,0.35); }
         .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; position: absolute; bottom: 6px; }
 
         .section-title { font-size: 18px; font-weight: 800; margin: 0 20px 12px; }
@@ -92,19 +93,21 @@
         .rec-desc { font-size: 13px; color: var(--sub); font-weight: 500;}
         .rec-amt { font-size: 20px; font-weight: 800; color: var(--primary); }
 
-        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px;
+        .fab { position: fixed; bottom: calc(var(--safe-bottom) + 96px); right: 22px; width: 60px; height: 60px;
             background: linear-gradient(145deg, #2EA2FF, #0A6BFF); color: white; border-radius: 50%;
             display: flex; align-items: center; justify-content: center; font-size: 32px;
-            box-shadow: 0 12px 26px rgba(10,107,255,0.45), inset 0 1px 1px rgba(255,255,255,0.45); z-index: 90; }
-        .fab:active { transform: scale(0.95); }
+            box-shadow: 0 14px 30px rgba(10,107,255,0.45), 0 0 0 6px rgba(10,107,255,0.10), inset 0 1px 1px rgba(255,255,255,0.45); z-index: 90; }
+        .fab:active { transform: scale(0.94); }
 
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--line); z-index: 100;
+        .tab-bar { position: fixed; left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 14px); display: flex; padding: 6px; z-index: 100;
             background: var(--card-strong);
-            box-shadow: var(--inner-hi);
-            backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 26px;
+            box-shadow: 0 16px 36px rgba(70, 60, 120, 0.22), var(--inner-hi);
+            backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
         }
-        .tab { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--sub); font-size: 12px; font-weight: 600;}
-        .tab.active { color: var(--primary); }
+        .tab { flex: 1; padding: 10px 0; display: flex; flex-direction: column; align-items: center; color: var(--sub); font-size: 12px; font-weight: 600; border-radius: 18px; transition: background 0.2s, color 0.2s;}
+        .tab.active { color: var(--primary); background: rgba(10,132,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
         .tab-icon { font-size: 22px; margin-bottom: 2px; }
 
         .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);}
@@ -120,7 +123,7 @@
 
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 14px; color: var(--sub); font-weight: 600; margin-bottom: 8px; }
-        .input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 15px; font-size: 16px; color: var(--text); background: var(--input-bg); outline: none; font-weight: 600;}
+        .input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 16px; font-size: 16px; color: var(--text); background: var(--input-bg); outline: none; font-weight: 600;}
         .input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(10,132,255,0.12); }
 
         .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -148,7 +151,7 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
 
-        .rule-box { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
+        .rule-box { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
             box-shadow: var(--glass-shadow), var(--inner-hi);
             backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
         }
@@ -164,12 +167,12 @@
         .day-picker-btn { flex: 1; background: rgba(10,132,255,0.14); color: var(--primary); padding: 10px; border-radius: 11px; border: 1px solid rgba(10,132,255,0.18); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .rule-del { background: rgba(255,59,48,0.12); color: var(--danger); border: 1px solid rgba(255,59,48,0.16); padding: 10px 16px; border-radius: 11px; font-weight: 700; font-size: 14px;}
 
-        .custom-checkbox-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 15px; margin-bottom: 10px; border: 1px solid var(--line); box-shadow: var(--inner-hi);}
+        .custom-checkbox-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--line); box-shadow: var(--inner-hi);}
         .custom-checkbox-item span { font-size: 16px; font-weight: 700; color: var(--text);}
         .custom-checkbox-item input { width: 24px; height: 24px; accent-color: var(--primary); }
 
         .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
-        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--input-bg); border-radius: 15px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); box-shadow: var(--inner-hi); }
+        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--input-bg); border-radius: 16px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); box-shadow: var(--inner-hi); }
         .day-grid-item.active { background: linear-gradient(145deg, #2EA2FF, #0A6BFF); color: white; border-color: transparent; box-shadow: 0 8px 18px rgba(10,107,255,0.30), inset 0 1px 0 rgba(255,255,255,0.35); }
 
         #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(20,20,28,0.82); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
@@ -343,7 +346,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '14', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '15', 10);
         }
 
         function checkUpdateManual() {
@@ -937,22 +940,28 @@
         }
 
         function backupData() {
-            const backup = buildBackupObject();
-            const str = JSON.stringify(backup);
             const recCount = Array.isArray(appData.records) ? appData.records.length : 0;
             const ruleCount = Object.values(appData.monthlyRules || {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
+            if (recCount === 0 && ruleCount === 0) { showToast('当前还没有数据可备份'); return; }
 
-            const done = () => showToast(`已复制备份码（${recCount} 条记录 / ${ruleCount} 条规则），请妥善保存`);
+            const backup = buildBackupObject();
+            const str = JSON.stringify(backup);
+
+            let copied = false;
+            const done = () => {
+                if (copied) showToast(`备份码已复制（${recCount} 条记录 / ${ruleCount} 条规则），请妥善保存`);
+                else showToast('复制失败，请长按输入框手动复制备份内容');
+            };
             const fallbackCopy = () => {
                 const ta = document.createElement('textarea');
                 ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
                 document.body.appendChild(ta); ta.select();
-                try { document.execCommand('copy'); } catch (e) {}
+                try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
                 document.body.removeChild(ta); done();
             };
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(str).then(done).catch(fallbackCopy);
+                navigator.clipboard.writeText(str).then(() => { copied = true; done(); }).catch(fallbackCopy);
             } else {
                 fallbackCopy();
             }
@@ -977,10 +986,16 @@
 
             const data = obj && obj.data ? obj.data : obj;
             if (!data || typeof data !== 'object') throw new Error('备份结构不正确');
+            if (obj && obj.app && obj.app !== 'anxin-gongshi') throw new Error('这不是本应用的备份文件');
             if (!data.settings || typeof data.settings !== 'object') throw new Error('缺少薪资设置信息');
             if (!Array.isArray(data.records)) throw new Error('缺少记账记录');
 
-            data.settings = Object.assign({ rate: 20, lunch: 15, dinner: 15 }, data.settings);
+            const s = Object.assign({ rate: 20, lunch: 15, dinner: 15 }, data.settings);
+            s.rate = Number(s.rate) || 20;
+            s.lunch = Number(s.lunch) || 0;
+            s.dinner = Number(s.dinner) || 0;
+            data.settings = s;
+
             if (!data.monthlyRules || typeof data.monthlyRules !== 'object') data.monthlyRules = {};
             if (Array.isArray(data.monthlyRules)) {
                 const arr = data.monthlyRules;
@@ -989,7 +1004,21 @@
                 const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
                 data.monthlyRules[key] = arr;
             }
-            data.records = data.records.map(r => (r && typeof r === 'object') ? r : null).filter(Boolean);
+
+            data.records = data.records
+                .filter(r => r && typeof r === 'object' && r.date)
+                .map(r => ({
+                    id: r.id || String(Date.now()) + Math.random().toString(36).slice(2, 7),
+                    date: r.date,
+                    shift: r.shift || '白班',
+                    hours: Number(r.hours) || 0,
+                    base: Number(r.base) || 0,
+                    allowance: Number(r.allowance) || 0,
+                    customDed: Number(r.customDed) || 0,
+                    customAdd: Number(r.customAdd) || 0,
+                    total: Number(r.total) || 0,
+                    manualChecks: Array.isArray(r.manualChecks) ? r.manualChecks : []
+                }));
             return data;
         }
 
@@ -1009,7 +1038,7 @@
             const recCount = data.records.length;
             if (!confirm(`将覆盖当前全部数据（共导入 ${recCount} 条记录），确定恢复吗？`)) return;
             applyBackup(data);
-            showToast('数据恢复成功！');
+            showToast(`数据恢复成功，共导入 ${recCount} 条记录！`);
         }
 
         function importBackupFile(event) {
@@ -1023,7 +1052,7 @@
                 const recCount = data.records.length;
                 if (!confirm(`将覆盖当前全部数据（共导入 ${recCount} 条记录），确定恢复吗？`)) { event.target.value = ''; return; }
                 applyBackup(data);
-                showToast('文件导入成功！');
+                showToast(`文件导入成功，共导入 ${recCount} 条记录！`);
                 event.target.value = '';
             };
             reader.onerror = () => { showToast('文件读取失败'); event.target.value = ''; };
