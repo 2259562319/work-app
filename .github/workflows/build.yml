@@ -17,7 +17,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
         run: |
@@ -50,6 +50,7 @@ jobs:
           tag_name: v${{ steps.ver.outputs.name }}
           name: v${{ steps.ver.outputs.name }}
           files: ./anxin-gongshi.apk
+          overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
