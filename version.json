@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "5.0.2",
+  "versionCode": 14,
+  "versionName": "5.0.3",
   "downloadUrl": "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "updateDesc": "重做液态玻璃质感：更通透的磨砂卡片、边缘高光与背景光晕，界面更清爽圆润。"
+  "updateDesc": "修复更新时可能装上旧版本残留安装包的问题，下载后会校验安装包完整性再安装。"
 }
