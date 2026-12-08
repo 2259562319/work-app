@@ -1,6 +1,21 @@
 #!/bin/bash
 set -e
 
+# ---------- 版本号单一来源：version.json ----------
+VER_CODE=$(grep -o '"versionCode"[[:space:]]*:[[:space:]]*[0-9]*' version.json | grep -o '[0-9]*')
+VER_NAME=$(grep '"versionName"' version.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+[ -z "$VER_CODE" ] && VER_CODE=11
+[ -z "$VER_NAME" ] && VER_NAME=5.0.0
+echo "Build version: $VER_NAME (code $VER_CODE)"
+
+# ---------- 固定签名：优先从入库的 base64 还原，保证每次覆盖安装签名一致 ----------
+if [ -f mykey.b64 ] && [ ! -f mykey.jks ]; then
+    base64 -d mykey.b64 > mykey.jks
+fi
+if [ ! -f mykey.jks ]; then
+    keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+fi
+
 mkdir -p app/src/main/java/com/example/webview
 mkdir -p app/src/main/assets
 mkdir -p app/src/main/res/drawable
@@ -16,32 +31,32 @@ echo "android.enableJetifier=true" >> gradle.properties
 echo "org.gradle.jvmargs=-Xmx2048m" >> gradle.properties
 
 cat > build.gradle << 'GRADLE'
-buildscript { 
-    repositories { 
+buildscript {
+    repositories {
         maven { url "https://maven.aliyun.com/repository/google" }
         maven { url "https://maven.aliyun.com/repository/public" }
-    } 
-    dependencies { classpath "com.android.tools.build:gradle:8.2.2" } 
+    }
+    dependencies { classpath "com.android.tools.build:gradle:8.2.2" }
 }
-allprojects { 
-    repositories { 
+allprojects {
+    repositories {
         maven { url "https://maven.aliyun.com/repository/google" }
         maven { url "https://maven.aliyun.com/repository/public" }
-    } 
+    }
 }
 GRADLE
 
-cat > app/build.gradle << 'APPGRADLE'
+cat > app/build.gradle << APPGRADLE
 apply plugin: 'com.android.application'
 android {
     namespace 'com.example.webview'
     compileSdk 34
-    defaultConfig { 
+    defaultConfig {
         applicationId "com.example.webview"
         minSdk 21
         targetSdk 34
-        versionCode 11
-        versionName "5.0.0"
+        versionCode ${VER_CODE}
+        versionName "${VER_NAME}"
     }
     signingConfigs {
         release {
@@ -63,14 +78,12 @@ dependencies {
 }
 APPGRADLE
 
-keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-
 cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#1677FF" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M54,24c-16.54,0 -30,13.46 -30,30s13.46,30 30,30s30,-13.46 30,-30S70.54,24 54,24zM54,78c-13.23,0 -24,-10.77 -24,-24s10.77,-24 24,-24s24,10.77 24,24S67.23,78 54,78z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,24c-16.54,0 -30,13.46 -30,30s13.46 30,30 30s30,-13.46 30,-30S70.54,24 54,24zM54,78c-13.23,0 -24,-10.77 -24,-24s10.77,-24 24,-24s24,10.77 24,24S67.23,78 54,78z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M57,40h-6v18l14.25,8.55l3,-4.95L57,55.5z"/>
 </vector>
 SVG
@@ -89,12 +102,12 @@ cat > app/src/main/AndroidManifest.xml << 'XML'
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
 
-    <application 
-        android:label="安心工时" 
-        android:icon="@drawable/ic_launcher" 
+    <application
+        android:label="安心工时"
+        android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
-        
+
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -147,7 +160,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
+
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -169,9 +182,9 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
-        
+
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidApp");
-        
+
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.loadUrl("file:///android_asset/index.html");
@@ -198,7 +211,7 @@ public class MainActivity extends Activity {
         public void downloadAndInstall(String url) {
             apkUrl = url;
             Toast.makeText(MainActivity.this, "开始下载新版本...", Toast.LENGTH_SHORT).show();
-            
+
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setTitle("安心工时更新");
             request.setDescription("正在下载最新版本...");
@@ -225,14 +238,14 @@ public class MainActivity extends Activity {
         File apkFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "update_app.apk");
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             Uri apkUri = FileProvider.getUriForFile(this, "com.example.webview.fileprovider", apkFile);
             intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
         } else {
             intent.setDataAndType(Uri.fromFile(apkFile), "application/vnd.android.package-archive");
         }
-        
+
         try {
             startActivity(intent);
         } catch (Exception e) {
