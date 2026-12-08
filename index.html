@@ -8,28 +8,56 @@
     <style>
         /* --- 你的原有样式全部保留 --- */
         :root {
-            --bg: #F2F2F7; --card: #FFFFFF; --text: #1C1C1E; --sub: #8E8E93; --line: #E5E5EA;
-            --primary: #007AFF; --danger: #FF3B30;
+            --bg: #ECEFF6; --text: #1C1C1E; --sub: #6E6E78;
+            --primary: #0A84FF; --danger: #FF3B30;
+            --card: rgba(255, 255, 255, 0.55);
+            --card-strong: rgba(255, 255, 255, 0.72);
+            --input-bg: rgba(255, 255, 255, 0.5);
+            --line: rgba(255, 255, 255, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.65);
+            --glass-shadow: 0 10px 30px rgba(31, 38, 80, 0.10);
+            --blur: 22px;
             --safe-top: env(safe-area-inset-top, 44px); --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --sub: #98989D; --line: #38383A;
+                --bg: #0B0B12; --text: #F2F2F7; --sub: #98989D;
                 --primary: #0A84FF; --danger: #FF453A;
+                --card: rgba(34, 34, 42, 0.50);
+                --card-strong: rgba(44, 44, 54, 0.66);
+                --input-bg: rgba(255, 255, 255, 0.06);
+                --line: rgba(255, 255, 255, 0.10);
+                --glass-border: rgba(255, 255, 255, 0.10);
+                --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
             }
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none;}
-        body { background: var(--bg); color: var(--text); padding-bottom: calc(100px + var(--safe-bottom)); transition: background 0.3s, color 0.3s; overflow-x: hidden;}
-        
+        body {
+            color: var(--text); padding-bottom: calc(100px + var(--safe-bottom));
+            transition: background 0.3s, color 0.3s; overflow-x: hidden;
+            background:
+                radial-gradient(1200px 800px at -10% -10%, rgba(10,132,255,0.20), transparent 60%),
+                radial-gradient(1000px 700px at 110% 8%, rgba(175,82,222,0.18), transparent 55%),
+                radial-gradient(900px 700px at 50% 112%, rgba(255,159,10,0.15), transparent 55%),
+                var(--bg);
+            background-attachment: fixed;
+        }
+
         .page { display: none; animation: fadeIn 0.25s ease-out; }
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .header { padding: calc(var(--safe-top) + 10px) 20px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg); z-index: 10;}
+        .header { padding: calc(var(--safe-top) + 10px) 20px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10;
+            background: var(--card-strong);
+            background: color-mix(in srgb, var(--bg) 55%, transparent);
+            backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+        }
         .header-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-        
-        .card { background: var(--card); border-radius: 20px; margin: 0 16px 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); overflow: hidden;}
-        
+
+        .card { background: var(--card); border: 1px solid var(--glass-border); border-radius: 22px; margin: 0 16px 16px; padding: 20px; box-shadow: var(--glass-shadow); overflow: hidden;
+            backdrop-filter: blur(var(--blur)) saturate(160%); -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+        }
+
         .hero-title { font-size: 14px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
         .hero-amt { font-size: 46px; font-weight: 800; letter-spacing: -1.5px; display: flex; align-items: baseline; color: var(--text);}
         .hero-amt span { font-size: 22px; margin-right: 4px; font-weight: 700; }
@@ -41,12 +69,12 @@
 
         .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .cal-title { font-weight: 800; font-size: 18px; }
-        .cal-btn { background: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-weight: bold; font-size: 16px;}
+        .cal-btn { background: var(--input-bg); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 50%; color: var(--text); font-weight: bold; font-size: 16px;}
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-day-name { font-size: 13px; color: var(--sub); margin-bottom: 8px; font-weight: 600;}
         .cal-day { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 16px; font-weight: 600; position: relative;}
-        .cal-day.has-record { background: rgba(0, 122, 255, 0.1); color: var(--primary); }
-        .cal-day.is-rest { background: rgba(255, 59, 48, 0.1); color: var(--danger); }
+        .cal-day.has-record { background: rgba(10,132,255,0.14); color: var(--primary); }
+        .cal-day.is-rest { background: rgba(255,59,48,0.13); color: var(--danger); }
         .cal-day.today { border: 2px solid var(--primary); }
         .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; position: absolute; bottom: 6px; }
 
@@ -58,79 +86,93 @@
         .rec-desc { font-size: 13px; color: var(--sub); font-weight: 500;}
         .rec-amt { font-size: 20px; font-weight: 800; color: var(--primary); }
 
-        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4); z-index: 90; }
-        
-        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--line); z-index: 100; }
+        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 60px; height: 60px;
+            background: linear-gradient(145deg, #1E9BFF, #0A6BFF); color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 32px;
+            box-shadow: 0 10px 24px rgba(10,132,255,0.45), inset 0 1px 1px rgba(255,255,255,0.4); z-index: 90; }
+
+        .tab-bar { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; padding-bottom: var(--safe-bottom); border-top: 1px solid var(--line); z-index: 100;
+            background: var(--card-strong);
+            background: color-mix(in srgb, var(--card-strong) 70%, transparent);
+            backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+        }
         .tab { flex: 1; padding: 12px 0; display: flex; flex-direction: column; align-items: center; color: var(--sub); font-size: 12px; font-weight: 600;}
         .tab.active { color: var(--primary); }
         .tab-icon { font-size: 22px; margin-bottom: 2px; }
 
         .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);}
         .overlay.show { display: block; }
-        .sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: var(--bg); border-radius: 24px 24px 0 0; padding: 24px; padding-bottom: calc(24px + var(--safe-bottom)); transition: bottom 0.35s cubic-bezier(0.1, 0.9, 0.2, 1); z-index: 300; max-height: 90vh; overflow-y: auto;}
+        .sheet { position: fixed; bottom: -100%; left: 0; right: 0; background: var(--card-strong); border: 1px solid var(--glass-border); border-bottom: none; border-radius: 26px 26px 0 0; padding: 24px; padding-bottom: calc(24px + var(--safe-bottom)); transition: bottom 0.35s cubic-bezier(0.1, 0.9, 0.2, 1); z-index: 300; max-height: 90vh; overflow-y: auto;
+            backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+        }
         .sheet.show { bottom: 0; }
         .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .sheet-title { font-size: 22px; font-weight: 800; }
-        .close-btn { background: var(--line); border: none; width: 32px; height: 32px; border-radius: 50%; color: var(--text); font-size: 16px; font-weight: bold;}
+        .close-btn { background: var(--input-bg); border: 1px solid var(--line); width: 32px; height: 32px; border-radius: 50%; color: var(--text); font-size: 16px; font-weight: bold;}
 
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 14px; color: var(--sub); font-weight: 600; margin-bottom: 8px; }
-        .input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; color: var(--text); background: var(--card); outline: none; font-weight: 600;}
+        .input { width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 16px; color: var(--text); background: var(--input-bg); outline: none; font-weight: 600;}
         .input:focus { border-color: var(--primary); }
 
         .shift-selector { display: flex; gap: 10px; margin-bottom: 20px; }
-        .shift-btn { flex: 1; padding: 14px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 15px; font-weight: 700; color: var(--sub); }
+        .shift-btn { flex: 1; padding: 14px 0; border-radius: 14px; border: 1px solid var(--line); background: var(--input-bg); font-size: 15px; font-weight: 700; color: var(--sub); }
         .shift-btn.active[data-type="白班"] { background: var(--primary); color: white; border-color: var(--primary); }
         .shift-btn.active[data-type="夜班"] { background: #5856D6; color: white; border-color: #5856D6; }
         .shift-btn.active[data-type="休息"] { background: var(--danger); color: white; border-color: var(--danger); }
 
-        .hours-control { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 12px; padding: 6px; border: 1px solid var(--line); }
-        .hours-btn { width: 48px; height: 48px; border-radius: 10px; border: none; background: var(--card); font-size: 24px; font-weight: bold; color: var(--text); }
+        .hours-control { display: flex; align-items: center; justify-content: space-between; background: var(--input-bg); border-radius: 14px; padding: 6px; border: 1px solid var(--line); }
+        .hours-btn { width: 48px; height: 48px; border-radius: 12px; border: none; background: var(--card-strong); font-size: 24px; font-weight: bold; color: var(--text); }
         .hours-value { font-size: 24px; font-weight: 800; border: none; background: transparent; text-align: center; width: 100px; color: var(--text); outline: none;}
 
-        .calc-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--line); }
+        .calc-box { background: var(--input-bg); border-radius: 18px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--line); }
         .calc-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--sub); font-weight: 600;}
         .calc-row.minus { color: var(--danger); }
         .calc-row.total { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); margin-bottom: 0; }
-        
-        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; margin-top: 10px; }
-        
+
+        .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 16px; font-size: 17px; font-weight: 700; margin-top: 10px; box-shadow: 0 8px 20px rgba(10,132,255,0.28); }
+        .btn-ghost { background: var(--card) !important; color: var(--primary) !important; border: 1px solid var(--glass-border) !important; box-shadow: none !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
         .set-item { padding: 16px 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
         .set-item:last-child { border-bottom: none; }
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
-        
-        .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+
+        .rule-box { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 12px;
+            backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+        }
         .rule-top { display: flex; gap: 10px; align-items: center;}
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
         .rule-top input[type="number"] { width: 80px; font-size: 18px; font-weight: 800; color: var(--danger); border: none; background: transparent; text-align: right; outline: none; }
-        
-        .mode-switch { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; gap: 4px; flex-wrap: wrap;}
-        .mode-btn { flex: 1; min-width: 30%; padding: 10px 0; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--sub); text-align: center; }
-        .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+
+        .mode-switch { display: flex; background: var(--input-bg); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap;}
+        .mode-btn { flex: 1; min-width: 30%; padding: 10px 0; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--sub); text-align: center; }
+        .mode-btn.active { background: var(--card-strong); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08);}
 
         .sub-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 4px;}
-        .day-picker-btn { flex: 1; background: rgba(0,122,255,0.1); color: var(--primary); padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
-        .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
+        .day-picker-btn { flex: 1; background: rgba(10,132,255,0.12); color: var(--primary); padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .rule-del { background: rgba(255,59,48,0.12); color: var(--danger); border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;}
 
-        .custom-checkbox-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--line);}
+        .custom-checkbox-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--line);}
         .custom-checkbox-item span { font-size: 16px; font-weight: 700; color: var(--text);}
         .custom-checkbox-item input { width: 24px; height: 24px; accent-color: var(--primary); }
 
         .day-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 0; }
-        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--card); border-radius: 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
+        .day-grid-item { height: 50px; display: flex; align-items: center; justify-content: center; background: var(--input-bg); border-radius: 14px; font-size: 16px; font-weight: 600; border: 1px solid var(--line); }
         .day-grid-item.active { background: var(--primary); color: white; border-color: var(--primary); }
-        
-        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; }
+
+        #toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(20,20,28,0.82); color: white; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* 更新弹窗 */
-        .update-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px);}
-        .update-box { background: var(--card); width: 80%; border-radius: 20px; padding: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
+        .update-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);}
+        .update-box { background: var(--card-strong); border: 1px solid var(--glass-border); width: 82%; border-radius: 24px; padding: 24px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+            backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+        }
         .update-title { font-size: 20px; font-weight: 800; margin-bottom: 10px;}
         .update-desc { font-size: 14px; color: var(--sub); margin-bottom: 20px; line-height: 1.5; white-space: pre-line;}
-        .update-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border-radius: 12px; font-weight: bold; border: none; margin-bottom: 10px; }
-        .cancel-btn { width: 100%; padding: 14px; background: var(--bg); color: var(--sub); border-radius: 12px; font-weight: bold; border: none; }
+        .update-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border-radius: 14px; font-weight: bold; border: none; margin-bottom: 10px; }
+        .cancel-btn { width: 100%; padding: 14px; background: var(--input-bg); color: var(--sub); border-radius: 14px; font-weight: bold; border: none; }
     </style>
 </head>
 <body>
@@ -183,10 +225,11 @@
         <div id="monthlyRuleList" style="margin: 0 16px;"></div>
 
         <div style="padding: 20px;">
-            <!-- 新增：检查更新按钮 -->
-            <button class="btn-submit" style="background:var(--primary); color:white;" onclick="checkUpdateManual()">🔄 检查更新</button>
-            <button class="btn-submit" style="background:var(--card); color:var(--primary); border:1px solid var(--line); margin-top:10px;" onclick="backupData()">💾 备份所有数据</button>
-            <button class="btn-submit" style="background:var(--card); color:var(--primary); border:1px solid var(--line); margin-top:10px;" onclick="restoreData()">📥 恢复备份数据</button>
+            <button class="btn-submit" onclick="checkUpdateManual()">🔄 检查更新</button>
+            <button class="btn-submit btn-ghost" onclick="backupData()">💾 备份数据（复制备份码）</button>
+            <button class="btn-submit btn-ghost" onclick="restoreData()">📥 粘贴备份码恢复</button>
+            <button class="btn-submit btn-ghost" onclick="document.getElementById('backupFileInput').click()">📂 从备份文件导入</button>
+            <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none;" onchange="importBackupFile(event)">
             <div style="text-align:center; margin-top:20px; color:var(--sub); font-size:12px;" id="versionDisplay">当前版本: 检测中...</div>
         </div>
     </div>
@@ -289,7 +332,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '11', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '12', 10);
         }
 
         function checkUpdateManual() {
@@ -872,45 +915,108 @@
             localStorage.setItem('anxin_appdata', JSON.stringify(appData));
         }
 
+        // ---------- 备份 / 恢复 ----------
+        function buildBackupObject() {
+            return {
+                app: "anxin-gongshi",
+                backupVersion: 1,
+                backupTime: new Date().toISOString(),
+                data: appData
+            };
+        }
+
         function backupData() {
-            const str = JSON.stringify(appData);
-            navigator.clipboard.writeText(str).then(() => {
-                showToast('数据已复制，请保存到备忘录！');
-            }).catch(() => {
+            const backup = buildBackupObject();
+            const str = JSON.stringify(backup);
+            const recCount = Array.isArray(appData.records) ? appData.records.length : 0;
+            const ruleCount = Object.values(appData.monthlyRules || {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
+
+            const done = () => showToast(`已复制备份码（${recCount} 条记录 / ${ruleCount} 条规则），请妥善保存`);
+            const fallbackCopy = () => {
                 const ta = document.createElement('textarea');
-                ta.value = str;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                showToast('数据已复制，请保存到备忘录！');
-            });
+                ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta); done();
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(str).then(done).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+
+            // 尝试导出 .json 文件（部分 WebView 不支持则静默忽略）
+            try {
+                const blob = new Blob([str], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const stamp = new Date().toISOString().slice(0, 10);
+                a.href = url; a.download = `anxin-gongshi-${stamp}.json`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (e) {}
+        }
+
+        // 解析备份文本：兼容带包装对象与旧版裸数据；校验通过后返回 appData，失败抛 Error
+        function parseBackup(str) {
+            if (!str || !str.trim()) throw new Error('备份内容为空');
+            let obj;
+            try { obj = JSON.parse(str); } catch (e) { throw new Error('不是有效的备份数据（解析失败）'); }
+
+            const data = obj && obj.data ? obj.data : obj;
+            if (!data || typeof data !== 'object') throw new Error('备份结构不正确');
+            if (!data.settings || typeof data.settings !== 'object') throw new Error('缺少薪资设置信息');
+            if (!Array.isArray(data.records)) throw new Error('缺少记账记录');
+
+            data.settings = Object.assign({ rate: 20, lunch: 15, dinner: 15 }, data.settings);
+            if (!data.monthlyRules || typeof data.monthlyRules !== 'object') data.monthlyRules = {};
+            if (Array.isArray(data.monthlyRules)) {
+                const arr = data.monthlyRules;
+                data.monthlyRules = {};
+                const now = new Date();
+                const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                data.monthlyRules[key] = arr;
+            }
+            data.records = data.records.map(r => (r && typeof r === 'object') ? r : null).filter(Boolean);
+            return data;
+        }
+
+        function applyBackup(data) {
+            appData = data;
+            saveData();
+            renderCalendar();
+            renderSettings();
         }
 
         function restoreData() {
-            const str = prompt('请粘贴之前备份的数据代码：');
-            if (!str) return;
-            try {
-                const data = JSON.parse(str);
-                if (data.records && data.settings) {
-                    appData = data;
-                    if (Array.isArray(appData.monthlyRules)) {
-                        const oldRules = appData.monthlyRules;
-                        appData.monthlyRules = {};
-                        const now = new Date();
-                        const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-                        appData.monthlyRules[currentKey] = oldRules;
-                    }
-                    saveData();
-                    renderCalendar();
-                    renderSettings();
-                    showToast('数据恢复成功！');
-                } else {
-                    showToast('数据格式不正确');
-                }
-            } catch (e) {
-                showToast('解析失败，请确保完整复制');
-            }
+            const str = prompt('请粘贴之前备份的备份码：');
+            if (str === null) return;
+            let data;
+            try { data = parseBackup(str); } catch (e) { showToast(e.message); return; }
+
+            const recCount = data.records.length;
+            if (!confirm(`将覆盖当前全部数据（共导入 ${recCount} 条记录），确定恢复吗？`)) return;
+            applyBackup(data);
+            showToast('数据恢复成功！');
+        }
+
+        function importBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                let data;
+                try { data = parseBackup(String(reader.result || '')); }
+                catch (e) { showToast(e.message); event.target.value = ''; return; }
+                const recCount = data.records.length;
+                if (!confirm(`将覆盖当前全部数据（共导入 ${recCount} 条记录），确定恢复吗？`)) { event.target.value = ''; return; }
+                applyBackup(data);
+                showToast('文件导入成功！');
+                event.target.value = '';
+            };
+            reader.onerror = () => { showToast('文件读取失败'); event.target.value = ''; };
+            reader.readAsText(file);
         }
 
         function closeAllSheets() {
