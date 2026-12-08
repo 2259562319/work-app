@@ -152,6 +152,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -174,6 +175,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private long downloadId;
     private String apkUrl;
+    private File currentApkFile;
     private ValueCallback<Uri[]> filePathCallback;
 
     @Override
@@ -248,11 +250,26 @@ public class MainActivity extends Activity {
             apkUrl = url;
             Toast.makeText(MainActivity.this, "开始下载新版本...", Toast.LENGTH_SHORT).show();
 
+            File downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            // 清理历史更新残留包，避免同名复用装上旧版本
+            File[] oldFiles = downloadDir.listFiles();
+            if (oldFiles != null) {
+                for (File f : oldFiles) {
+                    String n = f.getName();
+                    if (n.equals("update_app.apk") || n.startsWith("anxin_update_")) {
+                        try { f.delete(); } catch (Exception ignore) {}
+                    }
+                }
+            }
+
+            String fileName = "anxin_update_" + System.currentTimeMillis() + ".apk";
+            currentApkFile = new File(downloadDir, fileName);
+
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setTitle("安心工时更新");
             request.setDescription("正在下载最新版本...");
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "update_app.apk");
+            request.setDestinationUri(Uri.fromFile(currentApkFile));
 
             DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
             downloadId = manager.enqueue(request);
@@ -263,24 +280,43 @@ public class MainActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-            if (downloadId == id) {
-                Toast.makeText(MainActivity.this, "下载完成，准备安装...", Toast.LENGTH_SHORT).show();
-                installApk();
+            if (downloadId != id) return;
+
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            boolean success = false;
+            Cursor cursor = null;
+            try {
+                cursor = manager.query(new DownloadManager.Query().setFilterById(id));
+                if (cursor != null && cursor.moveToFirst()) {
+                    int status = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS));
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) success = true;
+                }
+            } catch (Exception e) {
+                success = false;
+            } finally {
+                if (cursor != null) cursor.close();
             }
+
+            if (!success || currentApkFile == null || !currentApkFile.exists() || currentApkFile.length() == 0) {
+                Toast.makeText(MainActivity.this, "下载失败，请检查网络后重试", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Toast.makeText(MainActivity.this, "下载完成，准备安装...", Toast.LENGTH_SHORT).show();
+            installApk(currentApkFile);
         }
     };
 
-    private void installApk() {
-        File apkFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "update_app.apk");
+    private void installApk(File apkFile) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
+        Uri apkUri;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            Uri apkUri = FileProvider.getUriForFile(this, "com.example.webview.fileprovider", apkFile);
-            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            apkUri = FileProvider.getUriForFile(this, "com.example.webview.fileprovider", apkFile);
         } else {
-            intent.setDataAndType(Uri.fromFile(apkFile), "application/vnd.android.package-archive");
+            apkUri = Uri.fromFile(apkFile);
         }
+        intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
 
         try {
             startActivity(intent);
