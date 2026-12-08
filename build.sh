@@ -10,6 +10,11 @@ cp index.html app/src/main/assets/
 
 echo "include ':app'" > settings.gradle
 
+# 保持原有的 properties 写入
+echo "android.useAndroidX=true" > gradle.properties
+echo "android.enableJetifier=true" >> gradle.properties
+echo "org.gradle.jvmargs=-Xmx2048m" >> gradle.properties
+
 cat > build.gradle << 'GRADLE'
 buildscript { 
     repositories { 
@@ -26,7 +31,6 @@ allprojects {
 }
 GRADLE
 
-# 修复了拼写错误：storePassword / keyPassword
 cat > app/build.gradle << 'APPGRADLE'
 apply plugin: 'com.android.application'
 android {
@@ -51,6 +55,11 @@ android {
         release { signingConfig signingConfigs.release }
         debug { signingConfig signingConfigs.release }
     }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
 }
 APPGRADLE
 
@@ -241,11 +250,5 @@ public class MainActivity extends Activity {
 }
 JAVA
 
-# 加上 androidx 依赖以支持 FileProvider
-cat >> app/build.gradle << 'DEP'
-dependencies {
-    implementation 'androidx.core:core:1.12.0'
-}
-DEP
-
-gradle assembleDebug
+# 【终极修复】强行注入 AndroidX 环境变量
+gradle assembleDebug -Pandroid.useAndroidX=true -Pandroid.enableJetifier=true
