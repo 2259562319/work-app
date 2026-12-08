@@ -128,7 +128,7 @@
         .update-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px);}
         .update-box { background: var(--card); width: 80%; border-radius: 20px; padding: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);}
         .update-title { font-size: 20px; font-weight: 800; margin-bottom: 10px;}
-        .update-desc { font-size: 14px; color: var(--sub); margin-bottom: 20px; line-height: 1.5;}
+        .update-desc { font-size: 14px; color: var(--sub); margin-bottom: 20px; line-height: 1.5; white-space: pre-line;}
         .update-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border-radius: 12px; font-weight: bold; border: none; margin-bottom: 10px; }
         .cancel-btn { width: 100%; padding: 14px; background: var(--bg); color: var(--sub); border-radius: 12px; font-weight: bold; border: none; }
     </style>
@@ -278,41 +278,46 @@
 
     <script>
         // ================= 更新逻辑 =================
+        const VERSION_JSON_URL = "https://raw.githubusercontent.com/2259562319/work-app/main/version.json";
         let downloadUrl = "";
-        
+
+        function getLocalVersionCode() {
+            // 优先读取 APK 实际版本号（原生接口），其次读本地记录，最后兜底 11
+            if (window.AndroidApp && typeof window.AndroidApp.getVersionCode === 'function') {
+                try {
+                    const c = window.AndroidApp.getVersionCode();
+                    if (c && c > 0) return c;
+                } catch (e) {}
+            }
+            return parseInt(localStorage.getItem('anxin_local_code') || '11', 10);
+        }
+
         function checkUpdateManual() {
             showToast("正在检查更新...");
-            // ！！请务必把这里换成你自己的 version.json 地址！！
-            const versionUrl = "https://raw.githubusercontent.com/你的用户名/你的仓库名/main/version.json"; 
-
-            fetch(versionUrl + "?t=" + new Date().getTime())
+            fetch(VERSION_JSON_URL + "?t=" + new Date().getTime(), { cache: 'no-store' })
                 .then(res => res.json())
                 .then(data => {
-                    if (data.versionCode > 0) {
-                        let localCode = 11; // 如果你的 build.sh 改了 versionCode，这里也要同步改
-                        if (window.AndroidApp && window.AndroidApp.getVersionCode) {
-                            localCode = window.AndroidApp.getVersionCode();
-                        }
-                        
-                        document.getElementById('versionDisplay').innerText = "当前版本号: " + localCode;
+                    if (!data || !data.versionCode) throw new Error('bad version data');
+                    const localCode = getLocalVersionCode();
+                    const showName = data.versionName || String(localCode);
+                    document.getElementById('versionDisplay').innerText = "当前版本: v" + showName + " (" + localCode + ")";
 
-                        if (data.versionCode > localCode) {
-                            downloadUrl = data.downloadUrl;
-                            document.getElementById('updateDesc').innerText = `最新版本: v${data.versionCode}，为了更好的体验，请立即更新！`;
-                            document.getElementById('updateModal').style.display = 'flex';
-                        } else {
-                            showToast("当前已是最新版本");
-                        }
+                    if (data.versionCode > localCode) {
+                        downloadUrl = data.downloadUrl;
+                        const desc = data.updateDesc || "修复了已知问题，提升了使用体验。";
+                        document.getElementById('updateDesc').innerText =
+                            "最新版本: v" + (data.versionName || data.versionCode) + "\n" + desc;
+                        document.getElementById('updateModal').style.display = 'flex';
+                    } else {
+                        showToast("当前已是最新版本");
                     }
                 })
-                .catch(err => {
-                    showToast("检查更新失败，请检查网络");
-                });
+                .catch(() => showToast("检查更新失败，请检查网络"));
         }
 
         function startDownload() {
             if (!downloadUrl) return;
-            if (window.AndroidApp && window.AndroidApp.downloadAndInstall) {
+            if (window.AndroidApp && typeof window.AndroidApp.downloadAndInstall === 'function') {
                 window.AndroidApp.downloadAndInstall(downloadUrl);
                 closeUpdateModal();
                 showToast("正在后台下载，请稍候...");
