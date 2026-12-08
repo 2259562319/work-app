@@ -99,13 +99,11 @@
         .set-item span { font-size: 16px; font-weight: 600; }
         .set-item input { text-align: right; border: none; background: transparent; font-size: 18px; color: var(--primary); font-weight: 700; outline: none; width: 100px; }
         
-        /* 扣款卡片设计 */
         .rule-box { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
         .rule-top { display: flex; gap: 10px; align-items: center;}
         .rule-top input[type="text"] { flex: 1; font-size: 16px; font-weight: 700; border: none; background: transparent; color: var(--text); outline: none;}
         .rule-top input[type="number"] { width: 80px; font-size: 18px; font-weight: 800; color: var(--danger); border: none; background: transparent; text-align: right; outline: none; }
         
-        /* 多级切换按钮 */
         .mode-switch { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; gap: 4px; flex-wrap: wrap;}
         .mode-btn { flex: 1; min-width: 30%; padding: 10px 0; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--sub); text-align: center; }
         .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
@@ -114,7 +112,6 @@
         .day-picker-btn { flex: 1; background: rgba(0,122,255,0.1); color: var(--primary); padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .rule-del { background: rgba(255,59,48,0.1); color: var(--danger); border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;}
 
-        /* 勾选扣款 */
         .custom-checkbox-item { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--line);}
         .custom-checkbox-item span { font-size: 16px; font-weight: 700; color: var(--text);}
         .custom-checkbox-item input { width: 24px; height: 24px; accent-color: var(--primary); }
@@ -230,7 +227,6 @@
             <input type="number" id="inCustomAdd" class="input" value="0" oninput="calcLive()">
         </div>
 
-        <!-- 手动勾选扣款区 -->
         <div id="manualDedContainer" style="display:none;">
             <label style="display:block; font-size:14px; color:var(--sub); font-weight:600; margin-bottom:8px;">今日需勾选扣款</label>
             <div id="manualDedList"></div>
@@ -263,11 +259,10 @@
     <script>
         let appData = JSON.parse(localStorage.getItem('anxin_appdata')) || {
             settings: { rate: 20, lunch: 15, dinner: 15 },
-            monthlyRules: {}, // 格式: { '2026-10': [ {...} ], '2026-11': [ {...} ] }
+            monthlyRules: {}, 
             records: []
         };
 
-        // 兼容老版本：如果之前是数组（全局），自动把它塞进当前月份里
         if (Array.isArray(appData.monthlyRules)) {
             const oldRules = appData.monthlyRules;
             appData.monthlyRules = {};
@@ -282,7 +277,7 @@
         let currentShift = '白班';
         let editingRecordId = null; 
         let pickingRuleId = null;
-        let currentManualChecks = []; // 用于记录当前编辑中勾选的手动扣款规则ID
+        let currentManualChecks = []; 
 
         function getCurrentMonthKey() {
             return `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
@@ -414,7 +409,6 @@
 
             let totalDed = singleCustomDeds;
             
-            // 计算当月总天数（自然日扣款用）
             const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
 
             rules.forEach(rule => {
@@ -426,7 +420,6 @@
                     } else if (rule.dayMode === 'natural') {
                         totalDed += (rule.amount * maxDay);
                     } else if (rule.dayMode === 'custom') {
-                        // 统计所有记录中，包含了该 rule.id 的次数
                         let checkCount = 0;
                         monthRecords.forEach(rec => {
                             if (rec.manualChecks && rec.manualChecks.includes(rule.id)) checkCount++;
@@ -470,10 +463,10 @@
                 document.getElementById('inHours').value = 8;
                 document.getElementById('inCustomDed').value = 0;
                 document.getElementById('inCustomAdd').value = 0;
-                currentManualChecks = []; // 清空勾选
+                currentManualChecks = []; 
             }
             
-            renderManualChecks(); // 渲染手动勾选区
+            renderManualChecks(); 
             calcLive();
         }
 
@@ -497,7 +490,6 @@
             calcLive();
         }
 
-        // 渲染手动勾选的复选框
         function renderManualChecks() {
             const dateStr = document.getElementById('inDate').value;
             const mKey = dateStr.substring(0, 7);
@@ -531,9 +523,10 @@
             } else {
                 currentManualChecks = currentManualChecks.filter(id => id !== ruleId);
             }
-            calcLive(); // 重新计算当天的金额
+            calcLive(); 
         }
 
+        // 【核心修复】计算单日金额时，必须包含“每天全扣”
         function calcLive() {
             const hrs = parseFloat(document.getElementById('inHours').value) || 0;
             const base = currentShift === '休息' ? 0 : hrs * appData.settings.rate;
@@ -551,21 +544,19 @@
             const mKey = dateStr.substring(0, 7);
             const rulesForMonth = appData.monthlyRules[mKey] || [];
 
-            // 计算“仅出勤”的扣款
-            if (hrs > 0) {
-                rulesForMonth.forEach(rule => {
-                    if (rule.mode === 'day' && rule.dayMode === 'work') {
+            rulesForMonth.forEach(rule => {
+                if (rule.mode === 'day') {
+                    if (rule.dayMode === 'work' && hrs > 0) {
                         dayDedTotal += rule.amount;
                         dailyRows.innerHTML += `<div class="calc-row minus"><span>${rule.name} (出勤)</span><span>-${rule.amount.toFixed(2)}</span></div>`;
+                    } else if (rule.dayMode === 'natural') {
+                        // 核心修复：每天全扣，不管今天上没上班，只要打开这一天，就自动扣
+                        dayDedTotal += rule.amount;
+                        dailyRows.innerHTML += `<div class="calc-row minus"><span>${rule.name} (每天全扣)</span><span>-${rule.amount.toFixed(2)}</span></div>`;
+                    } else if (rule.dayMode === 'custom' && currentManualChecks.includes(rule.id)) {
+                        dayDedTotal += rule.amount;
+                        dailyRows.innerHTML += `<div class="calc-row minus"><span>${rule.name} (自选)</span><span>-${rule.amount.toFixed(2)}</span></div>`;
                     }
-                });
-            }
-
-            // 计算“手动勾选”的扣款
-            rulesForMonth.forEach(rule => {
-                if (rule.mode === 'day' && rule.dayMode === 'custom' && currentManualChecks.includes(rule.id)) {
-                    dayDedTotal += rule.amount;
-                    dailyRows.innerHTML += `<div class="calc-row minus"><span>${rule.name} (自选)</span><span>-${rule.amount.toFixed(2)}</span></div>`;
                 }
             });
 
@@ -601,19 +592,19 @@
                 allowance = lunch + dinner;
             }
 
-            // 重新计算一次总扣款，存快照
             let dayDedTotal = 0;
             const mKey = date.substring(0, 7);
             const rulesForMonth = appData.monthlyRules[mKey] || [];
             
-            if (hrs > 0) {
-                rulesForMonth.forEach(rule => {
-                    if (rule.mode === 'day' && rule.dayMode === 'work') dayDedTotal += rule.amount;
-                });
-            }
             rulesForMonth.forEach(rule => {
-                if (rule.mode === 'day' && rule.dayMode === 'custom' && currentManualChecks.includes(rule.id)) {
-                    dayDedTotal += rule.amount;
+                if (rule.mode === 'day') {
+                    if (rule.dayMode === 'work' && hrs > 0) {
+                        dayDedTotal += rule.amount;
+                    } else if (rule.dayMode === 'natural') {
+                        dayDedTotal += rule.amount;
+                    } else if (rule.dayMode === 'custom' && currentManualChecks.includes(rule.id)) {
+                        dayDedTotal += rule.amount;
+                    }
                 }
             });
 
@@ -622,7 +613,7 @@
             const newRecord = {
                 id: editingRecordId || Date.now().toString(),
                 date, shift: currentShift, hours: hrs, base, allowance, customDed, customAdd, total,
-                manualChecks: currentManualChecks // 存入手动勾选的记录
+                manualChecks: currentManualChecks 
             };
 
             if (editingRecordId) {
@@ -653,7 +644,6 @@
             showToast('已删除');
         }
 
-        // ================= 核心：多级切换逻辑 =================
         function renderSettings() {
             document.getElementById('setRate').value = appData.settings.rate;
             document.getElementById('setLunch').value = appData.settings.lunch;
@@ -680,7 +670,6 @@
                         </div>
                 `;
 
-                // 一级切换：扣款频次
                 if (rule.mode === 'month') {
                     html += `
                         <div class="mode-switch">
@@ -700,7 +689,6 @@
                         </div>
                     `;
                 } else {
-                    // 按日扣，并且细分三种模式
                     html += `
                         <div class="mode-switch">
                             <div class="mode-btn active" onclick="setRuleMode('${rule.id}', 'day', 'work')">按日扣</div>
