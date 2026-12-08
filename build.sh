@@ -9,12 +9,17 @@ VER_NAME=$(grep '"versionName"' version.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'
 echo "Build version: $VER_NAME (code $VER_CODE)"
 
 # ---------- 固定签名：优先从入库的 base64 还原，保证每次覆盖安装签名一致 ----------
-if [ -f mykey.b64 ] && [ ! -f mykey.jks ]; then
-    base64 -d mykey.b64 > mykey.jks
+if [ -f mykey.b64 ]; then
+    base64 -d mykey.b64 > mykey.jks 2>/dev/null || true
 fi
-if [ ! -f mykey.jks ]; then
+if [ ! -f mykey.jks ] || ! keytool -list -keystore mykey.jks -storepass 123456 >/dev/null 2>&1; then
+    rm -f mykey.jks
     keytool -genkey -v -keystore mykey.jks -storepass 123456 -alias mykey -keypass 123456 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
+
+# ---------- Android SDK 路径写入 local.properties ----------
+SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+echo "sdk.dir=$SDK_DIR" > local.properties
 
 mkdir -p app/src/main/java/com/example/webview
 mkdir -p app/src/main/assets
@@ -23,7 +28,7 @@ mkdir -p app/src/main/res/xml
 
 cp index.html app/src/main/assets/
 
-echo "include ':app'" > settings.gradle
+printf 'rootProject.name = "work-app"\ninclude \x27:app\x27\n' > settings.gradle
 
 # 保持原有的 properties 写入
 echo "android.useAndroidX=true" > gradle.properties
@@ -33,6 +38,8 @@ echo "org.gradle.jvmargs=-Xmx2048m" >> gradle.properties
 cat > build.gradle << 'GRADLE'
 buildscript {
     repositories {
+        google()
+        mavenCentral()
         maven { url "https://maven.aliyun.com/repository/google" }
         maven { url "https://maven.aliyun.com/repository/public" }
     }
@@ -40,6 +47,8 @@ buildscript {
 }
 allprojects {
     repositories {
+        google()
+        mavenCentral()
         maven { url "https://maven.aliyun.com/repository/google" }
         maven { url "https://maven.aliyun.com/repository/public" }
     }
