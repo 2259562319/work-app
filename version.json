@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "5.0.5",
+  "versionCode": 17,
+  "versionName": "5.0.6",
   "downloadUrl": "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "updateDesc": "优化液态玻璃界面：悬浮胶囊导航、柔雾光斑与高光卡片；增强备份校验与数据兜底。"
+  "updateDesc": "新增统计页：环形收入对比、每日到手柱状图、带金额日历；收入超 5000 自动扣个税（支持累进/固定税率）；设置里可一键关闭液态玻璃效果。"
 }
