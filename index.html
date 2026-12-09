@@ -182,12 +182,12 @@
         .lg-i b { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
 
         .bars { display: flex; align-items: flex-end; gap: 3px; height: 104px; margin-top: 14px; }
-        .bcol { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
+        .bcol { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
         .btrack { width: 100%; flex: 1; display: flex; align-items: flex-end; }
         .bfill { width: 100%; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: 0.9; min-height: 3px; transition: height 0.35s ease; }
         .bfill.neg { background: var(--danger); }
         .bfill.zero { background: var(--line-2); }
-        .blab { font-size: 9px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+        .blab { font-size: 8.5px; line-height: 1; height: 9px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .bcol.on .blab { color: var(--accent); }
 
         .ytrend { display: flex; align-items: flex-end; gap: 6px; height: 118px; margin-top: 16px; }
@@ -195,6 +195,9 @@
         .ytrack { width: 100%; flex: 1; display: flex; align-items: flex-end; }
         .yfill { width: 100%; border-radius: 5px 5px 2px 2px; background: var(--accent); opacity: 0.34; transition: height 0.4s ease; }
         .yfill.zero { background: var(--line-2); opacity: 1; }
+        .yfill.neg { background: var(--danger); opacity: 0.55; }
+        .ycol.cur .yfill.neg { background: var(--danger); opacity: 0.9; }
+        .cmp.flat { background: var(--surface-2); color: var(--muted); }
         .ycol.cur .yfill { opacity: 1; background: linear-gradient(180deg, var(--accent-2), var(--accent)); }
         .ylab { font-size: 9.5px; color: var(--muted); font-weight: 700; }
         .ycol.cur .ylab { color: var(--accent); font-weight: 800; }
@@ -721,7 +724,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '19', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '20', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -892,6 +895,16 @@
                 map[r.date] = (map[r.date] || 0) + v;
             });
             rules.forEach(rule => {
+                if (rule.mode === 'day' && rule.dayMode === 'custom') {
+                    const amt = Number(rule.amount) || 0;
+                    recs.forEach(r => {
+                        if (r.manualChecks && r.manualChecks.indexOf(rule.id) !== -1) {
+                            map[r.date] = (map[r.date] || 0) - amt;
+                        }
+                    });
+                }
+            });
+            rules.forEach(rule => {
                 if (rule.mode === 'month' && rule.useFixedDay && recs.length > 0) {
                     const day = Math.min(Number(rule.fixedDay) || 1, dim);
                     const ds = dateStr(y, m, day);
@@ -1058,7 +1071,7 @@
             document.getElementById('statsNet').classList.toggle('neg', s.net < 0);
             document.getElementById('statsPre').innerText = fmt0(s.pre);
             document.getElementById('statsTax').innerText = fmt0(s.tax);
-            document.getElementById('statsAvg').innerText = s.days ? fmt0(s.net / s.days) : '0';
+            document.getElementById('statsAvg').innerText = s.days ? fmt(s.net / s.days) : '0.00';
             renderDonut(s);
             renderDayBars(s);
             renderYearTrend();
@@ -1068,25 +1081,37 @@
             const pm = currentMonth === 0 ? 11 : currentMonth - 1;
             const prev = computeMonth(py, pm);
             const cmp = document.getElementById('statsCmp');
-            if (prev.net > 0 || s.net > 0) {
-                const diff = s.net - prev.net;
-                const pct = prev.net > 0 ? diff / prev.net * 100 : 100;
-                cmp.style.display = 'inline-flex';
-                cmp.className = 'cmp ' + (diff >= 0 ? 'up' : 'down');
-                cmp.innerText = `${diff >= 0 ? '↑' : '↓'} 环比上月 ${diff >= 0 ? '+' : ''}${pct.toFixed(0)}%`;
-            } else {
+            const diff = s.net - prev.net;
+            const hasPrev = prev.recs.length > 0;
+            if (!hasPrev && Math.abs(s.net) < 0.005) {
                 cmp.style.display = 'none';
+            } else if (!hasPrev) {
+                cmp.style.display = 'inline-flex';
+                cmp.className = 'cmp flat';
+                cmp.innerText = '上月没有记录';
+            } else {
+                const up = diff >= 0;
+                const pct = prev.net > 0 ? diff / prev.net * 100 : null;
+                let text;
+                if (pct !== null && Math.abs(pct) < 500) {
+                    text = `${up ? '↑' : '↓'} 环比上月 ${up ? '+' : '−'}${Math.abs(pct).toFixed(0)}%`;
+                } else {
+                    text = `${up ? '↑' : '↓'} 环比上月 ${up ? '+' : '−'}¥${fmt0(Math.abs(diff))}`;
+                }
+                cmp.style.display = 'inline-flex';
+                cmp.className = 'cmp ' + (up ? 'up' : 'down');
+                cmp.innerText = text;
             }
         }
 
         function renderDonut(s) {
             const r = 46, C = 2 * Math.PI * r;
             const parts = [
-                { n: '到手', v: Math.max(0, s.net), c: 'var(--accent)' },
+                { n: '到手', v: s.net, c: 'var(--accent)' },
                 { n: '扣款', v: Math.max(0, s.ded), c: 'var(--danger)' },
                 { n: '个税', v: Math.max(0, s.tax), c: 'var(--warn)' }
             ];
-            const total = parts.reduce((a, p) => a + p.v, 0);
+            const total = parts.reduce((a, p) => a + Math.max(0, p.v), 0);
             let svg = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>`;
             if (total > 0) {
                 let off = 0;
@@ -1101,7 +1126,7 @@
             document.getElementById('donutSvg').innerHTML = svg;
             document.getElementById('donutVal').innerText = '¥' + fmt0(s.net);
             document.getElementById('donutLg').innerHTML = parts.map(p =>
-                `<div class="lg-i"><i style="background:${p.c}"></i><em>${p.n}</em><b>¥${fmt0(p.v)}</b></div>`).join('');
+                `<div class="lg-i"><i style="background:${p.c}"></i><em>${p.n}</em><b>${p.v < 0 ? '−' : ''}¥${fmt0(Math.abs(p.v))}</b></div>`).join('');
         }
 
         function renderDayBars(s) {
@@ -1121,7 +1146,7 @@
                 else if (x.v < 0) { cls = 'neg'; h = Math.max(8, -x.v / max * 100); }
                 return `<div class="bcol ${x.ds === today ? 'on' : ''}" onclick="openAdd('${x.ds}')" title="${x.ds}">
                     <div class="btrack"><div class="bfill ${cls}" style="height:${h}%"></div></div>
-                    <div class="blab">${x.d}</div>
+                    <div class="blab">${(x.d === 1 || x.d === dim || (x.d % 5 === 0 && dim - x.d >= 2)) ? x.d : ''}</div>
                 </div>`;
             }).join('');
         }
@@ -1134,7 +1159,7 @@
             document.getElementById('yearTrend').innerHTML = nets.map((v, i) => {
                 const h = v ? Math.max(4, Math.abs(v) / max * 100) : 3;
                 return `<div class="ycol ${i === currentMonth ? 'cur' : ''}" onclick="jumpMonth(${i})">
-                    <div class="ytrack"><div class="yfill ${v ? '' : 'zero'}" style="height:${h}%"></div></div>
+                    <div class="ytrack"><div class="yfill ${v ? (v < 0 ? 'neg' : '') : 'zero'}" style="height:${h}%"></div></div>
                     <div class="ylab">${i + 1}</div>
                 </div>`;
             }).join('');
@@ -1143,7 +1168,7 @@
         function renderSummary(s) {
             const avg = s.days ? s.net / s.days : 0;
             const dayVals = Object.keys(s.map).map(k => s.map[k]);
-            const best = dayVals.length ? Math.max(...dayVals) : 0;
+            const best = dayVals.length ? Math.max(0, ...dayVals) : 0;
             const rows = [
                 ['扣款合计', '−¥' + fmt(s.ded), 'var(--danger)'],
                 ['出勤天数', s.days + ' 天', 'var(--text)'],
