@@ -231,6 +231,22 @@
         .btn svg { width: 17px; height: 17px; }
         .btn-stack { display: flex; flex-direction: column; gap: 9px; }
 
+        .tipcard { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 12px 14px 12px 16px;
+            border-radius: var(--r-md); background: var(--accent-soft); border: 1px solid transparent; }
+        .tipcard:active { transform: scale(0.99); }
+        .tip-t { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+        .tipcard .mini-btn { background: var(--accent); color: #fff; }
+
+        .mini-btn { font-size: 12.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 7px 13px; border-radius: 99px; flex: none; transition: transform 0.12s; }
+        .mini-btn:active { transform: scale(0.94); }
+        .mini-btn.off { color: var(--muted); background: var(--surface-2); }
+
+        .ta { width: 100%; min-height: 116px; margin-top: 12px; padding: 13px 14px; border-radius: var(--r-md); border: 1px solid var(--line-2);
+            background: var(--surface-2); font-size: 12.5px; line-height: 1.55; color: var(--text); resize: none; outline: none; font-family: ui-monospace, Menlo, monospace;
+            -webkit-user-select: text; user-select: text; }
+        .ta:focus { border-color: var(--accent); background: var(--surface); }
+        .hint { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin-top: 10px; }
+
         /* ================= 底部导航 ================= */
         .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom);
             display: flex; background: var(--surface); border-top: 1px solid var(--line);
@@ -305,6 +321,10 @@
             box-shadow: 0 12px 30px -12px rgba(0,0,0,0.6); }
         @media (prefers-color-scheme: dark) { #toast { background: #262C36; } }
         #toast.on { opacity: 1; transform: translate(-50%, 0); }
+        #toast.act { pointer-events: auto; bottom: calc(var(--nav-h) + var(--safe-bottom) + 92px); }
+        #toast { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+        .toast-act { font-size: 13px; font-weight: 800; color: #7FB0FF; padding: 2px 2px; flex: none; }
+        .toast-act:active { opacity: 0.6; }
 
         /* ================= 更新弹窗 ================= */
         .upd { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(8,12,20,0.5); }
@@ -357,6 +377,11 @@
                     <span class="muted" id="goalLeft">还差 ¥0</span>
                 </div>
             </div>
+        </div>
+
+        <div class="tipcard" id="todayTip" style="display:none" onclick="quickAdd(0)">
+            <div class="tip-t">今天还没记工时</div>
+            <span class="mini-btn">现在记</span>
         </div>
 
         <div style="display:flex; justify-content:center; margin-bottom:12px">
@@ -514,6 +539,34 @@
         </div>
         <div id="monthlyRuleList"></div>
 
+        <div class="sec"><div class="sec-t">提醒与灵动岛</div><span class="muted">需系统授权</span></div>
+        <div class="card" style="margin-bottom:12px">
+            <div class="set-row">
+                <div class="k">通知权限<small id="notiPermState">未授权，收不到提醒</small></div>
+                <button class="mini-btn" id="notiPermBtn" onclick="askNotiPerm()">去开启</button>
+            </div>
+            <div class="set-row">
+                <div class="k">通知栏显示本月到手<small>下滑通知栏即可看到进度</small></div>
+                <div class="switch" id="swNotify" onclick="toggleNotify()"></div>
+            </div>
+            <div class="set-row">
+                <div class="k">记录后在灵动岛提示<small id="islandState">需要「显示在其他应用上层」</small></div>
+                <div class="switch" id="swIsland" onclick="toggleIsland()"></div>
+            </div>
+            <div class="set-row" id="overlayRow" onclick="askOverlayPerm()" style="cursor:pointer">
+                <div class="k">灵动岛悬浮权限</div>
+                <button class="mini-btn" onclick="event.stopPropagation();askOverlayPerm()">去授权</button>
+            </div>
+        </div>
+
+        <div class="sec"><div class="sec-t">记录导出</div></div>
+        <div class="btn-stack" style="margin-bottom:12px">
+            <button class="btn soft" onclick="exportCsv()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                导出全部记录为表格（CSV）
+            </button>
+        </div>
+
         <div class="sec"><div class="sec-t">数据备份</div></div>
         <div class="btn-stack" style="margin-bottom:12px">
             <button class="btn primary" onclick="backupData()">
@@ -561,6 +614,19 @@
     <button class="fab" id="fab" onclick="openAdd()" aria-label="记一笔">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
+
+    <div class="sheet" id="restoreSheet">
+        <div class="grab"></div>
+        <div class="sh-hd">
+            <div class="sh-t">粘贴备份码</div>
+            <button class="sh-x" onclick="closeSheets()" aria-label="关闭">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <p class="hint">把之前复制的备份码粘贴进来，恢复会覆盖当前数据。</p>
+        <textarea id="restoreInput" class="ta" placeholder="在这里粘贴备份码…" spellcheck="false"></textarea>
+        <button class="btn primary" style="margin-top:14px" onclick="doRestore()">覆盖并恢复</button>
+    </div>
 
     <div class="mask" id="mask" onclick="closeSheets()"></div>
 
@@ -655,7 +721,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '18', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '19', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -726,6 +792,8 @@
             if (s.taxThreshold === undefined) s.taxThreshold = 5000;
             if (!s.taxMode) s.taxMode = 'progressive';
             if (s.taxRate === undefined) s.taxRate = 3;
+            if (s.notifyOn === undefined) s.notifyOn = true;
+            if (s.islandOn === undefined) s.islandOn = true;
             s.rate = Number(s.rate) || 0;
             s.lunch = Number(s.lunch) || 0;
             s.dinner = Number(s.dinner) || 0;
@@ -753,7 +821,18 @@
         const fmt0 = n => Math.round(Number(n) || 0).toString();
         const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
         const weekdayOf = ds => ['日', '一', '二', '三', '四', '五', '六'][new Date(ds + 'T00:00:00').getDay()];
-        const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} };
+        const NATIVE = window.AndroidApp || null;
+        function hasAB(fn) { return !!(NATIVE && typeof NATIVE[fn] === 'function'); }
+        function callAB() {
+            const args = Array.prototype.slice.call(arguments);
+            const fn = args.shift();
+            if (!hasAB(fn)) return null;
+            try { return NATIVE[fn].apply(NATIVE, args); } catch (e) { return null; }
+        }
+        const buzz = ms => {
+            if (hasAB('vibrate')) { callAB('vibrate', ms || 10); return; }
+            try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {}
+        };
 
         function saveData() { localStorage.setItem(DATA_KEY, JSON.stringify(appData)); }
         function getRules(y, m) {
@@ -877,6 +956,12 @@
             document.getElementById('mainHours').innerText = s.hours;
             document.getElementById('mainDed').innerText = fmt0(s.ded);
             document.getElementById('mainTax').innerText = fmt0(s.tax);
+
+            const tip = document.getElementById('todayTip');
+            const n0 = new Date();
+            const isThisMonth = currentYear === n0.getFullYear() && currentMonth === n0.getMonth();
+            const hasToday = appData.records.some(r => r.date === todayStr());
+            if (tip) tip.style.display = (isThisMonth && !hasToday) ? 'flex' : 'none';
 
             const goal = Number(appData.settings.goal) || 0;
             const wrap = document.getElementById('goalWrap');
@@ -1094,6 +1179,40 @@
             renderThemeDots();
             renderVersionText();
             renderRules();
+            renderNativeSwitches();
+        }
+
+        function renderNativeSwitches() {
+            const s = appData.settings;
+            document.getElementById('swNotify').classList.toggle('on', !!s.notifyOn);
+            document.getElementById('swIsland').classList.toggle('on', !!s.islandOn);
+
+            const nb = document.getElementById('notiPermBtn');
+            const ns = document.getElementById('notiPermState');
+            const orow = document.getElementById('overlayRow');
+            if (!hasAB('hasNotificationPermission')) {
+                ns.innerText = '浏览器预览不支持，装 App 后可用';
+                nb.style.display = 'none';
+            } else if (callAB('hasNotificationPermission')) {
+                ns.innerText = '已授权，可收到本月进度提醒';
+                nb.style.display = 'none';
+            } else {
+                ns.innerText = '未授权，收不到提醒';
+                nb.style.display = '';
+                nb.innerText = '去开启';
+                nb.classList.remove('off');
+            }
+
+            const ist = document.getElementById('islandState');
+            const hasOv = hasAB('hasOverlayPermission') && callAB('hasOverlayPermission');
+            if (!hasAB('hasOverlayPermission')) {
+                ist.innerText = '浏览器预览不支持，装 App 后可用';
+            } else if (hasOv) {
+                ist.innerText = '已授权，保存记录后自动弹出';
+            } else {
+                ist.innerText = '需要「显示在其他应用上层」权限';
+            }
+            if (orow) orow.style.display = hasOv ? 'none' : '';
         }
 
         function renderRules() {
@@ -1204,6 +1323,8 @@
 
         /* ================= 记一笔 ================= */
         function openSheet(id) {
+            const tt = document.getElementById('toast');
+            if (tt) { tt.classList.remove('on'); tt.classList.remove('act'); }
             document.getElementById('mask').classList.add('on');
             document.getElementById(id).classList.add('on');
         }
@@ -1211,6 +1332,8 @@
             document.getElementById('mask').classList.remove('on');
             document.getElementById('addSheet').classList.remove('on');
             document.getElementById('daySheet').classList.remove('on');
+            const rs = document.getElementById('restoreSheet');
+            if (rs) rs.classList.remove('on');
         }
 
         function openAdd(ds) {
@@ -1387,15 +1510,119 @@
             currentYear = d.getFullYear();
             currentMonth = d.getMonth();
             renderMain(); renderCalendar(); renderStats();
+            syncNotification();
+            pulseIsland('已记录', `${ds.slice(5).replace('-', '月')}日 · ${rec.shift} · ¥${fmt(rec.total)}`,
+                rec.total < 0 ? 'red' : 'blue');
         }
 
         function deleteRecord() {
             if (!editingId) return;
-            if (!confirm('确定删除这条记录吗？')) return;
+            const target = appData.records.find(r => r.id === editingId);
+            if (!target) { closeSheets(); return; }
             appData.records = appData.records.filter(r => r.id !== editingId);
-            saveData(); closeSheets();
-            renderMain(); renderCalendar(); renderStats();
-            showToast('已删除');
+            saveData(); closeSheets(); buzz(20);
+            renderMain(); renderCalendar(); renderStats(); syncNotification();
+            pulseIsland('已删除', target.date.slice(5).replace('-', '月') + '日 ' + target.shift, 'red');
+            showToast('已删除 ' + target.date.slice(5).replace('-', '月') + '日 的记录', '撤销', () => {
+                appData.records.push(target);
+                saveData();
+                renderMain(); renderCalendar(); renderStats(); syncNotification();
+                showToast('已恢复');
+            });
+        }
+
+        /* ================= 通知 / 灵动岛 ================= */
+        function syncNotification() {
+            if (!hasAB('notifySummary')) return;
+            if (!appData.settings.notifyOn) { callAB('cancelSummary'); return; }
+            if (hasAB('hasNotificationPermission') && !callAB('hasNotificationPermission')) return;
+            const s = currentSummary();
+            const today = appData.records.find(r => r.date === todayStr());
+            let sub = today
+                ? `今日 ¥${fmt(today.shift === '休息' ? 0 : today.total)}`
+                : '今天还没记';
+            const goal = Number(appData.settings.goal) || 0;
+            if (goal > 0) sub += s.net >= goal ? ' · 目标已达成' : ` · 还差 ¥${fmt0(goal - s.net)}`;
+            else sub += ` · 出勤 ${s.days} 天`;
+            callAB('notifySummary', `本月到手 ¥${fmt(s.net)}`, `${currentYear} 年 ${currentMonth + 1} 月 · ${sub}`);
+        }
+
+        function pulseIsland(title, text, tone) {
+            if (!appData.settings.islandOn) return;
+            if (!hasAB('islandShow')) return;
+            if (hasAB('hasOverlayPermission') && !callAB('hasOverlayPermission')) return;
+            callAB('islandShow', title, text, 3, tone || 'blue');
+        }
+
+        function askNotiPerm() {
+            if (!hasAB('requestNotificationPermission')) return showToast('当前环境不支持通知');
+            callAB('requestNotificationPermission');
+            showToast('已申请通知权限，请点允许');
+            setTimeout(() => {
+                renderSettings();
+                if (callAB('hasNotificationPermission')) syncNotification();
+            }, 900);
+        }
+
+        function askOverlayPerm() {
+            if (!hasAB('requestOverlayPermission')) return showToast('当前环境不支持悬浮窗');
+            if (callAB('hasOverlayPermission')) return showToast('已拥有灵动岛权限');
+            callAB('requestOverlayPermission');
+            showToast('请在本应用页打开「显示在其他应用上层」');
+        }
+
+        function toggleNotify() {
+            appData.settings.notifyOn = !appData.settings.notifyOn;
+            saveData(); renderSettings(); buzz();
+            if (appData.settings.notifyOn) {
+                if (hasAB('hasNotificationPermission') && !callAB('hasNotificationPermission')) askNotiPerm();
+                else syncNotification();
+                showToast('已开启通知栏进度');
+            } else {
+                callAB('cancelSummary');
+                showToast('已关闭通知栏进度');
+            }
+        }
+
+        function toggleIsland() {
+            appData.settings.islandOn = !appData.settings.islandOn;
+            saveData(); renderSettings(); buzz();
+            if (appData.settings.islandOn) {
+                if (hasAB('hasOverlayPermission') && !callAB('hasOverlayPermission')) { askOverlayPerm(); }
+                else { pulseIsland('灵动岛已开启', '保存记录后会在这里提示', 'green'); showToast('已开启灵动岛提示'); }
+            } else {
+                showToast('已关闭灵动岛提示');
+            }
+        }
+
+        /* ================= 导出 CSV ================= */
+        function exportCsv() {
+            const recs = appData.records.slice().sort((a, b) => a.date.localeCompare(b.date));
+            if (!recs.length) return showToast('还没有记录可以导出');
+            const head = ['日期', '星期', '班次', '工时', '基础工资', '补贴', '额外扣款', '额外补贴', '当日到手', '手动扣款项'];
+            const lines = recs.map(r => [
+                r.date, '周' + weekdayOf(r.date), r.shift, r.hours,
+                fmt(r.base), fmt(r.allowance), fmt(r.customDed), fmt(r.customAdd), fmt(r.total),
+                (r.manualChecks && r.manualChecks.length) ? r.manualChecks.length + '项' : ''
+            ].join(','));
+            const csv = '\uFEFF' + head.join(',') + '\n' + lines.join('\n');
+            const name = '安心工时-' + new Date().toISOString().slice(0, 10) + '.csv';
+
+            if (hasAB('saveText')) {
+                const path = callAB('saveText', name, csv);
+                if (path) { showToast('已导出到 ' + path); return; }
+            }
+            try {
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = name;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('已导出 ' + recs.length + ' 条记录');
+            } catch (e) {
+                showToast('导出失败，请用备份码导出');
+            }
         }
 
         /* ================= 备份 / 恢复 ================= */
@@ -1452,6 +1679,8 @@
             if (!s.taxMode) s.taxMode = 'progressive';
             s.taxRate = (s.taxRate === undefined || s.taxRate === null) ? 3 : Number(s.taxRate);
             if (isNaN(s.taxRate)) s.taxRate = 3;
+            s.notifyOn = s.notifyOn === undefined ? true : !!s.notifyOn;
+            s.islandOn = s.islandOn === undefined ? true : !!s.islandOn;
             delete s.glass;
             data.settings = s;
 
@@ -1487,12 +1716,21 @@
         }
 
         function restoreData() {
-            const str = prompt('粘贴备份码：');
-            if (str === null) return;
+            const box = document.getElementById('restoreInput');
+            if (box) box.value = '';
+            openSheet('restoreSheet');
+            setTimeout(() => { try { box.focus(); } catch (e) {} }, 240);
+        }
+
+        function doRestore() {
+            const raw = (document.getElementById('restoreInput').value || '').trim();
+            if (!raw) return showToast('请先粘贴备份码');
             let data;
-            try { data = parseBackup(str); } catch (e) { return showToast(e.message); }
+            try { data = parseBackup(raw); } catch (e) { return showToast(e.message); }
             if (!confirm(`将覆盖当前全部数据，导入 ${data.records.length} 条记录，确定吗？`)) return;
             applyBackup(data);
+            closeSheets();
+            syncNotification();
             showToast(`恢复成功，共 ${data.records.length} 条记录`);
         }
 
@@ -1528,13 +1766,41 @@
         }
 
         let toastTimer = null;
-        function showToast(msg) {
+        function showToast(msg, actLabel, actFn) {
             const t = document.getElementById('toast');
-            t.innerText = msg;
+            if (actLabel && typeof actFn === 'function') {
+                t.classList.add('act');
+                t.innerHTML = '<span>' + msg + '</span><button class="toast-act"></button>';
+                const btn = t.querySelector('.toast-act');
+                btn.innerText = actLabel;
+                btn.onclick = ev => {
+                    if (ev) ev.stopPropagation();
+                    t.classList.remove('on');
+                    actFn();
+                };
+            } else {
+                t.classList.remove('act');
+                t.innerText = msg;
+            }
             t.classList.add('on');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+            toastTimer = setTimeout(() => t.classList.remove('on'), actLabel ? 4500 : 2200);
         }
+
+        /* ================= 系统返回键 ================= */
+        window.onAndroidBack = function () {
+            if (document.getElementById('updateModal').classList.contains('on')) { closeUpdateModal(); return true; }
+            if (document.getElementById('mask').classList.contains('on')) { closeSheets(); return true; }
+            const active = document.querySelector('.page.active');
+            if (!active || active.id !== 'page-record') { switchTab('record'); return true; }
+            return false;
+        };
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState !== 'visible') return;
+            syncNotification();
+            if (document.getElementById('page-settings').classList.contains('active')) renderNativeSwitches();
+        });
 
         /* ================= 启动 ================= */
         applyTheme(appData.settings.theme);
@@ -1542,6 +1808,15 @@
         renderCalendar();
         renderStats();
         saveData();
+
+        setTimeout(() => {
+            syncNotification();
+            const s0 = currentSummary();
+            if ((appData.settings.goal || 0) > 0 && s0.net >= appData.settings.goal) {
+                pulseIsland('本月目标达成', '到手 ¥' + fmt0(s0.net), 'green');
+            }
+        }, 1200);
+
         setTimeout(() => { if (!document.getElementById('page-settings').classList.contains('active')) checkUpdateManual(); }, 1600);
     </script>
 </body>
