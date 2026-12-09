@@ -79,6 +79,10 @@ android {
         release { signingConfig signingConfigs.release }
         debug { signingConfig signingConfigs.release }
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
 }
 
 configurations {
@@ -103,6 +107,15 @@ cat > app/src/main/res/drawable/ic_launcher.xml << 'SVG'
 </vector>
 SVG
 
+cat > app/src/main/res/drawable/ic_stat_anxin.xml << 'SVG'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M11,13h-3v-1.8h3v-1.6l-3.2,-4.1h2.5l1.7,2.5l1.7,-2.5h2.5l-3.2,4.1v1.6h3v1.8h-3v2.5h-2z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M2,13.4c0,0.4 0.1,0.7 0.2,1h2.2c-0.2,-0.6 -0.3,-1.2 -0.3,-1.9c0,-4.2 3.4,-7.6 7.6,-7.6c0.4,0 0.9,0 1.3,0.1v-2c-0.4,0 -0.9,-0.1 -1.3,-0.1c-5.4,0 -9.7,4.4 -9.7,9.7z"/>
+</vector>
+SVG
+
 cat > app/src/main/res/xml/file_paths.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
@@ -110,12 +123,177 @@ cat > app/src/main/res/xml/file_paths.xml << 'XML'
 </paths>
 XML
 
+cat > app/src/main/java/com/example/webview/IslandService.java << 'JAVA'
+package com.example.webview;
+
+import android.app.Service;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** 顶部仿灵动岛胶囊：短暂显示一条结果，自动收起 */
+public class IslandService extends Service {
+
+    public static final String EXTRA_TITLE = "title";
+    public static final String EXTRA_TEXT = "text";
+    public static final String EXTRA_MS = "ms";
+    public static final String EXTRA_TONE = "tone";
+
+    private WindowManager wm;
+    private View island;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable hideTask = new Runnable() {
+        @Override public void run() { dismiss(true); }
+    };
+
+    @Override public IBinder onBind(Intent intent) { return null; }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) { stopSelf(); return START_NOT_STICKY; }
+        String title = intent.getStringExtra(EXTRA_TITLE);
+        String text = intent.getStringExtra(EXTRA_TEXT);
+        String tone = intent.getStringExtra(EXTRA_TONE);
+        int ms = intent.getIntExtra(EXTRA_MS, 3600);
+        try {
+            show(title == null ? "" : title, text == null ? "" : text, tone == null ? "blue" : tone);
+            handler.removeCallbacks(hideTask);
+            handler.postDelayed(hideTask, Math.max(1200, ms));
+        } catch (Exception e) {
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    private int dp(float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    }
+
+    private int accent(String tone) {
+        if ("green".equals(tone)) return Color.parseColor("#0EA47A");
+        if ("red".equals(tone)) return Color.parseColor("#E5484D");
+        if ("orange".equals(tone)) return Color.parseColor("#E8642C");
+        return Color.parseColor("#2F6BFF");
+    }
+
+    private void show(String title, String text, String tone) {
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) { stopSelf(); return; }
+        dismiss(false);
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (wm == null) { stopSelf(); return; }
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(12), dp(7), dp(16), dp(7));
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#0C0E14"));
+        bg.setCornerRadius(dp(24));
+        bg.setStroke(dp(1), Color.parseColor("#2B3140"));
+        box.setBackground(bg);
+        box.setElevation(dp(10));
+
+        TextView badge = new TextView(this);
+        badge.setText("¥");
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(11);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setGravity(Gravity.CENTER);
+        GradientDrawable bbg = new GradientDrawable();
+        bbg.setColor(accent(tone));
+        bbg.setCornerRadius(dp(10));
+        badge.setBackground(bbg);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(20), dp(20));
+        blp.rightMargin = dp(9);
+        box.addView(badge, blp);
+
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextSize(12.5f);
+        tv.setSingleLine(true);
+        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        box.addView(tv);
+
+        int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                Build.VERSION.SDK_INT >= 26
+                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE,
+                flags,
+                android.graphics.PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.y = dp(8);
+        lp.windowAnimations = 0;
+
+        island = box;
+        wm.addView(box, lp);
+
+        box.setAlpha(0f);
+        box.setTranslationY(-dp(26));
+        box.setScaleX(0.94f);
+        box.setScaleY(0.94f);
+        box.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(240).start();
+    }
+
+    private void dismiss(boolean animate) {
+        final View v = island;
+        island = null;
+        if (v == null) { if (animate) stopSelf(); return; }
+        if (!animate) {
+            try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
+            stopSelf();
+            return;
+        }
+        v.animate().alpha(0f).translationY(-dp(18)).scaleX(0.96f).scaleY(0.96f).setDuration(180)
+                .withEndAction(new Runnable() {
+                    @Override public void run() {
+                        try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
+                        stopSelf();
+                    }
+                }).start();
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacks(hideTask);
+        final View v = island;
+        island = null;
+        if (v != null) {
+            try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
+        }
+        super.onDestroy();
+    }
+}
+JAVA
+
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
 
     <application
         android:label="安心工时"
@@ -129,6 +307,10 @@ cat > app/src/main/AndroidManifest.xml << 'XML'
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".IslandService"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -147,12 +329,22 @@ cat > app/src/main/java/com/example/webview/MainActivity.java << 'JAVA'
 package com.example.webview;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.provider.MediaStore;
+import android.provider.Settings;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -160,13 +352,18 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.graphics.Color;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.os.Build;
+import android.widget.EditText;
 import android.widget.Toast;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import androidx.core.content.FileProvider;
 import java.io.File;
 
@@ -177,6 +374,12 @@ public class MainActivity extends Activity {
     private String apkUrl;
     private File currentApkFile;
     private ValueCallback<Uri[]> filePathCallback;
+
+    private static final String CH_STATUS = "anxin_status";
+    private static final String CH_ALERT = "anxin_alert";
+    private static final int NOTI_SUMMARY = 1001;
+    private static final int REQ_POST_NOTI = 1002;
+    private long lastBackAt = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -196,6 +399,8 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         );
 
+        setupChannels();
+
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -207,6 +412,58 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidApp");
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton("知道了", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { result.confirm(); }
+                        })
+                        .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                            public void onCancel(DialogInterface d) { result.confirm(); }
+                        })
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { result.confirm(); }
+                        })
+                        .setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { result.cancel(); }
+                        })
+                        .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                            public void onCancel(DialogInterface d) { result.cancel(); }
+                        })
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, final JsPromptResult result) {
+                final EditText input = new EditText(MainActivity.this);
+                input.setText(defaultValue == null ? "" : defaultValue);
+                input.setSelection(input.getText().length());
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setView(input)
+                        .setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { result.confirm(input.getText().toString()); }
+                        })
+                        .setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { result.cancel(); }
+                        })
+                        .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                            public void onCancel(DialogInterface d) { result.cancel(); }
+                        })
+                        .show();
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (filePathCallback != null) { filePathCallback.onReceiveValue(null); }
@@ -274,6 +531,175 @@ public class MainActivity extends Activity {
             DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
             downloadId = manager.enqueue(request);
         }
+
+        // ================= 通知 =================
+        @JavascriptInterface
+        public boolean hasNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                return checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+            }
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm != null && nm.areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33 && !hasNotificationPermission()) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_POST_NOTI);
+            }
+        }
+
+        @JavascriptInterface
+        public void notifySummary(final String title, final String text) {
+            if (!hasNotificationPermission()) return;
+            setupChannels();
+            try {
+                Notification.Builder b;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    b = new Notification.Builder(MainActivity.this, CH_STATUS);
+                } else {
+                    b = new Notification.Builder(MainActivity.this);
+                }
+                b.setSmallIcon(R.drawable.ic_stat_anxin)
+                 .setContentTitle(title == null ? "安心工时" : title)
+                 .setContentText(text == null ? "" : text)
+                 .setStyle(new Notification.BigTextStyle().bigText(text == null ? "" : text))
+                 .setShowWhen(false)
+                 .setOnlyAlertOnce(true)
+                 .setOngoing(false)
+                 .setAutoCancel(false);
+
+                int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 23) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+                Intent open = new Intent(MainActivity.this, MainActivity.class);
+                open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                b.setContentIntent(PendingIntent.getActivity(MainActivity.this, 0, open, piFlags));
+
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(NOTI_SUMMARY, b.build());
+            } catch (Exception e) {}
+        }
+
+        @JavascriptInterface
+        public void cancelSummary() {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(NOTI_SUMMARY);
+            } catch (Exception e) {}
+        }
+
+        // ================= 灵动岛浮层 =================
+        @JavascriptInterface
+        public boolean hasOverlayPermission() {
+            return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void requestOverlayPermission() {
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                try {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "请到系统设置里允许「显示在其他应用上层」", Toast.LENGTH_LONG).show();
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public void islandShow(String title, String text, int seconds, String tone) {
+            if (!hasOverlayPermission()) return;
+            try {
+                Intent i = new Intent(MainActivity.this, IslandService.class);
+                i.putExtra(IslandService.EXTRA_TITLE, title);
+                i.putExtra(IslandService.EXTRA_TEXT, text);
+                i.putExtra(IslandService.EXTRA_MS, seconds > 0 ? seconds * 1000 : 3600);
+                i.putExtra(IslandService.EXTRA_TONE, tone);
+                startService(i);
+            } catch (Exception e) {}
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null) return;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(android.os.VibrationEffect.createOneShot(ms <= 0 ? 12 : ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(ms <= 0 ? 12 : ms);
+                }
+            } catch (Exception e) {}
+        }
+
+        // ================= 导出文件 =================
+        @JavascriptInterface
+        public String saveText(String fileName, String content) {
+            if (fileName == null || content == null) return "";
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, "text/csv");
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/安心工时");
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) return "";
+                    OutputStream os = getContentResolver().openOutputStream(uri);
+                    if (os == null) return "";
+                    os.write(content.getBytes("UTF-8"));
+                    os.flush();
+                    os.close();
+                    return "下载/安心工时/" + fileName;
+                }
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "安心工时");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, fileName);
+                FileOutputStream fos = new FileOutputStream(f);
+                fos.write(content.getBytes("UTF-8"));
+                fos.flush();
+                fos.close();
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+    }
+
+    private void setupChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            NotificationChannel c1 = new NotificationChannel(CH_STATUS, "工时状态", NotificationManager.IMPORTANCE_LOW);
+            c1.setDescription("常驻显示本月到手与今日记录");
+            c1.setShowBadge(false);
+            c1.enableVibration(false);
+            nm.createNotificationChannel(c1);
+            NotificationChannel c2 = new NotificationChannel(CH_ALERT, "记账提醒", NotificationManager.IMPORTANCE_DEFAULT);
+            c2.setDescription("保存记录与提醒补记");
+            nm.createNotificationChannel(c2);
+        } catch (Exception e) {}
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView == null) { super.onBackPressed(); return; }
+        webView.evaluateJavascript(
+                "(function(){try{return (window.onAndroidBack && window.onAndroidBack()) ? '1' : '0';}catch(e){return '0';}})()",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (value != null && value.indexOf('1') >= 0) return;
+                        long now = System.currentTimeMillis();
+                        if (now - lastBackAt < 2000) {
+                            finish();
+                        } else {
+                            lastBackAt = now;
+                            if (webView != null) webView.evaluateJavascript("try{showToast('再按一次退出')}catch(e){}", null);
+                        }
+                    }
+                });
     }
 
     private final BroadcastReceiver onDownloadComplete = new BroadcastReceiver() {
