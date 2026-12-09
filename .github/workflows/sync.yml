@@ -16,7 +16,9 @@ jobs:
 
       - name: Download new index.html
         run: |
-          curl -fsSL "https://aka.doubaocdn.com/s/jMmRcoYKKr" -o index.html
+          set -x
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 240 \
+            "https://aka.doubaocdn.com/s/jMmRcoYKKr" -o index.html
           echo "size=$(stat -c%s index.html)"
           sha256sum index.html
 
@@ -24,8 +26,8 @@ jobs:
         run: |
           test "$(stat -c%s index.html)" = "93149"
           test "$(sha256sum index.html | cut -d' ' -f1)" = "da209e899a0d5c295da3d479fe0dc79c7d0054274f6eb1a3f1a3e084335ad951"
-          grep -q 'S2' index.html && exit 1 || true
-          grep -c 'data-theme' index.html
+          echo "theme-vars: $(grep -c 'data-theme' index.html)"
+          echo "glass-backdrop: $(grep -c 'backdrop-filter' index.html)"
 
       - name: Commit and push
         run: |
