@@ -187,6 +187,65 @@
         .update-desc { font-size: 14px; color: var(--sub); margin-bottom: 20px; line-height: 1.5; white-space: pre-line;}
         .update-btn { width: 100%; padding: 14px; background: linear-gradient(145deg, #2EA2FF, #0A6BFF); color: white; border-radius: 15px; font-weight: bold; border: none; margin-bottom: 10px; box-shadow: 0 8px 20px rgba(10,107,255,0.32), inset 0 1px 0 rgba(255,255,255,0.35); }
         .cancel-btn { width: 100%; padding: 14px; background: var(--input-bg); color: var(--sub); border: 1px solid var(--line); border-radius: 15px; font-weight: bold; }
+
+        /* ===== 开关 ===== */
+        .switch { position: relative; width: 52px; height: 31px; border-radius: 16px; background: rgba(120,125,145,0.32); border: 1px solid var(--line); flex: none; transition: background 0.22s ease; }
+        .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.22); transition: transform 0.22s cubic-bezier(0.3,1.3,0.5,1); }
+        .switch.on { background: linear-gradient(145deg, #2EA2FF, #0A6BFF); border-color: transparent; }
+        .switch.on::after { transform: translateX(21px); }
+
+        /* ===== 环形图 ===== */
+        .donut-wrap { position: relative; width: 132px; height: 132px; flex: none; }
+        .donut { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+        .donut circle { transition: stroke-dasharray 0.5s ease; }
+        .donut-center { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+        .donut-center-lbl { font-size: 11px; color: var(--sub); font-weight: 700; letter-spacing: 0.5px; }
+        .donut-center-val { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; margin-top: 2px; }
+        .legend { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); }
+        .legend-dot { width: 9px; height: 9px; border-radius: 3px; flex: none; display: block; }
+        .legend-item .leg-name { color: var(--sub); }
+        .legend-item b { margin-left: auto; font-weight: 800; font-size: 13px; }
+
+        /* ===== 每日柱状 ===== */
+        .bars { display: flex; align-items: flex-end; gap: 3px; height: 118px; margin-top: 14px; }
+        .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+        .bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+        .bar-fill { width: 100%; border-radius: 5px 5px 3px 3px; background: linear-gradient(180deg, #5DB4FF, #0A84FF); min-height: 2px; }
+        .bar-fill.neg { background: linear-gradient(180deg, #FF8B84, #FF3B30); }
+        .bar-fill.zero { background: rgba(140,145,165,0.30); }
+        .bar-day { font-size: 9px; color: var(--sub); font-weight: 700; }
+        .bar-col.today .bar-day { color: var(--primary); }
+
+        /* ===== 日历带金额 ===== */
+        .cal-day.cal-amt { height: auto; min-height: 54px; padding: 5px 0 4px; line-height: 1.15; }
+        .cal-cell-amt { font-size: 9px; font-weight: 800; margin-top: 1px; letter-spacing: -0.3px; min-height: 11px; }
+
+        /* ===== 关闭玻璃：退化为实色卡片 ===== */
+        body.no-glass {
+            --card: #FFFFFF; --card-strong: #FFFFFF;
+            --input-bg: rgba(118,124,140,0.10);
+            --line: rgba(0,0,0,0.07);
+            --glass-border: rgba(0,0,0,0.055);
+            --glass-shadow: 0 4px 16px rgba(0,0,0,0.07);
+            --inner-hi: none;
+            background: var(--bg);
+        }
+        @media (prefers-color-scheme: dark) {
+            body.no-glass {
+                --card: #171A21; --card-strong: #1C1F27;
+                --input-bg: rgba(255,255,255,0.07);
+                --line: rgba(255,255,255,0.09);
+                --glass-border: rgba(255,255,255,0.07);
+                --glass-shadow: 0 4px 16px rgba(0,0,0,0.40);
+            }
+        }
+        body.no-glass .header, body.no-glass .card, body.no-glass .tab-bar,
+        body.no-glass .sheet, body.no-glass .rule-box, body.no-glass .update-box,
+        body.no-glass .btn-ghost, body.no-glass .custom-checkbox-item {
+            backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        }
+        body.no-glass .tab.active { box-shadow: none; }
     </style>
 </head>
 <body>
@@ -198,12 +257,13 @@
         </div>
         
         <div class="card">
-            <div class="hero-title">本月预计到手 (元)</div>
+            <div class="hero-title">本月税后到手 (元)</div>
             <div class="hero-amt"><span>¥</span><span id="monthTotal">0.00</span></div>
             <div class="stats">
-                <div class="stat"><div class="stat-val" id="statDays">0</div><div class="stat-lbl">出勤(天)</div></div>
-                <div class="stat"><div class="stat-val" id="statHours">0</div><div class="stat-lbl">总工时</div></div>
-                <div class="stat"><div class="stat-val" id="statDed">0</div><div class="stat-lbl">本月扣款</div></div>
+                <div class="stat"><div class="stat-val" id="statDays" style="font-size:17px;">0</div><div class="stat-lbl">出勤(天)</div></div>
+                <div class="stat"><div class="stat-val" id="statHours" style="font-size:17px;">0</div><div class="stat-lbl">总工时</div></div>
+                <div class="stat"><div class="stat-val" id="statDed" style="font-size:17px; color:var(--danger);">0</div><div class="stat-lbl">扣款</div></div>
+                <div class="stat"><div class="stat-val" id="statTax" style="font-size:17px; color:#FF9F0A;">0</div><div class="stat-lbl">个税</div></div>
             </div>
         </div>
 
@@ -222,14 +282,95 @@
         <div class="fab" onclick="openAdd()">+</div>
     </div>
 
+    <div class="page" id="page-stats">
+        <div class="header">
+            <div class="header-title">统计</div>
+            <div style="display:flex; align-items:center; gap:2px;">
+                <button class="cal-btn" onclick="changeMonth(-1)">◀</button>
+                <div style="font-size:14px; font-weight:800; min-width:76px; text-align:center;" id="statsMonth">--</div>
+                <button class="cal-btn" onclick="changeMonth(1)">▶</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="hero-title">本月税后到手 (元)</div>
+            <div class="hero-amt"><span>¥</span><span id="statsNet">0.00</span></div>
+            <div class="stats">
+                <div class="stat"><div class="stat-val" id="statsPre" style="font-size:17px;">0</div><div class="stat-lbl">税前</div></div>
+                <div class="stat"><div class="stat-val" id="statsTax" style="font-size:17px; color:#FF9F0A;">0</div><div class="stat-lbl">个税</div></div>
+                <div class="stat"><div class="stat-val" id="statsAvg" style="font-size:17px;">0</div><div class="stat-lbl">日均</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="hero-title" style="margin-bottom:16px;">收入去向</div>
+            <div style="display:flex; gap:16px; align-items:center;">
+                <div class="donut-wrap">
+                    <svg class="donut" viewBox="0 0 120 120" id="donutSvg"></svg>
+                    <div class="donut-center">
+                        <div class="donut-center-lbl">到手</div>
+                        <div class="donut-center-val" id="donutCenter">¥0</div>
+                    </div>
+                </div>
+                <div class="legend" id="donutLegend"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="hero-title" style="margin-bottom:2px;">每日到手 (元)</div>
+            <div class="bars" id="barsWrap"></div>
+        </div>
+
+        <div class="card">
+            <div class="cal-header">
+                <div class="cal-title" id="statsCalTitle" style="font-size:17px;">--</div>
+                <div style="font-size:11px; color:var(--sub); font-weight:600;">点击日期可记账</div>
+            </div>
+            <div class="cal-grid" id="statsCalGrid"></div>
+        </div>
+
+        <div class="section-title">本月概览</div>
+        <div class="card" style="padding-top:4px; padding-bottom:4px;" id="summaryList"></div>
+
+        <div class="fab" onclick="openAdd()">+</div>
+    </div>
+
     <div class="page" id="page-settings">
         <div class="header"><div class="header-title">设置</div></div>
 
-        <div class="section-title" style="margin-top:10px;">基础薪资 & 补贴 (全局)</div>
+        <div class="section-title" style="margin-top:10px;">外观</div>
+        <div class="card">
+            <div class="set-item" style="border:none; padding-top:6px; padding-bottom:6px;">
+                <span>液态玻璃效果</span>
+                <div class="switch on" id="glassSwitch" onclick="toggleGlass()"></div>
+            </div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px;">基础薪资 & 补贴 (全局)</div>
         <div class="card">
             <div class="set-item"><span>基础时薪 (元/h)</span><input type="number" id="setRate" onchange="saveSettings()"></div>
             <div class="set-item"><span>午餐补贴 (满8h发)</span><input type="number" id="setLunch" onchange="saveSettings()"></div>
             <div class="set-item"><span>晚餐补贴 (满10h发)</span><input type="number" id="setDinner" onchange="saveSettings()"></div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px;">个税（超起征点自动扣）</div>
+        <div class="card" style="padding-top:4px; padding-bottom:12px;">
+            <div class="set-item" style="padding-top:10px; padding-bottom:10px;">
+                <span>启用个税扣除</span>
+                <div class="switch on" id="taxSwitch" onclick="toggleTax()"></div>
+            </div>
+            <div class="set-item"><span>月起征点 (元)</span><input type="number" id="setTaxThreshold" onchange="saveSettings()"></div>
+            <div class="set-item" style="flex-direction:column; align-items:stretch; gap:10px;">
+                <span>计税方式</span>
+                <div class="mode-switch">
+                    <div class="mode-btn" id="taxModeProg" onclick="setTaxMode('progressive')">累进税率</div>
+                    <div class="mode-btn" id="taxModeFixed" onclick="setTaxMode('fixed')">固定税率</div>
+                </div>
+            </div>
+            <div class="set-item" id="taxRateRow" style="display:none;"><span>固定税率 (%)</span><input type="number" id="setTaxRate" onchange="saveSettings()"></div>
+            <div style="padding:8px 0 2px; font-size:12px; color:var(--sub); line-height:1.65; font-weight:500;">
+                累进方式按月度速算扣除计算：超出起征点 3000 以内 3%；3000–12000 段 10%（速算 210）；12000–25000 段 20%（速算 1410）。
+            </div>
         </div>
 
         <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
@@ -251,6 +392,9 @@
     <div class="tab-bar">
         <div class="tab active" onclick="switchTab('record')" id="tab-record">
             <div class="tab-icon">📝</div><span>记录</span>
+        </div>
+        <div class="tab" onclick="switchTab('stats')" id="tab-stats">
+            <div class="tab-icon">📊</div><span>统计</span>
         </div>
         <div class="tab" onclick="switchTab('settings')" id="tab-settings">
             <div class="tab-icon">⚙️</div><span>设置</span>
@@ -346,7 +490,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '16', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '17', 10);
         }
 
         function checkUpdateManual() {
@@ -405,6 +549,14 @@
             appData.monthlyRules[currentKey] = oldRules;
         }
 
+        // 设置项补全（老数据 / 新增字段兼容）
+        appData.settings = Object.assign({ rate: 20, lunch: 15, dinner: 15 }, appData.settings || {});
+        if (appData.settings.glass === undefined) appData.settings.glass = true;
+        if (appData.settings.taxEnabled === undefined) appData.settings.taxEnabled = true;
+        if (appData.settings.taxThreshold === undefined) appData.settings.taxThreshold = 5000;
+        if (!appData.settings.taxMode) appData.settings.taxMode = 'progressive';
+        if (appData.settings.taxRate === undefined) appData.settings.taxRate = 3;
+
         let currentDate = new Date();
         let currentYear = currentDate.getFullYear();
         let currentMonth = currentDate.getMonth();
@@ -428,7 +580,8 @@
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.getElementById(`page-${tab}`).classList.add('active');
             document.getElementById(`tab-${tab}`).classList.add('active');
-            if(tab === 'settings') renderSettings();
+            if (tab === 'settings') renderSettings();
+            if (tab === 'stats') renderStats();
         }
 
         function renderCalendar() {
@@ -462,6 +615,7 @@
                 grid.innerHTML += `<div class="${cls}" onclick="openAdd('${dateStr}')">${i}${dot}</div>`;
             }
             updateRecordList();
+            if (document.getElementById('page-stats').classList.contains('active')) renderStats();
         }
 
         function updateRecordList() {
@@ -526,48 +680,207 @@
             updateStats();
         }
 
-        function updateStats() {
+        // ---------- 个税 ----------
+        function calcTax(preTax) {
+            const s = appData.settings || {};
+            if (!s.taxEnabled) return 0;
+            const threshold = Number(s.taxThreshold) || 0;
+            const taxable = (Number(preTax) || 0) - threshold;
+            if (taxable <= 0) return 0;
+            if (s.taxMode === 'fixed') {
+                const rate = (Number(s.taxRate) || 0) / 100;
+                return Math.max(0, taxable * rate);
+            }
+            const brackets = [
+                [3000, 0.03, 0], [12000, 0.10, 210], [25000, 0.20, 1410],
+                [35000, 0.25, 2660], [55000, 0.30, 4410], [80000, 0.35, 7160],
+                [Infinity, 0.45, 15160]
+            ];
+            for (let i = 0; i < brackets.length; i++) {
+                const cap = brackets[i][0], rate = brackets[i][1], qd = brackets[i][2];
+                if (taxable <= cap) return Math.max(0, taxable * rate - qd);
+            }
+            return 0;
+        }
+
+        // 当月每日到手（含固定扣款日）
+        function getDayLedger() {
             const monthStr = getCurrentMonthKey();
             const monthRecords = appData.records.filter(r => r.date.startsWith(monthStr));
             const rules = getRules();
-            
-            let totalBase = 0, totalHours = 0, totalDays = 0, singleCustomDeds = 0;
-            
+            const fixedDeductions = [];
+            rules.forEach(rule => {
+                if (rule.mode === 'month' && rule.useFixedDay && monthRecords.length > 0) {
+                    const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+                    const actualDay = rule.fixedDay > maxDay ? maxDay : rule.fixedDay;
+                    fixedDeductions.push({ date: `${monthStr}-${String(actualDay).padStart(2, '0')}`, rule: rule });
+                }
+            });
+            const map = {};
             monthRecords.forEach(r => {
-                totalBase += (r.base + r.allowance + r.customAdd);
-                totalHours += r.hours;
+                const amt = r.shift === '休息' ? 0 : (Number(r.total) || 0);
+                map[r.date] = (map[r.date] || 0) + amt;
+            });
+            fixedDeductions.forEach(d => { map[d.date] = (map[d.date] || 0) - d.rule.amount; });
+            return { monthStr, monthRecords, rules, fixedDeductions, map };
+        }
+
+        function computeSummary() {
+            const ledger = getDayLedger();
+            const monthRecords = ledger.monthRecords;
+            const rules = ledger.rules;
+
+            let totalBase = 0, totalHours = 0, totalDays = 0, singleCustomDeds = 0;
+            monthRecords.forEach(r => {
+                totalBase += (Number(r.base) || 0) + (Number(r.allowance) || 0) + (Number(r.customAdd) || 0);
+                totalHours += Number(r.hours) || 0;
                 if (r.shift !== '休息' && r.hours > 0) totalDays++;
-                singleCustomDeds += r.customDed;
+                singleCustomDeds += Number(r.customDed) || 0;
             });
 
             let totalDed = singleCustomDeds;
-            
             const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
-
             rules.forEach(rule => {
                 if (rule.mode === 'month') {
-                    if (monthRecords.length > 0) totalDed += rule.amount; 
+                    if (monthRecords.length > 0) totalDed += Number(rule.amount) || 0;
                 } else if (rule.mode === 'day') {
                     if (rule.dayMode === 'work') {
-                        totalDed += (rule.amount * totalDays); 
+                        totalDed += (Number(rule.amount) || 0) * totalDays;
                     } else if (rule.dayMode === 'natural') {
-                        totalDed += (rule.amount * maxDay);
+                        totalDed += (Number(rule.amount) || 0) * maxDay;
                     } else if (rule.dayMode === 'custom') {
                         let checkCount = 0;
                         monthRecords.forEach(rec => {
-                            if (rec.manualChecks && rec.manualChecks.includes(rule.id)) checkCount++;
+                            if (rec.manualChecks && rec.manualChecks.indexOf(rule.id) !== -1) checkCount++;
                         });
-                        totalDed += (rule.amount * checkCount);
+                        totalDed += (Number(rule.amount) || 0) * checkCount;
                     }
                 }
             });
 
-            const finalTotal = totalBase - totalDed;
+            const preTax = totalBase - totalDed;
+            const tax = calcTax(preTax);
+            const net = preTax - tax;
+            return Object.assign({}, ledger, { totalBase, totalHours, totalDays, totalDed, preTax, tax, net });
+        }
 
-            document.getElementById('monthTotal').innerText = finalTotal.toFixed(2);
-            document.getElementById('statDays').innerText = totalDays;
-            document.getElementById('statHours').innerText = totalHours;
-            document.getElementById('statDed').innerText = totalDed;
+        function updateStats() {
+            const s = computeSummary();
+            document.getElementById('monthTotal').innerText = s.net.toFixed(2);
+            document.getElementById('statDays').innerText = s.totalDays;
+            document.getElementById('statHours').innerText = s.totalHours;
+            document.getElementById('statDed').innerText = s.totalDed.toFixed(0);
+            document.getElementById('statTax').innerText = s.tax.toFixed(0);
+        }
+
+        // ---------- 统计页 ----------
+        function renderStats() {
+            const s = computeSummary();
+            document.getElementById('statsMonth').innerText = `${currentYear}年${currentMonth + 1}月`;
+            document.getElementById('statsCalTitle').innerText = `${currentYear}年${currentMonth + 1}月`;
+            document.getElementById('statsNet').innerText = s.net.toFixed(2);
+            document.getElementById('statsPre').innerText = s.preTax.toFixed(0);
+            document.getElementById('statsTax').innerText = s.tax.toFixed(0);
+            document.getElementById('statsAvg').innerText = (s.totalDays > 0 ? s.net / s.totalDays : 0).toFixed(0);
+            renderDonut(s);
+            renderBars(s);
+            renderStatsCalendar(s);
+            renderSummaryList(s);
+        }
+
+        function renderDonut(s) {
+            const svg = document.getElementById('donutSvg');
+            const r = 46, c = 2 * Math.PI * r;
+            const parts = [
+                { name: '到手', val: Math.max(0, s.net), color: '#0A84FF' },
+                { name: '扣款', val: Math.max(0, s.totalDed), color: '#FF3B30' },
+                { name: '个税', val: Math.max(0, s.tax), color: '#FF9F0A' }
+            ];
+            const total = parts.reduce((a, p) => a + p.val, 0);
+            let html = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(140,145,165,0.16)" stroke-width="15"/>`;
+            if (total > 0) {
+                let offset = 0;
+                parts.forEach(p => {
+                    if (p.val <= 0) return;
+                    const len = (p.val / total) * c;
+                    const gap = len > 3 ? 1.5 : 0;
+                    html += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${p.color}" stroke-width="15" stroke-dasharray="${Math.max(len - gap, 0.5)} ${c - Math.max(len - gap, 0.5)}" stroke-dashoffset="${-offset}"/>`;
+                    offset += len;
+                });
+            }
+            svg.innerHTML = html;
+            document.getElementById('donutCenter').innerText = '¥' + s.net.toFixed(0);
+            document.getElementById('donutLegend').innerHTML = parts.map(p => `
+                <div class="legend-item">
+                    <i class="legend-dot" style="background:${p.color}"></i>
+                    <span class="leg-name">${p.name}</span><b>¥${p.val.toFixed(0)}</b>
+                </div>`).join('');
+        }
+
+        function renderBars(s) {
+            const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const now = new Date();
+            const vals = [];
+            for (let i = 1; i <= maxDay; i++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                vals.push({ day: i, date: dateStr, amt: s.map[dateStr] || 0 });
+            }
+            const maxAbs = Math.max(1, ...vals.map(v => Math.abs(v.amt)));
+            const isThisMonth = currentYear === now.getFullYear() && currentMonth === now.getMonth();
+            document.getElementById('barsWrap').innerHTML = vals.map(v => {
+                let cls = 'zero', h = 3;
+                if (v.amt > 0) { cls = ''; h = Math.max(8, (v.amt / maxAbs) * 100); }
+                else if (v.amt < 0) { cls = 'neg'; h = Math.max(8, (Math.abs(v.amt) / maxAbs) * 100); }
+                const today = isThisMonth && v.day === now.getDate() ? 'today' : '';
+                return `<div class="bar-col ${today}" onclick="showDayTip('${v.date}', ${v.amt})">
+                    <div class="bar-track"><div class="bar-fill ${cls}" style="height:${h}%"></div></div>
+                    <div class="bar-day">${v.day}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderStatsCalendar(s) {
+            const grid = document.getElementById('statsCalGrid');
+            let html = ['日', '一', '二', '三', '四', '五', '六'].map(d => `<div class="cal-day-name">${d}</div>`).join('');
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const maxDay = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const now = new Date();
+            for (let i = 0; i < firstDay; i++) html += '<div></div>';
+            for (let i = 1; i <= maxDay; i++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const amt = s.map[dateStr];
+                let cls = 'cal-day cal-amt';
+                if (amt !== undefined && amt !== 0) cls += amt < 0 ? ' is-rest' : ' has-record';
+                if (i === now.getDate() && currentMonth === now.getMonth() && currentYear === now.getFullYear()) cls += ' today';
+                const has = amt !== undefined && amt !== 0;
+                const amtTxt = has ? (amt < 0 ? `-${Math.abs(amt).toFixed(0)}` : `${amt.toFixed(0)}`) : '';
+                const amtStyle = has ? (amt < 0 ? 'color:var(--danger)' : 'color:var(--primary)') : '';
+                html += `<div class="${cls}" onclick="openAdd('${dateStr}')">${i}<div class="cal-cell-amt" style="${amtStyle}">${amtTxt}</div></div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function renderSummaryList(s) {
+            const avg = s.totalDays > 0 ? s.net / s.totalDays : 0;
+            const rows = [
+                ['税前收入', '¥' + s.totalBase.toFixed(2), 'var(--text)'],
+                ['扣款合计', '-¥' + s.totalDed.toFixed(2), 'var(--danger)'],
+                ['应缴个税', '-¥' + s.tax.toFixed(2), '#FF9F0A'],
+                ['税后到手', '¥' + s.net.toFixed(2), 'var(--primary)'],
+                ['出勤天数', s.totalDays + ' 天', 'var(--text)'],
+                ['总工时', s.totalHours + ' h', 'var(--text)'],
+                ['平均日薪', '¥' + avg.toFixed(2), 'var(--text)']
+            ];
+            document.getElementById('summaryList').innerHTML = rows.map((r, i) => `
+                <div class="set-item" style="padding-top:13px; padding-bottom:13px;">
+                    <span style="font-size:15px; color:${i === 3 ? 'var(--text)' : 'var(--sub)'}; font-weight:${i === 3 ? 800 : 600};">${r[0]}</span>
+                    <span style="font-size:${i === 3 ? 20 : 16}px; font-weight:800; color:${r[2]};">${r[1]}</span>
+                </div>`).join('');
+        }
+
+        function showDayTip(dateStr, amt) {
+            if (!amt) return showToast(`${dateStr.slice(5)} 无记录`);
+            showToast(`${dateStr.slice(5)} 到手 ¥${Number(amt).toFixed(2)}`);
         }
 
         function openAdd(dateStr = null) {
@@ -779,6 +1092,14 @@
             document.getElementById('setRate').value = appData.settings.rate;
             document.getElementById('setLunch').value = appData.settings.lunch;
             document.getElementById('setDinner').value = appData.settings.dinner;
+
+            document.getElementById('glassSwitch').classList.toggle('on', appData.settings.glass !== false);
+            document.getElementById('taxSwitch').classList.toggle('on', !!appData.settings.taxEnabled);
+            document.getElementById('setTaxThreshold').value = appData.settings.taxThreshold;
+            document.getElementById('setTaxRate').value = appData.settings.taxRate;
+            document.getElementById('taxModeProg').classList.toggle('active', appData.settings.taxMode !== 'fixed');
+            document.getElementById('taxModeFixed').classList.toggle('active', appData.settings.taxMode === 'fixed');
+            document.getElementById('taxRateRow').style.display = appData.settings.taxMode === 'fixed' ? 'flex' : 'none';
             
             const ruleTitle = document.getElementById('ruleSettingTitle');
             ruleTitle.innerText = `${currentYear}年${currentMonth + 1}月 专属扣款`;
@@ -864,9 +1185,43 @@
             appData.settings.rate = parseFloat(document.getElementById('setRate').value) || 0;
             appData.settings.lunch = parseFloat(document.getElementById('setLunch').value) || 0;
             appData.settings.dinner = parseFloat(document.getElementById('setDinner').value) || 0;
+            appData.settings.taxThreshold = parseFloat(document.getElementById('setTaxThreshold').value) || 0;
+            appData.settings.taxRate = parseFloat(document.getElementById('setTaxRate').value) || 0;
             saveData();
             renderCalendar();
-            showToast('基础设置已更新');
+            renderSettings();
+            renderStats();
+            showToast('设置已更新');
+        }
+
+        function toggleGlass() {
+            appData.settings.glass = !(appData.settings.glass !== false);
+            saveData();
+            applyGlass();
+            renderSettings();
+            showToast(appData.settings.glass ? '已开启液态玻璃效果' : '已关闭液态玻璃效果');
+        }
+
+        function toggleTax() {
+            appData.settings.taxEnabled = !appData.settings.taxEnabled;
+            saveData();
+            renderSettings();
+            renderCalendar();
+            renderStats();
+            showToast(appData.settings.taxEnabled ? '已启用个税扣除' : '已关闭个税扣除');
+        }
+
+        function setTaxMode(m) {
+            appData.settings.taxMode = m;
+            saveData();
+            renderSettings();
+            renderCalendar();
+            renderStats();
+        }
+
+        function applyGlass() {
+            const on = appData.settings.glass !== false;
+            document.body.classList.toggle('no-glass', !on);
         }
 
         function addMonthlyRule() {
@@ -994,6 +1349,13 @@
             s.rate = Number(s.rate) || 20;
             s.lunch = Number(s.lunch) || 0;
             s.dinner = Number(s.dinner) || 0;
+            if (s.glass === undefined) s.glass = true;
+            if (s.taxEnabled === undefined) s.taxEnabled = true;
+            s.taxThreshold = (s.taxThreshold === undefined || s.taxThreshold === null) ? 5000 : Number(s.taxThreshold);
+            if (isNaN(s.taxThreshold)) s.taxThreshold = 5000;
+            if (!s.taxMode) s.taxMode = 'progressive';
+            s.taxRate = (s.taxRate === undefined || s.taxRate === null) ? 3 : Number(s.taxRate);
+            if (isNaN(s.taxRate)) s.taxRate = 3;
             data.settings = s;
 
             if (!data.monthlyRules || typeof data.monthlyRules !== 'object') data.monthlyRules = {};
@@ -1025,8 +1387,10 @@
         function applyBackup(data) {
             appData = data;
             saveData();
+            applyGlass();
             renderCalendar();
             renderSettings();
+            renderStats();
         }
 
         function restoreData() {
@@ -1082,7 +1446,9 @@
             setTimeout(() => t.classList.remove('show'), 2500);
         }
 
+        applyGlass();
         renderCalendar();
+        saveData();
     </script>
 </body>
 </html>
