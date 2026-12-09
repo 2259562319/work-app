@@ -1,5 +1,5 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
 
 permissions:
   contents: write
@@ -50,7 +50,8 @@ jobs:
           tag_name: v${{ steps.ver.outputs.name }}
           name: v${{ steps.ver.outputs.name }}
           files: ./anxin-gongshi.apk
-          overwrite: true
+          overwrite_files: true
+          generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
