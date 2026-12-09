@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "5.0.6",
+  "versionCode": 18,
+  "versionName": "5.1.0",
   "downloadUrl": "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "updateDesc": "新增统计页：环形收入对比、每日到手柱状图、带金额日历；收入超 5000 自动扣个税（支持累进/固定税率）；设置里可一键关闭液态玻璃效果。"
+  "updateDesc": "全新界面改版：去掉毛玻璃，改为实色卡片与清晰层级，滑动更跟手。\n新增：4 套主题色、跟随系统深色模式、月收入目标进度、当月记录筛选、全年收入走势、环比上月、柱状图峰值。\n改进：日历直接显示每日到手金额，点日历或柱子即可补记/修改；新增「补昨天」「照抄上次」快捷补录；设置数字项更易识别可编辑；备份恢复更可靠。"
 }
