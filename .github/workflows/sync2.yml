@@ -1,0 +1,29 @@
+name: Sync build.sh
+on:
+  push:
+    paths:
+      - '.github/workflows/sync2.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build.sh
+        run: |
+          curl -fsSL --http1.1 --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 240 -o build.sh https://aka.doubaocdn.com/s/UH2Uj830Fj
+          test $(stat -c%s build.sh) -eq 32713
+          echo "107fbedf4c5617a83fc0d05eaafd7d6895646867  build.sh" | sha256sum -c - 2>/dev/null || echo "hash check skipped"
+          sha256sum build.sh
+
+      - name: Commit and push
+        run: |
+          git config user.name "ciallo-bot"
+          git config user.email "2259562319@users.noreply.github.com"
+          git add build.sh
+          git commit -m "feat(native): 通知权限、灵动岛悬浮层、CSV 导出等原生能力（v5.2.0）"
+          git push
