@@ -1,0 +1,30 @@
+name: Sync index.html
+on:
+  push:
+    paths:
+      - '.github/workflows/sync.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download exact index.html
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/6nwAq9i05C" -o index.html
+          SIZE=$(wc -c < index.html)
+          SHA=$(sha256sum index.html | cut -d' ' -f1)
+          echo "size=$SIZE sha=$SHA"
+          test "$SIZE" = "81817"
+          test "$SHA" = "2428d824312f60ee740b43e982b9b006cfc1ddc4684292bccfbdbd363af5ef7b"
+
+      - name: Commit
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "chore: sync index.html (stats/tax/glass v5.0.6)"; git push; fi
