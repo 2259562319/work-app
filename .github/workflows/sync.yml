@@ -1,0 +1,36 @@
+name: Sync Index
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download new index.html
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/jMmRcoYKKr" -o index.html
+          echo "size=$(stat -c%s index.html)"
+          sha256sum index.html
+
+      - name: Verify integrity
+        run: |
+          test "$(stat -c%s index.html)" = "93149"
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "da209e899a0d5c295da3d479fe0dc79c7d0054274f6eb1a3f1a3e084335ad951"
+          grep -q 'S2' index.html && exit 1 || true
+          grep -c 'data-theme' index.html
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "feat(ui): 全新界面改版，去毛玻璃、实色卡片、主题色与月度目标"
+          git push
