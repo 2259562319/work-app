@@ -2,9 +2,9 @@
   "versionCode": 22,
   "versionName": "5.2.3",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 1513615,
+  "size": 1513813,
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/wrYMTALqrR"
+    "https://aka.doubaocdn.com/s/v7WSFA7JMK"
   ],
   "updateDesc": "【以后更新不用挂梯子了】\n· 检查更新：6 条线路同时抢答，哪条先通用哪条，国内直连也能查到新版本\n· 下载：优先国内加速镜像，失败自动换下一条，最多 6 条兜底（含独立 CDN 直链）\n· 下载面板新增实时进度条；25 秒没进展自动换源，不用干等\n· 新增「浏览器下载」「复制链接」两个手动通道，实在不行也能拿到安装包\n· 下载完成自动检查「安装未知来源应用」权限，缺权限直接跳设置页\n\n【优化】\n· 设置页新增「手动下载」入口，随时可手动检查更新\n· 启动时的检查更新改为静默进行，不再打扰\n· 更新源去掉不可靠的第三方跳转站，只留实测可用的线路"
 }

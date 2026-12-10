@@ -717,7 +717,7 @@
             <div class="upd-d" id="updateDesc">修复了已知问题，提升了使用体验。</div>
             <div class="upd-prog" id="updProg"><div class="upd-bar" id="updBar"></div></div>
             <div class="upd-msg" id="updMsg"></div>
-            <button class="btn primary" onclick="startDownload()">立即更新</button>
+            <button class="btn primary" id="updBtn" onclick="startDownload()">立即更新</button>
             <div class="upd-links">
                 <button class="upd-lk" onclick="openReleasePage()">浏览器下载</button>
                 <button class="upd-lk" onclick="copyDownloadLink()">复制链接</button>
@@ -896,9 +896,18 @@
             if (!dlList.length) return showToast('没有可用的下载地址');
             dlIdx = -1;
             dlBusy = true;
-            closeUpdateModal();
-            showToast('开始下载 v' + (remoteInfo.versionName || remoteInfo.versionCode));
+            setUpdBtn('正在下载…');
+            setProgress(0, true);
             tryNextSource();
+        }
+
+        function setUpdBtn(txt, disabled) {
+            const b = document.getElementById('updBtn');
+            if (!b) return;
+            b.innerText = txt || '立即更新';
+            b.disabled = !!disabled;
+            b.style.opacity = disabled ? '0.65' : '';
+            b.style.pointerEvents = disabled ? 'none' : '';
         }
 
         function advanceSource() {
@@ -916,7 +925,9 @@
                 stopPolling();
                 dlBusy = false;
                 setProgress(0, false);
-                showToast('所有下载源都失败了，试试用浏览器下载', '浏览器打开', openReleasePage);
+                updateDlMsg('所有线路都失败了，点下方「浏览器下载」试试');
+                setUpdBtn('重试下载', false);
+                showToast('所有下载源都失败了，可点弹窗里的「浏览器下载」', '浏览器打开', openReleasePage);
                 return;
             }
             dlUrlNow = dlList[dlIdx];
@@ -925,6 +936,7 @@
             dlIdleTicks = 0;
             setProgress(0, true);
             updateDlMsg(`正在下载（线路 ${dlIdx + 1}/${dlList.length}）`);
+            setUpdBtn('正在下载…', true);
             if (hasAB('downloadAndInstall')) {
                 callAB('downloadAndInstall', dlUrlNow);
             } else {
@@ -970,10 +982,15 @@
             dlBusy = false;
             setProgress(100, true);
             updateDlMsg('下载完成，正在打开安装…');
-            setTimeout(() => { setProgress(0, false); updateDlMsg(''); }, 4000);
+            setUpdBtn('下载完成', true);
+            setTimeout(function () {
+                closeUpdateModal();
+                setProgress(0, false);
+                updateDlMsg('');
+                setUpdBtn('立即更新', false);
+            }, 1200);
         };
         window.onUpdateDownloadFailed = function () {
-            setProgress(0, true);
             advanceSource();
         };
 
