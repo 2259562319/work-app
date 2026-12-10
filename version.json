@@ -2,8 +2,12 @@
   "versionCode": 25,
   "versionName": "5.2.6",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 0,
-  "apkSha256": "",
-  "downloadUrls": [],
+  "size": 1525126,
+  "apkSha256": "619b8a5a42d44213fd2b71636869eb6d7a6e2d5441dfeb5b177e225d6626f0d7",
+  "downloadUrls": [
+    "https://aka.doubaocdn.com/s/HCxSIy2K5Q",
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+  ],
   "updateDesc": "【工资一看就懂】\n· 统计页新增「上月实发」卡片：上月到手多少、出勤几天、几个小时、日均多少\n· 自动算「还有几天发工资」，设置里能填发薪日（默认每月 15 号）\n· 卡片下面是近 6 个月到手迷你柱，点一下直接跳到那个月\n· 通知栏也会提醒：3 天内发工资时显示倒计时\n\n【这一轮修的问题】\n· 翻到历史月份时标题还写「本月」→ 现在跟着月份变\n· 扣款合计为 0 时显示成「−¥0.00」→ 已修正\n· 删除记录后撤销，如果那天已经重新记过，会变成两条 → 现在会提示并拒绝\n· 恢复备份后深色模式要重启才生效 → 现在立即生效\n· 导出/备份的文件名用 UTC 日期，早上 8 点前会差一天 → 改用本地日期\n"
 }
