@@ -956,9 +956,12 @@ public class MainActivity extends Activity {
         if (apk == null || !apk.exists()) return "missing";
         long len = apk.length();
         if (len < MIN_APK_BYTES) return "truncated";
-        if (expectedApkSize > 0 && len != expectedApkSize) return "size";
-        if (expectedApkSha != null && expectedApkSha.length() == 64) {
+        boolean hasSha = (expectedApkSha != null && expectedApkSha.length() == 64);
+        // 有哈希就以哈希为准（不同构建环境下 zip 布局可能有几 KB 差异，大小只能当粗筛）
+        if (hasSha) {
             if (!sha256Hex(apk).equals(expectedApkSha)) return "hash";
+        } else if (expectedApkSize > 0 && len != expectedApkSize) {
+            return "size";
         }
         PackageInfo pi;
         try {
