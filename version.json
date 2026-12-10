@@ -2,8 +2,12 @@
   "versionCode": 26,
   "versionName": "5.2.7",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 0,
-  "apkSha256": "",
-  "downloadUrls": [],
+  "size": 1529563,
+  "apkSha256": "1106b2a493435ea2150907f1a9e97f139c84ad0be71c11d538447f3d5b8039f1",
+  "downloadUrls": [
+    "https://aka.doubaocdn.com/s/si5Bsf6Jrj",
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+  ],
   "updateDesc": "【工资到账，填一下看对不对】\n· 统计页「11 月工资」卡片：没对账时显示 App 按记录算的应发，下面直接给「填一下看对不对」按钮\n· 填上卡里实际收到多少，立刻算出 少/多 多少；一致就显示「对上了」\n· 支持按工资条逐项对：基本工资 / 补贴 / 扣款 / 个税，填完自动算合计\n· 差额原因点标签就行：迟到扣款、请假扣款、补贴没算够、社保公积金…\n· 月报复制、备份都带上实收和差额；近半年还能看累计少发多少\n· 发薪日当天没对账，通知栏会提醒「到账后对一下」\n\n【顺手优化】\n· 翻历史月份时标题跟着月份变，不再一律写「本月」\n· 扣款为 0 时不再显示「−¥0.00」\n· 删除后撤销，若那天已重新记过会提示，不再出现同一天两条\n· 恢复备份后深色模式立即生效；导出文件名改用本地日期\n· 下载优先走国内 CDN 直链，不通再自动换镜像\n"
 }
