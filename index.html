@@ -74,7 +74,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
             background: var(--bg); color: var(--text);
             font-size: 15px; line-height: 1.45;
-            padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 18px);
+            padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 78px);
             overflow-x: hidden;
             transition: background-color 0.25s ease, color 0.25s ease;
             -webkit-font-smoothing: antialiased;
@@ -213,6 +213,11 @@
         .lg-i b { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
 
         .bars { display: flex; align-items: flex-end; gap: 3px; height: 104px; margin-top: 14px; }
+        .chart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+            height: 88px; margin-top: 10px; border-radius: var(--r-md); background: var(--surface-2);
+            color: var(--muted); font-size: 12.5px; font-weight: 600; text-align: center; }
+        .chart-empty button { font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+            padding: 6px 14px; border-radius: 99px; }
         .bcol { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; }
         .btrack { width: 100%; flex: 1; display: flex; align-items: flex-end; }
         .bfill { width: 100%; border-radius: 4px 4px 2px 2px; background: var(--accent); opacity: 0.9; min-height: 3px; transition: height 0.35s ease; }
@@ -390,6 +395,8 @@
         .pay-bars .pb-fill { width: 100%; min-height: 4px; background: rgba(120,140,180,0.24); border-radius: 5px 5px 3px 3px; transition: height .25s ease; }
         .pay-bars .pb-fill.neg { background: var(--danger); opacity: .45; }
         .pay-bars .pb.cur .pb-fill { background: var(--accent); opacity: 1; }
+        .pay-bars .pb.now .pb-fill { background: rgba(47,107,255,0.34); }
+        .pay-bars .pb.now .pb-lab { color: var(--accent); opacity: .75; }
         .pay-bars .pb-lab { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1; }
         .pay-bars .pb.cur .pb-lab { color: var(--accent); }
         .pay-bars .pb-dot { display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--ok); vertical-align: middle; }
@@ -524,19 +531,6 @@
         .poschip.on b { color: #fff; }
         .poschip:active { transform: scale(0.96); }
 
-        /* ================= 上下班打卡 ================= */
-        .punch { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line);
-            border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px; }
-        .punch.on { border-color: var(--accent); background: linear-gradient(120deg, var(--accent-soft), var(--surface)); }
-        .punch-l { flex: 1; min-width: 0; }
-        .punch-t { font-size: 12px; font-weight: 700; color: var(--sub); }
-        .punch-v { font-size: 25px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin-top: 2px; }
-        .punch-s { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
-        .punch-b { flex: none; padding: 11px 18px; border-radius: 14px; background: var(--accent); color: #fff;
-            font-size: 14px; font-weight: 800; box-shadow: 0 10px 20px -12px var(--accent); transition: transform 0.12s; }
-        .punch-b.stop { background: var(--danger); box-shadow: 0 10px 20px -12px var(--danger); }
-        .punch-b:active { transform: scale(0.95); }
-
         /* ================= 常用班次 ================= */
         .tpills { display: flex; gap: 6px; margin-top: 9px; }
         .tpills button { flex: 1; padding: 8px 4px; border-radius: 10px; background: var(--surface-2);
@@ -631,18 +625,28 @@
 
         <div class="posbar" id="posBar" style="display:none"></div>
 
-        <div class="punch" id="punchCard">
-            <div class="punch-l">
-                <div class="punch-t" id="punchT">上下班打卡</div>
-                <div class="punch-v" id="punchV">还没开始</div>
-                <div class="punch-s" id="punchS">点右边按钮，自动算今天工时</div>
-            </div>
-            <button class="punch-b" id="punchB" onclick="punchTap()">上班打卡</button>
-        </div>
-
         <div class="tipcard" id="todayTip" style="display:none" onclick="quickAdd(0)">
             <div class="tip-t">今天还没记工时</div>
             <span class="mini-btn">现在记</span>
+        </div>
+
+        <div class="quick">
+            <button class="qb" onclick="quickAdd(0)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>记今天</span>
+            </button>
+            <button class="qb" onclick="quickAdd(-1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
+                <span>补昨天</span>
+            </button>
+            <button class="qb" onclick="copyLastRecord()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
+                <span>照抄上次</span>
+            </button>
+            <button class="qb" onclick="openBatch()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 16v6M15 19h6"/></svg>
+                <span>批量补</span>
+            </button>
         </div>
 
         <div style="display:flex; justify-content:center; margin-bottom:12px">
@@ -668,27 +672,10 @@
             </div>
         </div>
 
-        <div class="quick">
-            <button class="qb" onclick="quickAdd(0)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
-                <span>记今天</span>
-            </button>
-            <button class="qb" onclick="quickAdd(-1)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
-                <span>补昨天</span>
-            </button>
-            <button class="qb" onclick="copyLastRecord()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
-                <span>照抄上次</span>
-            </button>
-            <button class="qb" onclick="openBatch()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 16v6M15 19h6"/></svg>
-                <span>批量补</span>
-            </button>
-        </div>
+
 
         <div class="sec">
-            <div class="sec-t">当月明细</div>
+            <div class="sec-t">当月明细<span class="muted" id="detailSum" style="font-weight:600;font-size:11.5px;margin-left:6px"></span></div>
             <div class="link" onclick="openAdd()">记一笔</div>
         </div>
 
@@ -836,9 +823,15 @@
                 <div class="k">背景壁纸<small>淡淡一层，不抢内容</small></div>
             </div>
             <div class="walls" id="wallPicker" style="padding:0 0 14px; border-bottom:1px solid var(--line)"></div>
-            <div class="set-row" style="padding:14px 0; border-bottom:1px solid var(--line)">
-                <div class="k">保存 / 打卡提示音<small>清脆一声，静音场景请关掉</small></div>
-                <div class="switch" id="swSound" onclick="toggleSound()"></div>
+            <div class="set-row" style="padding:14px 0; border-bottom:1px solid var(--line); flex-direction:column; align-items:stretch; gap:9px">
+                <div class="k">提示音<small>记账、删记录时轻轻响一下，开会时关掉</small></div>
+                <div style="display:flex; align-items:center; gap:9px">
+                    <div class="seg" id="sndSeg" style="flex:1">
+                        <div onclick="setSound(true)">开</div>
+                        <div onclick="setSound(false)">关</div>
+                    </div>
+                    <button class="mini-btn" style="background:var(--surface-2); color:var(--accent)" onclick="previewSnd()">试听</button>
+                </div>
             </div>
             <div class="set-row" style="padding:14px 0 0; border:none">
                 <div class="k">月收入目标<small>填 0 则不显示进度</small></div>
@@ -1079,10 +1072,13 @@
             <div class="segs" id="addPosSegs"></div>
         </div>
 
-        <div class="segs">
-            <button class="seg-b on" data-s="白班" onclick="setShift('白班')">白班</button>
-            <button class="seg-b" data-s="夜班" onclick="setShift('夜班')">夜班</button>
-            <button class="seg-b" data-s="休息" onclick="setShift('休息')">休息</button>
+        <div class="fld">
+            <label>班次</label>
+            <div class="segs">
+                <button class="seg-b on" data-s="白班" onclick="setShift('白班')">白班</button>
+                <button class="seg-b" data-s="夜班" onclick="setShift('夜班')">夜班</button>
+                <button class="seg-b" data-s="休息" onclick="setShift('休息')">休息</button>
+            </div>
         </div>
 
         <div class="fld" id="hoursGroup">
@@ -1091,12 +1087,6 @@
                 <button class="hour-btn" onclick="changeHours(-0.5)">−</button>
                 <input type="number" id="inHours" class="hour-in" value="8" step="0.5" inputmode="decimal" oninput="calcLive()">
                 <button class="hour-btn" onclick="changeHours(0.5)">+</button>
-            </div>
-            <div class="hchips">
-                <button onclick="setHoursQuick(8)">8h</button>
-                <button onclick="setHoursQuick(9)">9h</button>
-                <button onclick="setHoursQuick(10)">10h</button>
-                <button onclick="setHoursQuick(12)">12h</button>
             </div>
             <div class="tpills" id="tplPills"></div>
         </div>
@@ -1600,7 +1590,7 @@
             if (s.payDay === undefined) s.payDay = 15;
             if (s.wall === undefined) s.wall = 'none';
             if (s.soundOn === undefined) s.soundOn = true;
-            if (s.punch === undefined) s.punch = null;
+            delete s.punch;
             s.payDay = Math.min(28, Math.max(1, Math.round(Number(s.payDay) || 15)));
             s.rate = Number(s.rate) || 0;
             s.lunch = Number(s.lunch) || 0;
@@ -1696,7 +1686,7 @@
         }
         function setActivePos(id) {
             appData.settings.activePos = id;
-            saveData(); renderPosBar(); renderPunch(); buzz();
+            saveData(); renderPosBar(); buzz();
         }
         function renderPosBar() {
             const bar = document.getElementById('posBar');
@@ -1709,72 +1699,6 @@
                 <b>${escapeAttr(p.name)}</b><i>¥${fmt0(p.rate)}/h</i></button>`).join('');
             const onEl = bar.querySelector('.poschip.on');
             if (onEl) bar.scrollLeft = Math.max(0, onEl.offsetLeft - 60);
-        }
-
-        /* ================= 上下班打卡 ================= */
-        let punchTimer = null;
-        function hhmm(ts) {
-            const d = new Date(ts);
-            return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-        }
-        function renderPunch() {
-            const card = document.getElementById('punchCard');
-            if (!card) return;
-            const p = appData.settings.punch;
-            const tEl = document.getElementById('punchT'), vEl = document.getElementById('punchV'),
-                sEl = document.getElementById('punchS'), bEl = document.getElementById('punchB');
-            if (!p || !p.start) {
-                card.classList.remove('on');
-                tEl.innerText = '上下班打卡';
-                vEl.innerText = '还没开始';
-                sEl.innerText = '点右边按钮，自动算今天工时';
-                bEl.innerText = '上班打卡';
-                bEl.classList.remove('stop');
-                return;
-            }
-            const m = Math.max(0, Math.floor((Date.now() - p.start) / 60000));
-            card.classList.add('on');
-            tEl.innerText = '正在上班 · ' + posOf(p.posId).name;
-            vEl.innerText = Math.floor(m / 60) + ':' + pad2(m % 60);
-            sEl.innerText = '从 ' + hhmm(p.start) + ' 开始，下班点一下就存';
-            bEl.innerText = '下班打卡';
-            bEl.classList.add('stop');
-        }
-        function startPunchTimer() {
-            if (punchTimer) return;
-            punchTimer = setInterval(renderPunch, 30000);
-        }
-        function stopPunchTimer() {
-            if (punchTimer) { clearInterval(punchTimer); punchTimer = null; }
-        }
-        function punchTap() {
-            const p = appData.settings.punch;
-            if (!p || !p.start) {
-                appData.settings.punch = { start: Date.now(), posId: activePosId() };
-                saveData();
-                renderPunch(); startPunchTimer();
-                buzz(12); playSnd('in');
-                showToast('开始计时，下班回来点一下就好');
-                return;
-            }
-            const ms = Date.now() - p.start;
-            if (ms < 60000) return showToast('才刚开始，过一会儿再点下班');
-            appData.settings.punch = null;
-            saveData();
-            renderPunch(); stopPunchTimer();
-            buzz(16); playSnd('out');
-
-            let hrs = Math.round((ms / 3600000) * 2) / 2;
-            hrs = Math.max(0.5, Math.min(24, hrs));
-            const sd = new Date(p.start);
-            const ds = dateStr(sd.getFullYear(), sd.getMonth(), sd.getDate());
-            const shift = sd.getHours() >= 17 ? '夜班' : '白班';
-            openAdd(ds);
-            setShift(shift, true);
-            document.getElementById('inHours').value = hrs;
-            if ((appData.settings.positions || []).length > 1) { sheetPos = p.posId; renderAddPosSegs(); }
-            calcLive();
-            showToast(`已按 ${hhmm(p.start)}–${hhmm(Date.now())} 算成 ${hrs} 小时，确认无误点保存`);
         }
 
         /* ================= 提示音 ================= */
@@ -1791,11 +1715,16 @@
                 if (pr && pr.catch) pr.catch(function () {});
             } catch (e) {}
         }
-        function toggleSound() {
-            appData.settings.soundOn = !appData.settings.soundOn;
+        function setSound(on) {
+            if (!!appData.settings.soundOn === !!on) return;
+            appData.settings.soundOn = !!on;
             saveData(); renderSettings(); buzz();
-            if (appData.settings.soundOn) playSnd('save');
-            showToast(appData.settings.soundOn ? '提示音已开启' : '提示音已关闭');
+            if (on) playSnd('save');
+            showToast(on ? '提示音已开启' : '提示音已关闭');
+        }
+        function previewSnd() {
+            if (!appData.settings.soundOn) { showToast('提示音现在是关的，打开才能试听'); return; }
+            playSnd('save');
         }
 
         /* ================= 背景壁纸 ================= */
@@ -2097,8 +2026,6 @@
                 wrap.style.display = 'none';
             }
             renderPosBar();
-            renderPunch();
-            if (appData.settings.punch && appData.settings.punch.start) startPunchTimer();
         }
 
         function goToday() {
@@ -2160,8 +2087,19 @@
             recs.sort((a, b) => b.date.localeCompare(a.date));
 
             if (!recs.length) {
-                list.innerHTML = `<div class="empty-state"><b>🗓</b>${s.recs.length ? '当前筛选下没有记录' : '这个月还没有记录'}<br><span style="font-weight:500">点右下角 + 记一笔</span></div>`;
+                const sumEl0 = document.getElementById('detailSum');
+                if (sumEl0) sumEl0.innerText = '';
+                list.innerHTML = s.recs.length
+                    ? `<div class="empty-state"><b>🔍</b>当前筛选下没有记录<br><span style="font-weight:500">换个筛选看看</span></div>`
+                    : `<div class="empty-state"><b>🗓</b>这个月还没有记录<br><span style="font-weight:500">记第一笔，月底就不会糊了</span>
+                        <div style="margin-top:14px"><button class="btn primary" style="width:auto; display:inline-flex; padding:10px 22px" onclick="quickAdd(0)">记今天的工时</button></div></div>`;
                 return;
+            }
+
+            const sumEl = document.getElementById('detailSum');
+            if (sumEl) {
+                const sum = recs.reduce((a, r) => a + (r.shift === '休息' ? 0 : (Number(r.total) || 0)), 0);
+                sumEl.innerText = recs.length + ' 笔 · 合计 ¥' + fmt0(sum);
             }
 
             list.innerHTML = recs.map(r => {
@@ -2281,14 +2219,15 @@
 
             document.getElementById('payMeta').innerHTML = has
                 ? `<span>出勤 <b>${prev.days}</b> 天</span><span>工时 <b>${prev.hours}</b> h</span><span>日均 <b>¥${fmt(prev.days ? prev.net / prev.days : 0)}</b></span>`
-                : `<span>上个月没有记录，补上就能对账</span>`;
+                : '';
 
-            // 近 6 个月到手（含上月），点柱子跳月
+            // 近 6 个月到手（含当月），点柱子跳月
+            const nowD = new Date();
             const items = [];
             for (let i = 5; i >= 0; i--) {
-                let y = pm.y, mo = pm.m - i;
+                let y = nowD.getFullYear(), mo = nowD.getMonth() - i;
                 while (mo < 0) { mo += 12; y -= 1; }
-                items.push({ y, m: mo, sum: computeMonth(y, mo) });
+                items.push({ y, m: mo, sum: computeMonth(y, mo), now: (y === nowD.getFullYear() && mo === nowD.getMonth()) });
             }
             const maxV = Math.max(1, ...items.map(it => Math.abs(it.sum.net)));
             document.getElementById('payBars').innerHTML = items.map(it => {
@@ -2298,7 +2237,7 @@
                 const num = !it.sum.recs.length ? '—' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : fmt0(v));
                 const p = payoutOf(monthKey(it.y, it.m));
                 const checkMark = (p && p.actual !== undefined && p.actual !== null && p.actual !== '') ? '<span class="pb-dot"></span>' : '';
-                return `<div class="pb ${on ? 'cur' : ''}" onclick="jumpMonthTo(${it.y},${it.m})" title="${it.m + 1}月 应发 ¥${fmt0(v)}">
+                return `<div class="pb ${on ? 'cur' : ''} ${it.now ? 'now' : ''}" onclick="jumpMonthTo(${it.y},${it.m})" title="${it.m + 1}月 ${it.now ? '本月进行中' : '应发'} ¥${fmt0(v)}">
                     <div class="pb-num">${num}</div>
                     <div class="pb-track"><div class="pb-fill ${v < 0 ? 'neg' : ''}" style="height:${h}%"></div></div>
                     <div class="pb-lab">${it.m + 1}${checkMark}</div>
@@ -2641,10 +2580,11 @@
             }
             document.getElementById('weekSub').innerHTML = wsub;
 
-            let ynet = 0, yhours = 0, ydays = 0, best = null;
+            let ynet = 0, yhours = 0, ydays = 0, ymonths = 0, best = null;
             for (let m = 0; m < 12; m++) {
                 const ms = computeMonth(n.getFullYear(), m);
                 if (!ms.recs.length) continue;
+                ymonths++;
                 ynet += ms.net; yhours += ms.hours; ydays += ms.days;
                 if (!best || ms.net > best.net) best = { net: ms.net, m: m + 1 };
             }
@@ -2652,7 +2592,7 @@
             let ysub;
             if (!ydays) ysub = '今年还没有记录';
             else {
-                ysub = `${ydays} 天 · ${Math.round(yhours)} 小时<br>月均 ¥${fmt0(ynet / 12)}`;
+                ysub = `${ydays} 天 · ${Math.round(yhours)} 小时<br>月均 ¥${fmt0(ynet / Math.max(1, ymonths))} · ${ymonths} 个月`;
                 if (best) ysub += ` · 最高 ${best.m} 月`;
             }
             document.getElementById('yearSub').innerHTML = ysub;
@@ -2732,6 +2672,11 @@
             const max = Math.max(1, ...vals.map(x => Math.abs(x.v)));
             const peak = Math.max(...vals.map(x => Math.abs(x.v)));
             document.getElementById('barPeak').innerText = peak > 0 ? '峰值 ¥' + fmt0(peak) : '本月暂无记录';
+            if (!s.recs.length) {
+                document.getElementById('dayBars').innerHTML =
+                    `<div class="chart-empty" style="height:76px; flex:1">这个月还没有记录<button onclick="quickAdd(0)">记今天</button></div>`;
+                return;
+            }
             document.getElementById('dayBars').innerHTML = vals.map(x => {
                 let cls = 'zero', h = 3;
                 if (x.v > 0) { cls = ''; h = Math.max(8, x.v / max * 100); }
@@ -2747,6 +2692,11 @@
             document.getElementById('yearLabel').innerText = currentYear + ' 年';
             const nets = [];
             for (let m = 0; m < 12; m++) nets.push(computeMonth(currentYear, m).net);
+            if (!nets.some(v => Math.abs(v) > 0.005)) {
+                document.getElementById('yearTrend').innerHTML =
+                    '<div class="chart-empty" style="height:76px; flex:1">今年还没有记录，有 2 个月就能看出趋势</div>';
+                return;
+            }
             const max = Math.max(1, ...nets.map(n => Math.abs(n)));
             document.getElementById('yearTrend').innerHTML = nets.map((v, i) => {
                 const h = v ? Math.max(4, Math.abs(v) / max * 100) : 3;
@@ -2793,8 +2743,10 @@
             document.getElementById('taxModeFixed').classList.toggle('on', s.taxMode === 'fixed');
             document.getElementById('taxRateRow').style.display = s.taxMode === 'fixed' ? 'flex' : 'none';
             document.getElementById('ruleTitle').innerText = `${currentYear}年${currentMonth + 1}月 扣款规则`;
-            const sw = document.getElementById('swSound');
-            if (sw) sw.classList.toggle('on', !!s.soundOn);
+            const sndSeg = document.getElementById('sndSeg');
+            if (sndSeg) Array.prototype.forEach.call(sndSeg.children, function (el, i) {
+                el.classList.toggle('on', (i === 0) === !!s.soundOn);
+            });
             renderThemeDots();
             renderDarkChips();
             renderWallPicker();
@@ -3008,9 +2960,9 @@
         }
 
         const TPLS = [
-            { n: '早班 8h', s: '白班', h: 8 },
-            { n: '晚班 6h', s: '夜班', h: 6 },
-            { n: '全天 10h', s: '白班', h: 10 }
+            { n: '白班 8h', s: '白班', h: 8 },
+            { n: '夜班 6h', s: '夜班', h: 6 },
+            { n: '白班 10h', s: '白班', h: 10 }
         ];
         function renderTplPills() {
             const box = document.getElementById('tplPills');
@@ -3535,7 +3487,7 @@
             s.themeMode = (s.themeMode === 'light' || s.themeMode === 'dark') ? s.themeMode : 'auto';
             if (s.wall === undefined) s.wall = 'none';
             if (s.soundOn === undefined) s.soundOn = true;
-            if (s.punch === undefined) s.punch = null;
+            delete s.punch;
             delete s.glass;
             ensurePositions(s);
             data.settings = s;
