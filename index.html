@@ -335,7 +335,13 @@
         .upd-box { background: var(--surface); width: 100%; max-width: 340px; border-radius: 24px; padding: 22px; box-shadow: var(--shadow-lg); animation: pop 0.24s ease-out; }
         @keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
         .upd-t { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
-        .upd-d { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 18px; white-space: pre-line; }
+        .upd-d { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 16px; white-space: pre-line; max-height: 42vh; overflow-y: auto; }
+        .upd-prog { display: none; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 8px; }
+        .upd-bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+        .upd-msg { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 10px; min-height: 16px; }
+        .upd-links { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
+        .upd-lk { background: none; border: 0; padding: 4px 2px; font-size: 12.5px; font-weight: 700; color: var(--accent); }
+        .upd-lk:active { opacity: 0.6; }
 
         /* 通用 */
         .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; }
@@ -593,6 +599,10 @@
                 <div class="k">检查更新<small id="versionDisplay">版本检测中…</small></div>
                 <span style="color:var(--muted); font-size:18px">›</span>
             </div>
+            <div class="set-row" onclick="openReleasePage()">
+                <div class="k">手动下载<small id="setUpdState">国内直连不通时，用浏览器打开下载页</small></div>
+                <span style="color:var(--muted); font-size:18px">›</span>
+            </div>
             <div class="set-row"><div class="k">数据存储<small>仅保存在本机，换机请先备份</small></div></div>
         </div>
         <div class="center muted" style="padding:22px 0 6px">安心工时 · 记录每一份辛苦</div>
@@ -705,7 +715,13 @@
         <div class="upd-box">
             <div class="upd-t">发现新版本</div>
             <div class="upd-d" id="updateDesc">修复了已知问题，提升了使用体验。</div>
+            <div class="upd-prog" id="updProg"><div class="upd-bar" id="updBar"></div></div>
+            <div class="upd-msg" id="updMsg"></div>
             <button class="btn primary" onclick="startDownload()">立即更新</button>
+            <div class="upd-links">
+                <button class="upd-lk" onclick="openReleasePage()">浏览器下载</button>
+                <button class="upd-lk" onclick="copyDownloadLink()">复制链接</button>
+            </div>
             <button class="btn soft" style="margin-top:9px" onclick="closeUpdateModal()">以后再说</button>
         </div>
     </div>
@@ -714,8 +730,34 @@
 
     <script>
 /* ================= 更新 ================= */
-        const VERSION_JSON_URL = "https://raw.githubusercontent.com/2259562319/work-app/main/version.json";
-        let downloadUrl = "";
+        // GitHub 在国内直连经常超时，这里准备多个源，按顺序自动切换
+        const REPO_RAW = 'https://raw.githubusercontent.com/2259562319/work-app/main/';
+        const GH_RELEASE_APK = 'https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk';
+        const MIRRORS = [
+            'https://gh-proxy.com/',
+            'https://hk.gh-proxy.com/',
+            'https://gh-proxy.org/',
+            'https://ghproxy.cfd/'
+        ];
+        const VERSION_SOURCES = [
+            REPO_RAW + 'version.json',
+            MIRRORS[0] + REPO_RAW + 'version.json',
+            MIRRORS[1] + REPO_RAW + 'version.json',
+            MIRRORS[2] + REPO_RAW + 'version.json',
+            MIRRORS[3] + REPO_RAW + 'version.json',
+            'https://cdn.jsdelivr.net/gh/2259562319/work-app@main/version.json'
+        ];
+
+        let remoteInfo = null;
+        let dlList = [];
+        let dlIdx = -1;
+        let dlTimer = null;
+        let dlUrlNow = '';
+        let dlLastBytes = 0;
+        let dlStuckTicks = 0;
+        let dlBusy = false;
+        let dlAdvancing = false;
+        let dlIdleTicks = 0;
 
         function getLocalVersionCode() {
             if (window.AndroidApp && typeof window.AndroidApp.getVersionCode === 'function') {
@@ -724,44 +766,228 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '20', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '21', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
             const el = document.getElementById('versionDisplay');
             if (!el) return;
             const local = getLocalVersionCode();
-            el.innerText = remoteName ? `当前 v${remoteName}（${local}）` : `当前版本号 ${local}`;
+            if (!remoteCode) { el.innerText = `当前版本号 ${local}`; return; }
+            const isNew = remoteCode > local;
+            el.innerText = isNew
+                ? `当前 ${local}，最新 v${remoteName || remoteCode}`
+                : `已是最新 v${remoteName || remoteCode}（${local}）`;
         }
 
-        function checkUpdateManual() {
-            fetch(VERSION_JSON_URL + "?t=" + Date.now(), { cache: 'no-store' })
-                .then(r => r.json())
-                .then(data => {
-                    if (!data || !data.versionCode) throw new Error('bad');
-                    const local = getLocalVersionCode();
-                    renderVersionText(data.versionCode, data.versionName);
-                    if (data.versionCode > local) {
-                        downloadUrl = data.downloadUrl;
-                        document.getElementById('updateDesc').innerText =
-                            `最新版本 v${data.versionName || data.versionCode}\n${data.updateDesc || '修复了已知问题。'}`;
-                        document.getElementById('updateModal').classList.add('on');
-                    } else if (document.getElementById('page-settings').classList.contains('active')) {
-                        showToast('已是最新版本');
+        /* 带超时的 fetch（并发竞速，慢源不会拖死） */
+        function fetchJson(url, timeoutMs) {
+            return new Promise((resolve, reject) => {
+                let done = false;
+                const ctrl = ('AbortController' in window) ? new AbortController() : null;
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    try { if (ctrl) ctrl.abort(); } catch (e) {}
+                    reject(new Error('timeout'));
+                }, timeoutMs || 6000);
+                const opt = { cache: 'no-store' };
+                if (ctrl) opt.signal = ctrl.signal;
+                fetch(url, opt)
+                    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+                    .then(d => { if (done) return; done = true; clearTimeout(timer); resolve(d); })
+                    .catch(e => { if (done) return; done = true; clearTimeout(timer); reject(e); });
+            });
+        }
+
+        /* 逐个源试：先并发抢最快，失败再串行兜底 */
+        function loadVersionInfo() {
+            const attempts = VERSION_SOURCES.map((url, i) => fetchJson(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), 6000)
+                .then(d => { if (!d || !d.versionCode) throw new Error('bad'); return { d, url }; }));
+            return new Promise((resolve, reject) => {
+                let pending = attempts.length;
+                let settled = false;
+                attempts.forEach(pr => pr.then(r => {
+                    if (settled) return;
+                    settled = true;
+                    resolve(r);
+                }).catch(() => {
+                    if (--pending === 0 && !settled) {
+                        // fetch 全部失败时，用原生 HTTP 再兜一次（绕开跨域）
+                        if (hasAB('httpGetText')) {
+                            for (const url of VERSION_SOURCES.slice(0, 2)) {
+                                let txt = callAB('httpGetText', url, 4000);
+                                if (txt) {
+                                    try {
+                                        const d = JSON.parse(txt);
+                                        if (d && d.versionCode) { settled = true; return resolve({ d, url }); }
+                                    } catch (e) {}
+                                }
+                            }
+                        }
+                        reject(new Error('all sources failed'));
                     }
-                })
-                .catch(() => { if (document.getElementById('page-settings').classList.contains('active')) showToast('检查更新失败，请检查网络'); });
+                }));
+            });
+        }
+
+        function checkUpdateManual(quiet) {
+            const el = document.getElementById('versionDisplay');
+            if (el && !quiet) el.innerText = '正在检查更新…';
+            loadVersionInfo().then(({ d, url }) => {
+                remoteInfo = d;
+                renderVersionText(d.versionCode, d.versionName);
+                const local = getLocalVersionCode();
+                if (d.versionCode > local) {
+                    showUpdateModal(d);
+                } else if (!quiet || document.getElementById('page-settings').classList.contains('active')) {
+                    showToast('已是最新版本 v' + (d.versionName || d.versionCode));
+                }
+            }).catch(() => {
+                renderVersionText();
+                if (document.getElementById('page-settings').classList.contains('active')) {
+                    showToast('网络不通，检查更新失败，可点「手动下载」', '手动下载', openReleasePage);
+                }
+            });
+        }
+
+        /* 候选下载地址：国内镜像优先，GitHub 直连靠后，最后是版本文件里给的 CDN */
+        function buildDownloadList(d) {
+            const list = [];
+            const push = u => {
+                if (!u || typeof u !== 'string') return;
+                if (!/^https:\/\//.test(u)) return;
+                if (list.indexOf(u) === -1) list.push(u);
+            };
+            const gh = (d && d.downloadUrl && /^https:\/\/github\.com\//.test(d.downloadUrl)) ? d.downloadUrl : GH_RELEASE_APK;
+            MIRRORS.forEach(m => push(m + gh));
+            push(gh);
+            push(GH_RELEASE_APK);
+            if (d && Array.isArray(d.downloadUrls)) d.downloadUrls.forEach(push);
+            return list;
+        }
+
+        function showUpdateModal(d) {
+            const sizeTxt = d.size ? `（${(d.size / 1048576).toFixed(1)} MB）` : '';
+            document.getElementById('updateDesc').innerText =
+                `最新版本 v${d.versionName || d.versionCode}${sizeTxt}\n${d.updateDesc || '修复了已知问题。'}`;
+            document.getElementById('updMsg').innerText = '';
+            setProgress(0, false);
+            document.getElementById('updateModal').classList.add('on');
+        }
+
+        function setProgress(pct, show) {
+            const wrap = document.getElementById('updProg');
+            const bar = document.getElementById('updBar');
+            if (!wrap || !bar) return;
+            wrap.style.display = show ? 'block' : 'none';
+            bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
         }
 
         function startDownload() {
-            if (!downloadUrl) return;
-            if (window.AndroidApp && typeof window.AndroidApp.downloadAndInstall === 'function') {
-                window.AndroidApp.downloadAndInstall(downloadUrl);
-                closeUpdateModal();
-                showToast('正在后台下载，请稍候…');
-            } else {
-                window.location.href = downloadUrl;
+            if (!remoteInfo) return;
+            if (hasAB('canInstallPackages') && !callAB('canInstallPackages')) {
+                showToast('请先允许「安心工时」安装应用', '去设置', function () { callAB('openInstallSettings'); });
+                return;
             }
+            if (dlBusy) return;
+            dlList = buildDownloadList(remoteInfo);
+            if (!dlList.length) return showToast('没有可用的下载地址');
+            dlIdx = -1;
+            dlBusy = true;
+            closeUpdateModal();
+            showToast('开始下载 v' + (remoteInfo.versionName || remoteInfo.versionCode));
+            tryNextSource();
+        }
+
+        function advanceSource() {
+            if (dlAdvancing) return;
+            dlAdvancing = true;
+            setTimeout(function () { dlAdvancing = false; }, 1500);
+            stopPolling();
+            callAB('cancelDownload');
+            tryNextSource();
+        }
+
+        function tryNextSource() {
+            dlIdx++;
+            if (dlIdx >= dlList.length) {
+                stopPolling();
+                dlBusy = false;
+                setProgress(0, false);
+                showToast('所有下载源都失败了，试试用浏览器下载', '浏览器打开', openReleasePage);
+                return;
+            }
+            dlUrlNow = dlList[dlIdx];
+            dlLastBytes = 0;
+            dlStuckTicks = 0;
+            dlIdleTicks = 0;
+            setProgress(0, true);
+            updateDlMsg(`正在下载（线路 ${dlIdx + 1}/${dlList.length}）`);
+            if (hasAB('downloadAndInstall')) {
+                callAB('downloadAndInstall', dlUrlNow);
+            } else {
+                window.location.href = dlUrlNow;
+                return;
+            }
+            startPolling();
+        }
+
+        function updateDlMsg(t) {
+            const m = document.getElementById('updMsg');
+            if (m) m.innerText = t;
+            const s = document.getElementById('setUpdState');
+            if (s) s.innerText = t;
+        }
+
+        function startPolling() {
+            stopPolling();
+            dlTimer = setInterval(function () {
+                const p = hasAB('getDownloadProgress') ? callAB('getDownloadProgress') : -1;
+                if (p === 100) { stopPolling(); return; }
+                if (p === -2) { advanceSource(); return; }
+                if (p === -1) {
+                    dlIdleTicks++;
+                    if (dlIdleTicks > 20) advanceSource(); // 十几秒还没开始下载，换源
+                    return;
+                }
+                if (p >= 0) {
+                    setProgress(p, true);
+                    updateDlMsg(`正在下载 ${p}%（线路 ${dlIdx + 1}/${dlList.length}）`);
+                    if (p > dlLastBytes) { dlLastBytes = p; dlStuckTicks = 0; } else { dlStuckTicks++; }
+                    if (dlStuckTicks > 30) advanceSource(); // 约 25 秒没有进展，判定这条线路卡死
+                }
+            }, 800);
+        }
+
+        function stopPolling() {
+            if (dlTimer) { clearInterval(dlTimer); dlTimer = null; }
+        }
+
+        window.onUpdateDownloadDone = function () {
+            stopPolling();
+            dlBusy = false;
+            setProgress(100, true);
+            updateDlMsg('下载完成，正在打开安装…');
+            setTimeout(() => { setProgress(0, false); updateDlMsg(''); }, 4000);
+        };
+        window.onUpdateDownloadFailed = function () {
+            setProgress(0, true);
+            advanceSource();
+        };
+
+        function openReleasePage() {
+            const url = (remoteInfo && remoteInfo.downloadUrl) || GH_RELEASE_APK;
+            if (hasAB('openUrl')) {
+                if (callAB('openUrl', url)) return;
+            }
+            window.location.href = url;
+        }
+
+        function copyDownloadLink() {
+            const url = (remoteInfo && remoteInfo.downloadUrl) || GH_RELEASE_APK;
+            if (hasAB('copyText')) { callAB('copyText', url); showToast('下载链接已复制'); }
+            else showToast(url);
         }
 
         function closeUpdateModal() { document.getElementById('updateModal').classList.remove('on'); }
@@ -1842,7 +2068,7 @@
             }
         }, 1200);
 
-        setTimeout(() => { if (!document.getElementById('page-settings').classList.contains('active')) checkUpdateManual(); }, 1600);
+        setTimeout(() => { if (!document.getElementById('page-settings').classList.contains('active')) checkUpdateManual(true); }, 1600);
     </script>
 </body>
 </html>

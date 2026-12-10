@@ -1,6 +1,10 @@
 {
-  "versionCode": 20,
-  "versionName": "5.2.1",
-  "downloadUrl": "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "updateDesc": "修复统计页几处问题：\n· 环比上月不再出现「↓ −89%」这种双负号，差距过大时直接显示增减金额；上月没记录时提示「上月没有记录」。\n· 统计页「日均到手」与「本月概览 · 平均日薪」统一保留两位小数，不再一个 207 一个 206.98。\n· 「每日到手」柱状图与日历现在会把按日勾选的扣款（迟到等）算到当天；31 天的月份不再挤出卡片，日期标签自动抽稀。\n· 收入去向的「到手」金额与中间的合计数保持一致（负收益不再一半显示负数一半显示 0）。\n· 全年走势中亏损月份改为红色柱，避免看成正增长。"
+  "versionCode": 21,
+  "versionName": "5.2.2",
+  "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+  "size": 1513546,
+  "downloadUrls": [
+    "https://aka.doubaocdn.com/s/XTuqn6Itfk"
+  ],
+  "updateDesc": "【更新链路重做，以后不用挂梯子】\n· 检查更新改为 6 条线路同时抢答，国内直连也能查到新版本\n· 下载改走国内加速镜像，一条线路失败自动换下一条，最多 5 条兜底\n· 下载面板新增实时进度条；超过 25 秒没进展会自动换源，不用干等\n· 新增「浏览器下载」「复制链接」两个备用手动通道\n· 下载完成自动检查「安装未知来源应用」权限，缺权限直接跳到设置页\n\n【优化】\n· 设置页新增「手动下载」入口，随时可手动检查\n· 启动时的检查更新改为静默进行，不再打扰"
 }

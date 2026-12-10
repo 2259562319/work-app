@@ -363,15 +363,25 @@ import android.os.Build;
 import android.widget.EditText;
 import android.widget.Toast;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import androidx.core.content.FileProvider;
 import java.io.File;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private WebView webView;
-    private long downloadId;
+    private long downloadId = -1;
     private String apkUrl;
+    private volatile boolean downloadFailed = false;
+    private volatile boolean downloadFinished = false;
     private File currentApkFile;
     private ValueCallback<Uri[]> filePathCallback;
 
@@ -505,7 +515,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadAndInstall(String url) {
             apkUrl = url;
-            Toast.makeText(MainActivity.this, "开始下载新版本...", Toast.LENGTH_SHORT).show();
+            downloadFailed = false;
+            downloadFinished = false;
 
             File downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
             // 清理历史更新残留包，避免同名复用装上旧版本
@@ -529,7 +540,125 @@ public class MainActivity extends Activity {
             request.setDestinationUri(Uri.fromFile(currentApkFile));
 
             DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            downloadId = manager.enqueue(request);
+            try {
+                downloadId = manager.enqueue(request);
+            } catch (Exception e) {
+                downloadFailed = true;
+                downloadId = -1;
+            }
+        }
+
+        /** 下载进度：-1 空闲，-2 失败，0-100 进行中 */
+        @JavascriptInterface
+        public int getDownloadProgress() {
+            if (downloadFailed) return -2;
+            if (downloadId < 0) return -1;
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            Cursor c = null;
+            try {
+                c = manager.query(new DownloadManager.Query().setFilterById(downloadId));
+                if (c == null || !c.moveToFirst()) return -1;
+                int status = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS));
+                if (status == DownloadManager.STATUS_FAILED) { downloadFailed = true; return -2; }
+                if (status == DownloadManager.STATUS_SUCCESSFUL) return 100;
+                long done = c.getLong(c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long total = c.getLong(c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                if (status == DownloadManager.STATUS_PAUSED || status == DownloadManager.STATUS_PENDING) return 0;
+                if (total <= 0) return 1;
+                return (int) Math.min(99, done * 100 / total);
+            } catch (Exception e) {
+                return -1;
+            } finally {
+                if (c != null) c.close();
+            }
+        }
+
+        @JavascriptInterface
+        public void cancelDownload() {
+            try {
+                if (downloadId >= 0) {
+                    DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                    manager.remove(downloadId);
+                }
+            } catch (Exception ignore) {}
+            downloadId = -1;
+            downloadFailed = false;
+        }
+
+        /** 版本信息拉取：走原生，绕开 WebView 的跨域限制，可设超时 */
+        @JavascriptInterface
+        public String httpGetText(String url, int timeoutMs) {
+            if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return "";
+            HttpURLConnection conn = null;
+            try {
+                URL u = new URL(url);
+                conn = (HttpURLConnection) u.openConnection();
+                int t = timeoutMs > 0 ? timeoutMs : 6000;
+                conn.setConnectTimeout(t);
+                conn.setReadTimeout(t + 2000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "AnxinGongshi/Android");
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 400) return "";
+                InputStream is = conn.getInputStream();
+                BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line).append('\n');
+                    if (sb.length() > 262144) break;
+                }
+                br.close();
+                return sb.toString();
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openUrl(String url) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void copyText(String text) {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(ClipData.newPlainText("安心工时", text == null ? "" : text));
+            } catch (Exception ignore) {}
+        }
+
+        /** Android 8+ 需要「安装未知应用」授权 */
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            if (Build.VERSION.SDK_INT < 26) return true;
+            try {
+                return getPackageManager().canRequestPackageInstalls();
+            } catch (Exception e) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
+        public void openInstallSettings() {
+            if (Build.VERSION.SDK_INT < 26) return;
+            try {
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "请到系统设置里允许「安心工时」安装未知应用", Toast.LENGTH_LONG).show();
+            }
         }
 
         // ================= 通知 =================
@@ -723,16 +852,36 @@ public class MainActivity extends Activity {
                 if (cursor != null) cursor.close();
             }
 
-            if (!success || currentApkFile == null || !currentApkFile.exists() || currentApkFile.length() == 0) {
-                Toast.makeText(MainActivity.this, "下载失败，请检查网络后重试", Toast.LENGTH_LONG).show();
+            if (!success || currentApkFile == null || !currentApkFile.exists() || currentApkFile.length() < 65536) {
+                downloadFailed = true;
+                Toast.makeText(MainActivity.this, "当前下载源不可用，正在换源重试…", Toast.LENGTH_SHORT).show();
+                callJs("window.onUpdateDownloadFailed&&window.onUpdateDownloadFailed()");
                 return;
             }
+            downloadFinished = true;
+            callJs("window.onUpdateDownloadDone&&window.onUpdateDownloadDone()");
             Toast.makeText(MainActivity.this, "下载完成，准备安装...", Toast.LENGTH_SHORT).show();
             installApk(currentApkFile);
         }
     };
 
+    private void callJs(final String js) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try { if (webView != null) webView.evaluateJavascript(js, null); } catch (Exception ignore) {}
+            }
+        });
+    }
+
     private void installApk(File apkFile) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "请先允许「安心工时」安装应用，再点一次更新", Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignore) {}
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
