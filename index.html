@@ -390,9 +390,42 @@
         .pay-bars .pb.cur .pb-fill { background: var(--accent); opacity: 1; }
         .pay-bars .pb-lab { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1; }
         .pay-bars .pb.cur .pb-lab { color: var(--accent); }
+        .pay-bars .pb-dot { display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--ok); vertical-align: middle; }
         .pay-foot { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--sub); font-weight: 600; line-height: 1.75; }
         .pay-foot b { color: var(--text); font-weight: 800; }
         .pay-foot .hot { color: var(--warn); font-weight: 800; }
+        .pay-sub { margin-top: 7px; font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.6; cursor: pointer; }
+        .pay-sub b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .pay-fill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 99px;
+            background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 11.5px; }
+        .pay-fill:active { transform: scale(.97); }
+        .pay-cmp[onclick] { cursor: pointer; }
+        .pay-acc { margin-top: 8px; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+        /* 工资核对 */
+        .po-sum { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; }
+        .po-sum .r { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--sub); padding: 3px 0; }
+        .po-sum .r b { font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+        .po-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+        .po-row .k { font-size: 14px; font-weight: 600; }
+        .po-row .k small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+        .po-row .num-in { width: 128px; }
+        .po-row input[type="date"].num-in { width: 150px; font-size: 14px; color: var(--text); }
+        .po-more { width: 100%; text-align: left; margin-top: 10px; padding: 11px 14px; border-radius: var(--r-md);
+            background: var(--accent-soft); font-size: 12.5px; font-weight: 800; color: var(--accent); }
+        .po-more:active { transform: scale(.99); }
+        .po-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+        .po-tag { padding: 7px 11px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line);
+            font-size: 12px; font-weight: 700; color: var(--sub); }
+        .po-tag:active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+        .po-items { display: none; }
+        .po-items.on { display: block; }
+        .po-diff { display: none; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 800; line-height: 1.5; }
+        .po-diff.ok { display: block; background: var(--ok-soft); color: var(--ok); }
+        .po-diff.less { display: block; background: var(--danger-soft); color: var(--danger); }
+        .po-diff.more { display: block; background: var(--warn-soft); color: var(--warn); }
+        .po-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .po-actions .btn { flex: 1; }
 
         .stat-tools { display: flex; gap: 9px; margin: -2px 0 12px; }
         .tool-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -549,8 +582,9 @@
         <div class="card pay-card" id="payCard">
             <div class="pay-hd">
                 <div>
-                    <div class="pay-l" id="payTitle">上月实发</div>
+                    <div class="pay-l" id="payTitle">上月工资</div>
                     <div class="pay-v" id="payVal"><i>¥</i>0.00</div>
+                    <div class="pay-sub" id="paySub"></div>
                 </div>
                 <div class="pay-cmp flat" id="payCmp" style="display:none"></div>
             </div>
@@ -752,6 +786,51 @@
         <button class="btn primary" style="margin-top:14px" onclick="doRestore()">覆盖并恢复</button>
     </div>
 
+    <div class="sheet" id="payoutSheet">
+        <div class="grab"></div>
+        <div class="sh-hd">
+            <div class="sh-t" id="payoutTitle">工资核对</div>
+            <button class="sh-x" onclick="closeSheets()" aria-label="关闭">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="po-sum">
+            <div class="r"><span>App 按你的记录算出应发</span><b id="payoutExpVal">¥0.00</b></div>
+        </div>
+        <div class="po-row">
+            <div class="k">实际到账<small>卡里 / 微信实际收到多少</small></div>
+            <input class="num-in" type="number" step="0.01" inputmode="decimal" id="poActual" placeholder="0.00" oninput="updatePayoutDiff()">
+        </div>
+        <div class="po-row">
+            <div class="k">到账日期</div>
+            <input class="num-in" type="date" id="poDate">
+        </div>
+        <button class="po-more" id="poMore" onclick="togglePayoutItems()">按工资条逐项对 ›</button>
+        <div class="po-items" id="poItems">
+            <div class="po-row"><div class="k">基本工资<small id="poBaseExp"></small></div><input class="num-in" type="number" step="0.01" inputmode="decimal" id="poBase" placeholder="0.00" oninput="applyPayoutItems()"></div>
+            <div class="po-row"><div class="k">补贴 / 奖金<small id="poAllowExp"></small></div><input class="num-in" type="number" step="0.01" inputmode="decimal" id="poAllow" placeholder="0.00" oninput="applyPayoutItems()"></div>
+            <div class="po-row"><div class="k">扣款<small id="poDedExp"></small></div><input class="num-in" type="number" step="0.01" inputmode="decimal" id="poDed" placeholder="0.00" oninput="applyPayoutItems()"></div>
+            <div class="po-row"><div class="k">个税<small id="poTaxExp"></small></div><input class="num-in" type="number" step="0.01" inputmode="decimal" id="poTax" placeholder="0.00" oninput="applyPayoutItems()"></div>
+            <p class="hint" style="margin:10px 0 0">分项填了会自动算合计；懒得填就只填上面「实际到账」一个数。</p>
+        </div>
+        <div class="po-diff" id="payoutDiff"></div>
+        <div class="fld" style="margin-top:14px">
+            <label>差额备注（可选）</label>
+            <input class="inp" id="poNote" maxlength="40" placeholder="例：迟到扣了 20 / 餐补没算够">
+            <div class="po-tags">
+                <button class="po-tag" onclick="addPayTag('迟到扣款')">迟到扣款</button>
+                <button class="po-tag" onclick="addPayTag('请假扣款')">请假扣款</button>
+                <button class="po-tag" onclick="addPayTag('补贴没算够')">补贴没算够</button>
+                <button class="po-tag" onclick="addPayTag('社保公积金')">社保公积金</button>
+                <button class="po-tag" onclick="addPayTag('算错了要问')">算错了要问</button>
+            </div>
+        </div>
+        <div class="po-actions">
+            <button class="btn soft" onclick="clearPayout()">清除</button>
+            <button class="btn primary" onclick="savePayout()">保存</button>
+        </div>
+    </div>
+
     <div class="mask" id="mask" onclick="closeSheets()"></div>
 
     <!-- ==================== 记一笔 ==================== -->
@@ -883,7 +962,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '25', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '26', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -1103,6 +1182,11 @@
                 lines.push(`税前 ¥${fmt(s.pre)} ｜ 扣款 ¥${fmt(s.ded)} ｜ 个税 ¥${fmt(s.tax)}`);
             }
             lines.push(`到手 ¥${fmt(s.net)}${s.days ? `（日均 ¥${fmt(s.net / s.days)}）` : ''}`);
+            const po = payoutOf(mk);
+            if (po && po.actual !== undefined && po.actual !== null && po.actual !== '') {
+                const dd = Number(po.actual) - s.net;
+                lines.push(`实收 ¥${fmt(po.actual)}${Math.abs(dd) < 0.5 ? '（账对上了）' : (dd < 0 ? `（少 ¥${fmt(-dd)}）` : `（多 ¥${fmt(dd)}）`)}`);
+            }
             const goal = Number(appData.settings.goal) || 0;
             if (goal > 0) lines.push(`月目标 ¥${fmt(goal)} · 已完成 ${Math.min(999, Math.round(s.net / goal * 100))}%`);
             return lines.join('\n');
@@ -1263,6 +1347,7 @@
         }
         if (!Array.isArray(appData.records)) appData.records = [];
         if (!appData.monthlyRules || typeof appData.monthlyRules !== 'object') appData.monthlyRules = {};
+        if (!appData.payouts || typeof appData.payouts !== 'object' || Array.isArray(appData.payouts)) appData.payouts = {};
 
         // 设置项迁移 / 补全
         (function normalizeSettings() {
@@ -1666,26 +1751,58 @@
             const prev2m = prevMonthOf(pm.y, pm.m);
             const prev2 = computeMonth(prev2m.y, prev2m.m);
             const has = prev.recs.length > 0;
+            const mk = monthKey(pm.y, pm.m);
+            const po = payoutOf(mk);
+            const hasActual = !!(po && po.actual !== undefined && po.actual !== null && po.actual !== '' && isFinite(Number(po.actual)));
+            const actual = hasActual ? Number(po.actual) : null;
+            const diff = hasActual ? actual - prev.net : 0;
+            const even = hasActual && Math.abs(diff) < 0.5;
 
-            document.getElementById('payTitle').innerText = `上月实发 · ${pm.m + 1} 月`;
+            document.getElementById('payTitle').innerText = !has
+                ? `${pm.m + 1} 月工资`
+                : (hasActual ? `${pm.m + 1} 月工资 · 实际到账` : `${pm.m + 1} 月工资 · App 算的`);
+
             const vEl = document.getElementById('payVal');
-            vEl.innerHTML = `<i>¥</i>${has ? fmt(prev.net) : '—'}`;
-            vEl.classList.toggle('neg', has && prev.net < 0);
+            const shown = hasActual ? actual : prev.net;
+            vEl.innerHTML = `<i>¥</i>${has ? fmt(shown) : '—'}`;
+            vEl.classList.toggle('neg', has && shown < 0);
+
+            const sub = document.getElementById('paySub');
+            if (!has) {
+                sub.innerHTML = '这个月还没记，补上就能对账';
+                sub.onclick = null;
+            } else if (!hasActual) {
+                sub.innerHTML = '<span class="pay-fill">工资到账了吗？填一下看对不对 ›</span>';
+                sub.onclick = () => openPayout(pm.y, pm.m);
+            } else {
+                sub.innerHTML = `应发 <b>¥${fmt(prev.net)}</b> · 实收 <b>¥${fmt(actual)}</b>${po.date ? ' · ' + po.date.slice(5).replace('-', '/') + ' 到账' : ''}`;
+                sub.onclick = () => openPayout(pm.y, pm.m);
+            }
 
             const cmp = document.getElementById('payCmp');
-            if (has && prev2.recs.length && Math.abs(prev2.net) > 0.005) {
-                const diff = prev.net - prev2.net;
-                const pct = diff / Math.abs(prev2.net) * 100;
+            if (!has) {
+                cmp.style.display = 'none';
+                cmp.onclick = null;
+            } else if (hasActual) {
                 cmp.style.display = 'inline-block';
-                cmp.className = 'pay-cmp ' + (diff > 0.005 ? 'up' : (diff < -0.005 ? 'down' : 'flat'));
-                cmp.innerText = `${diff > 0 ? '↑' : (diff < 0 ? '↓' : '·')} ${Math.abs(pct) < 500 ? Math.abs(pct).toFixed(0) + '%' : '¥' + fmt0(Math.abs(diff))} 较上上月`;
+                cmp.className = 'pay-cmp ' + (even ? 'flat' : (diff < 0 ? 'down' : 'up'));
+                cmp.innerText = even ? '对上了' : (diff < 0 ? `少 ¥${fmt(-diff)}` : `多 ¥${fmt(diff)}`);
+                cmp.onclick = () => openPayout(pm.y, pm.m);
+            } else if (prev2.recs.length && Math.abs(prev2.net) > 0.005) {
+                const d = prev.net - prev2.net;
+                const pct = d / Math.abs(prev2.net) * 100;
+                cmp.style.display = 'inline-block';
+                cmp.className = 'pay-cmp ' + (d > 0.005 ? 'up' : (d < -0.005 ? 'down' : 'flat'));
+                cmp.innerText = `${d > 0 ? '↑' : (d < 0 ? '↓' : '·')} ${Math.abs(pct) < 500 ? Math.abs(pct).toFixed(0) + '%' : '¥' + fmt0(Math.abs(d))} 较上月`;
+                cmp.onclick = null;
             } else {
                 cmp.style.display = 'none';
+                cmp.onclick = null;
             }
 
             document.getElementById('payMeta').innerHTML = has
                 ? `<span>出勤 <b>${prev.days}</b> 天</span><span>工时 <b>${prev.hours}</b> h</span><span>日均 <b>¥${fmt(prev.days ? prev.net / prev.days : 0)}</b></span>`
-                : `<span>上个月没有记录，补上就能看到实发</span>`;
+                : `<span>上个月没有记录，补上就能对账</span>`;
 
             // 近 6 个月到手（含上月），点柱子跳月
             const items = [];
@@ -1700,35 +1817,191 @@
                 const v = it.sum.net;
                 const h = it.sum.recs.length ? Math.max(7, Math.abs(v) / maxV * 100) : 4;
                 const num = !it.sum.recs.length ? '—' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : fmt0(v));
-                return `<div class="pb ${on ? 'cur' : ''}" onclick="jumpMonthTo(${it.y},${it.m})" title="${it.m + 1}月 ¥${fmt0(v)}">
+                const p = payoutOf(monthKey(it.y, it.m));
+                const checkMark = (p && p.actual !== undefined && p.actual !== null && p.actual !== '') ? '<span class="pb-dot"></span>' : '';
+                return `<div class="pb ${on ? 'cur' : ''}" onclick="jumpMonthTo(${it.y},${it.m})" title="${it.m + 1}月 应发 ¥${fmt0(v)}">
                     <div class="pb-num">${num}</div>
                     <div class="pb-track"><div class="pb-fill ${v < 0 ? 'neg' : ''}" style="height:${h}%"></div></div>
-                    <div class="pb-lab">${it.m + 1}</div>
+                    <div class="pb-lab">${it.m + 1}${checkMark}</div>
                 </div>`;
             }).join('');
 
-            // 发薪提示
+            // 底部提示
             const pi = payInfoOf(pm.y, pm.m);
             const today = todayStr();
             const dn = daysBetween(today, pi.ds);
             let tip;
-            if (!has) {
+            if (hasActual) {
+                tip = even
+                    ? `对上了：应发和实收一致${po.note ? ' · ' + escapeAttr(po.note) : ''}`
+                    : `${diff < 0 ? '少发' : '多发'} <b>¥${fmt(Math.abs(diff))}</b>${po.note ? ' · ' + escapeAttr(po.note) : ' · 点右上角可补原因'}`;
+            } else if (!has) {
                 tip = `发薪日 <b>${pi.m + 1} 月 ${pi.d} 日</b>`;
             } else if (dn > 0) {
                 tip = `<b>${pi.m + 1} 月 ${pi.d} 日</b> 发上月工资 · <span class="hot">还有 ${dn} 天</span>`;
             } else if (dn === 0) {
-                tip = `<span class="hot">今天发工资</span> · 上月到手 <b>¥${fmt(prev.net)}</b>`;
+                tip = `<span class="hot">今天发工资</span> · 到账后填一下金额，看对不对`;
             } else {
-                tip = `上月工资 <b>¥${fmt(prev.net)}</b> · 应于 ${pi.m + 1} 月 ${pi.d} 日 发放，没到账记得核对`;
+                tip = `应于 ${pi.m + 1} 月 ${pi.d} 日 发放 · 还没对账，点上面填一下`;
             }
 
             const cur = currentSummary();
             const cpi = payInfoOf(currentYear, currentMonth);
             const cdn = daysBetween(today, cpi.ds);
-            let sub = `本月已记 <b>¥${fmt(cur.net)}</b> · ${cur.days} 天`;
-            if (cdn > 0) sub += ` · 预计 ${cpi.m + 1} 月 ${cpi.d} 日到账`;
-            else if (cdn === 0) sub += ' · 今天发工资';
-            document.getElementById('payFoot').innerHTML = tip + '<br>' + sub;
+            let sub2 = `本月已记 <b>¥${fmt(cur.net)}</b> · ${cur.days} 天`;
+            if (cdn > 0) sub2 += ` · 预计 ${cpi.m + 1} 月 ${cpi.d} 日到账`;
+            else if (cdn === 0) sub2 += ' · 今天发工资';
+
+            document.getElementById('payFoot').innerHTML = tip + '<br>' + sub2 + payAccHtml(pm);
+        }
+
+        // 近 6 个月对账累计
+        function payAccHtml(pm) {
+            let acc = 0, n = 0;
+            for (let i = 0; i < 6; i++) {
+                let y = pm.y, mo = pm.m - i;
+                while (mo < 0) { mo += 12; y -= 1; }
+                const p = payoutOf(monthKey(y, mo));
+                if (!p || p.actual === undefined || p.actual === null || p.actual === '') continue;
+                const d = Number(p.actual) - computeMonth(y, mo).net;
+                if (Math.abs(d) < 0.5) { n++; continue; }
+                acc += d; n++;
+            }
+            if (!n) return '';
+            if (Math.abs(acc) < 0.5) return `<div class="pay-acc">近半年已对账 ${n} 次，每次都一致</div>`;
+            return `<div class="pay-acc">近半年已对账 ${n} 次 · ${acc < 0 ? '累计少发 ¥' + fmt(-acc) : '累计多发 ¥' + fmt(acc)}</div>`;
+        }
+
+        /* ================= 工资到账核对 ================= */
+        let payoutCtx = null;
+
+        function payoutOf(mk) {
+            if (!appData.payouts || typeof appData.payouts !== 'object') return null;
+            const p = appData.payouts[mk];
+            return (p && typeof p === 'object') ? p : null;
+        }
+
+        function openPayout(y, m) {
+            if (y === undefined) {
+                const pm = prevMonthOf(currentYear, currentMonth);
+                y = pm.y; m = pm.m;
+            }
+            const s = computeMonth(y, m);
+            payoutCtx = { y: y, m: m, mk: monthKey(y, m) };
+            const po = payoutOf(payoutCtx.mk) || {};
+            const it = po.items || {};
+            const pi = payInfoOf(y, m);
+
+            document.getElementById('payoutTitle').innerText = `${y} 年 ${m + 1} 月工资核对`;
+            document.getElementById('payoutExpVal').innerText = '¥' + fmt(s.net);
+
+            let baseSum = 0, allowSum = 0;
+            s.recs.forEach(r => {
+                if (r.shift === '休息') return;
+                baseSum += Number(r.base) || 0;
+                allowSum += (Number(r.allowance) || 0) + (Number(r.customAdd) || 0);
+            });
+            document.getElementById('poBaseExp').innerText = 'App 算 ¥' + fmt(baseSum);
+            document.getElementById('poAllowExp').innerText = 'App 算 ¥' + fmt(allowSum);
+            document.getElementById('poDedExp').innerText = 'App 算 ¥' + fmt(s.ded);
+            document.getElementById('poTaxExp').innerText = 'App 算 ¥' + fmt(s.tax);
+
+            const setV = (id, v) => { document.getElementById(id).value = (v === undefined || v === null) ? '' : v; };
+            setV('poActual', po.actual);
+            document.getElementById('poDate').value = po.date || pi.ds;
+            setV('poBase', it.base); setV('poAllow', it.allow); setV('poDed', it.ded); setV('poTax', it.tax);
+            document.getElementById('poNote').value = po.note || '';
+
+            const hasItems = ['base', 'allow', 'ded', 'tax'].some(k => it[k] !== undefined);
+            document.getElementById('poItems').classList.toggle('on', hasItems);
+            document.getElementById('poMore').innerText = hasItems ? '按工资条逐项对 ‹' : '按工资条逐项对 ›';
+
+            updatePayoutDiff();
+            openSheet('payoutSheet');
+        }
+
+        function togglePayoutItems() {
+            const box = document.getElementById('poItems');
+            const on = box.classList.toggle('on');
+            document.getElementById('poMore').innerText = on ? '按工资条逐项对 ‹' : '按工资条逐项对 ›';
+        }
+
+        function updatePayoutDiff() {
+            if (!payoutCtx) return;
+            const s = computeMonth(payoutCtx.y, payoutCtx.m);
+            const el = document.getElementById('payoutDiff');
+            const raw = (document.getElementById('poActual').value || '').trim();
+            if (raw === '') { el.className = 'po-diff'; el.innerText = ''; return; }
+            const a = Number(raw);
+            if (!isFinite(a)) { el.className = 'po-diff less'; el.innerText = '金额好像填错了'; return; }
+            const d = a - s.net;
+            if (Math.abs(d) < 0.5) {
+                el.className = 'po-diff ok';
+                el.innerText = `对上了：应发、实收都是 ¥${fmt(s.net)}`;
+            } else if (d < 0) {
+                el.className = 'po-diff less';
+                el.innerText = `少 ¥${fmt(-d)} · 应发 ¥${fmt(s.net)}，实收 ¥${fmt(a)}`;
+            } else {
+                el.className = 'po-diff more';
+                el.innerText = `多 ¥${fmt(d)} · 应发 ¥${fmt(s.net)}，实收 ¥${fmt(a)}`;
+            }
+        }
+
+        function applyPayoutItems() {
+            const g = id => (document.getElementById(id).value || '').trim();
+            const vals = ['poBase', 'poAllow', 'poDed', 'poTax'].map(g);
+            if (vals.every(v => v === '')) return;
+            const n = v => Number(v) || 0;
+            const net = n(vals[0]) + n(vals[1]) - n(vals[2]) - n(vals[3]);
+            document.getElementById('poActual').value = (Math.round(net * 100) / 100).toFixed(2);
+            updatePayoutDiff();
+        }
+
+        function addPayTag(t) {
+            const el = document.getElementById('poNote');
+            const cur = (el.value || '').trim();
+            if (cur.indexOf(t) !== -1) return;
+            const next = cur ? cur + '、' + t : t;
+            el.value = next.slice(0, 40);
+        }
+
+        function savePayout() {
+            if (!payoutCtx) return;
+            if (!appData.payouts || typeof appData.payouts !== 'object') appData.payouts = {};
+            const raw = (document.getElementById('poActual').value || '').trim();
+            if (raw === '') {
+                delete appData.payouts[payoutCtx.mk];
+                saveData(); closeSheets(); renderStats(); syncNotification();
+                showToast('已清除这笔到账记录');
+                return;
+            }
+            const a = Number(raw);
+            if (!isFinite(a) || a < 0) return showToast('金额填得不太对');
+            const items = {};
+            const map = { poBase: 'base', poAllow: 'allow', poDed: 'ded', poTax: 'tax' };
+            Object.keys(map).forEach(id => {
+                const v = (document.getElementById(id).value || '').trim();
+                if (v !== '') items[map[id]] = Number(v) || 0;
+            });
+            appData.payouts[payoutCtx.mk] = {
+                actual: Math.round(a * 100) / 100,
+                date: document.getElementById('poDate').value || '',
+                note: (document.getElementById('poNote').value || '').trim().slice(0, 40),
+                items: items
+            };
+            const d = a - computeMonth(payoutCtx.y, payoutCtx.m).net;
+            saveData(); closeSheets(); renderStats(); syncNotification(); buzz();
+            showToast(Math.abs(d) < 0.5 ? '对上了，和 App 算的一致' : (d < 0 ? `记下了，比应发少 ¥${fmt(-d)}` : `记下了，比应发多 ¥${fmt(d)}`));
+        }
+
+        function clearPayout() {
+            if (!payoutCtx) return;
+            if (appData.payouts && appData.payouts[payoutCtx.mk]) {
+                delete appData.payouts[payoutCtx.mk];
+                saveData();
+            }
+            closeSheets(); renderStats(); syncNotification();
+            showToast('已清除这笔到账记录');
         }
 
         function jumpMonthTo(y, m) {
@@ -2044,6 +2317,8 @@
             document.getElementById('daySheet').classList.remove('on');
             const rs = document.getElementById('restoreSheet');
             if (rs) rs.classList.remove('on');
+            const ps = document.getElementById('payoutSheet');
+            if (ps) ps.classList.remove('on');
         }
 
         function openAdd(ds) {
@@ -2274,8 +2549,12 @@
             if (goal > 0) sub += s.net >= goal ? ' · 目标已达成' : ` · 还差 ¥${fmt0(goal - s.net)}`;
             else sub += ` · 出勤 ${s.days} 天`;
             const np = nextPayday();
-            if (np.dn === 0) sub += ' · 今天发工资';
-            else if (np.dn > 0 && np.dn <= 3) sub += ` · ${np.dn} 天后发工资`;
+            if (np.dn === 0) {
+                const salY = np.m === 0 ? np.y - 1 : np.y;
+                const salM = np.m === 0 ? 11 : np.m - 1;
+                const done = payoutOf(monthKey(salY, salM));
+                sub += (done && done.actual !== '') ? ' · 今天发工资' : ' · 今天发工资，到账后对一下';
+            } else if (np.dn > 0 && np.dn <= 3) sub += ` · ${np.dn} 天后发工资`;
             callAB('notifySummary', `本月到手 ¥${fmt(s.net)}`, `${currentYear} 年 ${currentMonth + 1} 月 · ${sub}`);
         }
 
@@ -2421,6 +2700,7 @@
             delete s.glass;
             data.settings = s;
 
+            if (!data.payouts || typeof data.payouts !== 'object' || Array.isArray(data.payouts)) data.payouts = {};
             if (!data.monthlyRules || typeof data.monthlyRules !== 'object') data.monthlyRules = {};
             if (Array.isArray(data.monthlyRules)) {
                 const arr = data.monthlyRules; data.monthlyRules = {};
