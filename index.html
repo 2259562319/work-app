@@ -377,6 +377,8 @@
         .upd-prog { display: none; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 8px; }
         .upd-bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
         .upd-msg { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 10px; min-height: 16px; }
+        .upd-sec { display: flex; align-items: center; gap: 7px; font-size: 11.5px; line-height: 1.45; color: var(--muted); font-weight: 600; background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 8px 11px; margin-bottom: 12px; }
+        .upd-sec svg { width: 15px; height: 15px; flex: none; }
         .upd-links { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
         .upd-lk { background: none; border: 0; padding: 4px 2px; font-size: 12.5px; font-weight: 700; color: var(--accent); }
         .upd-lk:active { opacity: 0.6; }
@@ -667,6 +669,10 @@
                 <div class="k">手动下载<small id="setUpdState">国内直连不通时，用浏览器打开下载页</small></div>
                 <span style="color:var(--muted); font-size:18px">›</span>
             </div>
+            <div class="set-row" onclick="showUpdateSecurity()">
+                <div class="k">更新安全校验<small>签名已锁定，被替换的安装包装不上</small></div>
+                <span style="color:var(--muted); font-size:18px">›</span>
+            </div>
             <div class="set-row"><div class="k">数据存储<small>仅保存在本机，换机请先备份</small></div></div>
         </div>
         <div class="center muted" style="padding:22px 0 6px">安心工时 · 记录每一份辛苦</div>
@@ -787,6 +793,10 @@
             <div class="upd-d" id="updateDesc">修复了已知问题，提升了使用体验。</div>
             <div class="upd-prog" id="updProg"><div class="upd-bar" id="updBar"></div></div>
             <div class="upd-msg" id="updMsg"></div>
+            <div class="upd-sec">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                安装前自动校验签名与指纹，被篡改的包装不上
+            </div>
             <button class="btn primary" id="updBtn" onclick="startDownload()">立即更新</button>
             <div class="upd-links">
                 <button class="upd-lk" onclick="openReleasePage()">浏览器下载</button>
@@ -808,14 +818,11 @@
             'https://gh-proxy.org/',
             'https://hk.gh-proxy.com/'
         ];
-        const VERSION_SOURCES = [
-            REPO_RAW + 'version.json',
-            MIRRORS[0] + REPO_RAW + 'version.json',
-            MIRRORS[1] + REPO_RAW + 'version.json',
-            MIRRORS[2] + REPO_RAW + 'version.json',
-            MIRRORS[3] + REPO_RAW + 'version.json',
-            'https://cdn.jsdelivr.net/gh/2259562319/work-app@main/version.json'
-        ];
+        // 注意：这里必须按 MIRRORS 的长度动态拼，之前写死 MIRRORS[3] 而数组只有 3 项，
+        // 会拼出 "undefinedhttps://..." 这种无效地址，白白浪费一次请求
+        const VERSION_SOURCES = [REPO_RAW + 'version.json']
+            .concat(MIRRORS.map(function (m) { return m + REPO_RAW + 'version.json'; }))
+            .concat(['https://cdn.jsdelivr.net/gh/2259562319/work-app@main/version.json']);
 
         let remoteInfo = null;
         let dlList = [];
@@ -835,7 +842,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '23', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '24', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -869,34 +876,54 @@
             });
         }
 
-        /* 逐个源试：先并发抢最快，失败再串行兜底 */
+        /* 逐个源试：并发抢最快，但给慢源 1.2 秒机会，最终取版本号最高的那份
+           （镜像常有缓存，先返回的可能是旧版，直接用它会导致"明明更新了还说没更新"） */
         function loadVersionInfo() {
-            const attempts = VERSION_SOURCES.map((url, i) => fetchJson(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), 6000)
-                .then(d => { if (!d || !d.versionCode) throw new Error('bad'); return { d, url }; }));
             return new Promise((resolve, reject) => {
-                let pending = attempts.length;
-                let settled = false;
-                attempts.forEach(pr => pr.then(r => {
-                    if (settled) return;
-                    settled = true;
-                    resolve(r);
-                }).catch(() => {
-                    if (--pending === 0 && !settled) {
-                        // fetch 全部失败时，用原生 HTTP 再兜一次（绕开跨域）
+                let best = null;
+                let left = VERSION_SOURCES.length;
+                let finished = false;
+                let graceTimer = null;
+
+                function nativeFallback() {
+                    setTimeout(function () {
                         if (hasAB('httpGetText')) {
                             for (const url of VERSION_SOURCES.slice(0, 2)) {
-                                let txt = callAB('httpGetText', url, 4000);
-                                if (txt) {
-                                    try {
-                                        const d = JSON.parse(txt);
-                                        if (d && d.versionCode) { settled = true; return resolve({ d, url }); }
-                                    } catch (e) {}
-                                }
+                                let txt = '';
+                                try { txt = callAB('httpGetText', url, 3500); } catch (e) {}
+                                if (!txt) continue;
+                                try {
+                                    const d = JSON.parse(txt);
+                                    if (d && d.versionCode) return resolve({ d: d, url: url });
+                                } catch (e) {}
                             }
                         }
                         reject(new Error('all sources failed'));
+                    }, 30);
+                }
+
+                function settle() {
+                    if (finished) return;
+                    finished = true;
+                    if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+                    if (best) resolve(best); else nativeFallback();
+                }
+
+                function take(d, url) {
+                    if (finished) return;
+                    if (d && d.versionCode && (!best || d.versionCode > best.d.versionCode)) {
+                        best = { d: d, url: url };
                     }
-                }));
+                    if (!graceTimer) graceTimer = setTimeout(settle, 1200);
+                }
+
+                VERSION_SOURCES.forEach(function (url) {
+                    fetchJson(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), 6000)
+                        .then(function (d) { take(d, url); })
+                        .catch(function () {})
+                        .then(function () { if (--left === 0) settle(); });
+                });
+                setTimeout(settle, 7000);
             });
         }
 
@@ -985,7 +1012,7 @@
             dlAdvancing = true;
             setTimeout(function () { dlAdvancing = false; }, 1500);
             stopPolling();
-            callAB('cancelDownload');
+            if (hasAB('cancelDownload')) callAB('cancelDownload');
             tryNextSource();
         }
 
@@ -1007,9 +1034,14 @@
             setProgress(0, true);
             updateDlMsg(`正在下载（线路 ${dlIdx + 1}/${dlList.length}）`);
             setUpdBtn('正在下载…', true);
-            if (hasAB('downloadAndInstall')) {
+            const sha = (remoteInfo && /^[0-9a-f]{64}$/i.test(remoteInfo.apkSha256 || '')) ? remoteInfo.apkSha256 : '';
+            const size = (remoteInfo && Number(remoteInfo.size)) || 0;
+            if (hasAB('downloadAndInstallVerified')) {
+                callAB('downloadAndInstallVerified', dlUrlNow, sha, String(size));
+            } else if (hasAB('downloadAndInstall')) {
                 callAB('downloadAndInstall', dlUrlNow);
             } else {
+                dlBusy = false;
                 window.location.href = dlUrlNow;
                 return;
             }
@@ -1108,6 +1140,27 @@
             advanceSource();
         };
 
+        /* 原生侧校验没通过（签名/哈希/包名/版本不对），绝不安装 */
+        window.onUpdateVerifyFailed = function (reason) {
+            stopPolling();
+            const r = String(reason || '');
+            const hard = (r === 'signature' || r === 'package' || r === 'downgrade' || r === 'insecure');
+            if (hard) {
+                dlBusy = false;
+                setProgress(0, false);
+                setUpdBtn('重试下载', false);
+                const txt = r === 'signature' ? '安装包签名校验未通过，已拦截：这条线路给的包不是官方签名，可能被替换，别装。'
+                    : r === 'package' ? '安装包不是「安心工时」，已拦截。'
+                        : r === 'downgrade' ? '安装包版本低于当前版本，已拦截。'
+                            : '只允许 https 下载，已拦截。';
+                updateDlMsg(txt);
+                showToast(txt);
+                return;
+            }
+            updateDlMsg('安装包校验不一致（可能是镜像缓存了旧包），换源重试…');
+            advanceSource();
+        };
+
         function openReleasePage() {
             const url = (remoteInfo && remoteInfo.downloadUrl) || GH_RELEASE_APK;
             if (hasAB('openUrl')) {
@@ -1122,7 +1175,34 @@
             else showToast(url);
         }
 
-        function closeUpdateModal() { document.getElementById('updateModal').classList.remove('on'); }
+        function closeUpdateModal() {
+            // 下载中关闭弹窗=取消下载，避免用户以为不更新了结果包还被装上
+            if (dlBusy) {
+                stopPolling();
+                if (hasAB('cancelDownload')) callAB('cancelDownload');
+                dlBusy = false;
+                dlIdx = -1;
+                setProgress(0, false);
+                setUpdBtn('立即更新', false);
+                updateDlMsg('');
+                showToast('已取消下载');
+            }
+            document.getElementById('updateModal').classList.remove('on');
+        }
+
+        /* 设置页：更新安全校验说明 */
+        const PINNED_CERT = 'fef712bce8908f2dcde6ad777d9c28daa28695d3268191b6aa8e4d3fa11abd2b';
+        function showUpdateSecurity() {
+            let info = null;
+            if (hasAB('getSecurityInfo')) {
+                try { info = JSON.parse(callAB('getSecurityInfo')); } catch (e) { info = null; }
+            }
+            const cert = (info && info.cert) || PINNED_CERT;
+            const short = cert.slice(0, 10) + '…' + cert.slice(-8);
+            showToast('安装包签名已锁定：' + short, '复制指纹', function () {
+                copyToClipboard(cert, '签名指纹已复制');
+            });
+        }
 
         /* ================= 数据 ================= */
         const DATA_KEY = 'anxin_appdata';

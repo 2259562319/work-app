@@ -362,6 +362,11 @@ import android.view.WindowManager;
 import android.os.Build;
 import android.widget.EditText;
 import android.widget.Toast;
+import java.io.File;
+import java.io.FileInputStream;
+import java.security.MessageDigest;
+import android.content.pm.PackageInfo;
+import android.content.pm.Signature;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -384,6 +389,16 @@ public class MainActivity extends Activity {
     private volatile boolean downloadFinished = false;
     private File currentApkFile;
     private ValueCallback<Uri[]> filePathCallback;
+
+    /* ============ 更新包安全校验 ============
+     * 下载源（各种镜像）属于第三方，任何一条都可能被劫持换成假包。
+     * 所以安装前在本机做三重校验：大小 → 签名证书指纹 → 包名/版本。
+     * 证书指纹写死在原生代码里，改 JS 也绕不过去。 */
+    private static final String EXPECTED_CERT_SHA256 = "fef712bce8908f2dcde6ad777d9c28daa28695d3268191b6aa8e4d3fa11abd2b";
+    private static final String EXPECTED_PKG_NAME = "com.example.webview";
+    private static final long MIN_APK_BYTES = 65536;
+    private volatile String expectedApkSha = "";
+    private volatile long expectedApkSize = 0;
 
     private static final String CH_STATUS = "anxin_status";
     private static final String CH_ALERT = "anxin_alert";
@@ -415,9 +430,17 @@ public class MainActivity extends Activity {
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // 页面全部来自本机 assets，不需要读本地文件系统，关掉更安全（assets 仍可访问）
+        s.setAllowFileAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setSavePassword(false);
+        s.setSaveFormData(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
+        // 正式包关闭 WebView 远程调试，防止有人用 chrome://inspect 注入脚本
+        try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignore) {}
 
         webView.addJavascriptInterface(new WebAppInterface(), "AndroidApp");
 
@@ -514,9 +537,42 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void downloadAndInstall(String url) {
+            expectedApkSha = "";
+            expectedApkSize = 0;
+            doDownloadApk(url);
+        }
+
+        /** 带校验信息的下载：sha256/size 来自 version.json，任何一个不符都不允许安装 */
+        @JavascriptInterface
+        public void downloadAndInstallVerified(String url, String sha256, String expectSize) {
+            expectedApkSha = sha256 == null ? "" : sha256.trim().toLowerCase();
+            long size = 0;
+            try { size = Long.parseLong(expectSize == null ? "" : expectSize.trim()); } catch (Exception ignore) {}
+            expectedApkSize = size;
+            doDownloadApk(url);
+        }
+
+        /** 给设置页显示用的安全信息 */
+        @JavascriptInterface
+        public String getSecurityInfo() {
+            int cur = 0;
+            try { cur = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignore) {}
+            return "{\"cert\":\"" + EXPECTED_CERT_SHA256 + "\",\"pkg\":\"" + EXPECTED_PKG_NAME
+                    + "\",\"versionCode\":" + cur + ",\"minBytes\":" + MIN_APK_BYTES + "}";
+        }
+
+        private void doDownloadApk(String url) {
             apkUrl = url;
             downloadFailed = false;
             downloadFinished = false;
+
+            // 只走 https：明文 http 链路上谁都能把包换掉
+            if (url == null || !url.startsWith("https://")) {
+                downloadFailed = true;
+                downloadId = -1;
+                callJs("window.onUpdateVerifyFailed&&window.onUpdateVerifyFailed('insecure')");
+                return;
+            }
 
             File downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
             // 清理历史更新残留包，避免同名复用装上旧版本
@@ -831,6 +887,115 @@ public class MainActivity extends Activity {
                 });
     }
 
+    /* ==================== 安装包校验 ==================== */
+    private static String sha256Hex(File f) {
+        InputStream in = null;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            in = new FileInputStream(f);
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (int i = 0; i < d.length; i++) sb.append(String.format("%02x", d[i] & 0xff));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignore) {}
+        }
+    }
+
+    private static String sha256Hex(byte[] data) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] d = md.digest(data);
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (int i = 0; i < d.length; i++) sb.append(String.format("%02x", d[i] & 0xff));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** 取 APK 文件里签名证书的 SHA-256（空格分隔），取不到返回空串 */
+    private String apkCertDigests(File apk) {
+        try {
+            PackageManager pm = getPackageManager();
+            PackageInfo pi;
+            Signature[] sigs = null;
+            if (Build.VERSION.SDK_INT >= 28) {
+                pi = pm.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES);
+                if (pi != null) {
+                    try {
+                        if (pi.signingInfo != null) sigs = pi.signingInfo.getApkContentsSigners();
+                    } catch (Throwable ignore) { sigs = null; }
+                    if ((sigs == null || sigs.length == 0) && pi.signatures != null) sigs = pi.signatures;
+                }
+            } else {
+                pi = pm.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
+                if (pi != null) sigs = pi.signatures;
+            }
+            if (sigs == null || sigs.length == 0) return "";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < sigs.length; i++) {
+                sb.append(sha256Hex(sigs[i].toByteArray())).append(' ');
+            }
+            return sb.toString().trim();
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    /**
+     * 校验下载到的安装包。通过返回空串，否则返回原因码：
+     * missing / truncated / size / hash / unparsable / package / downgrade / signature
+     */
+    private String verifyApkFile(File apk) {
+        if (apk == null || !apk.exists()) return "missing";
+        long len = apk.length();
+        if (len < MIN_APK_BYTES) return "truncated";
+        if (expectedApkSize > 0 && len != expectedApkSize) return "size";
+        if (expectedApkSha != null && expectedApkSha.length() == 64) {
+            if (!sha256Hex(apk).equals(expectedApkSha)) return "hash";
+        }
+        PackageInfo pi;
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                pi = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNING_CERTIFICATES);
+            } else {
+                pi = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
+            }
+        } catch (Throwable e) {
+            pi = null;
+        }
+        if (pi == null) return "unparsable";
+        if (!EXPECTED_PKG_NAME.equals(pi.packageName)) return "package";
+        int cur = 0;
+        try { cur = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception ignore) {}
+        if (cur > 0 && pi.versionCode <= cur) return "downgrade";
+        String certs = apkCertDigests(apk);
+        if (certs.length() == 0 || certs.indexOf(EXPECTED_CERT_SHA256) < 0) return "signature";
+        return "";
+    }
+
+    private void onApkRejected(String reason) {
+        downloadFailed = true;
+        if (currentApkFile != null && currentApkFile.exists()) {
+            try { currentApkFile.delete(); } catch (Exception ignore) {}
+        }
+        String msg;
+        if ("signature".equals(reason)) msg = "安装包签名不对，已拦截（下载源可能被替换）";
+        else if ("hash".equals(reason)) msg = "安装包校验不一致，已拦截";
+        else if ("package".equals(reason)) msg = "安装包不是「安心工时」，已拦截";
+        else if ("downgrade".equals(reason)) msg = "安装包版本异常，已拦截";
+        else if ("insecure".equals(reason)) msg = "只允许 https 下载，已拦截";
+        else msg = "安装包不完整，正在换源重试…";
+        Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+        callJs("window.onUpdateVerifyFailed&&window.onUpdateVerifyFailed('" + reason + "')");
+    }
+
     private final BroadcastReceiver onDownloadComplete = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -852,15 +1017,23 @@ public class MainActivity extends Activity {
                 if (cursor != null) cursor.close();
             }
 
-            if (!success || currentApkFile == null || !currentApkFile.exists() || currentApkFile.length() < 65536) {
+            if (!success) {
                 downloadFailed = true;
                 Toast.makeText(MainActivity.this, "当前下载源不可用，正在换源重试…", Toast.LENGTH_SHORT).show();
                 callJs("window.onUpdateDownloadFailed&&window.onUpdateDownloadFailed()");
                 return;
             }
+
+            // 关键一步：装之前先验明正身
+            String bad = verifyApkFile(currentApkFile);
+            if (bad.length() > 0) {
+                onApkRejected(bad);
+                return;
+            }
+
             downloadFinished = true;
             callJs("window.onUpdateDownloadDone&&window.onUpdateDownloadDone()");
-            Toast.makeText(MainActivity.this, "下载完成，准备安装...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(MainActivity.this, "下载完成，签名校验通过，准备安装…", Toast.LENGTH_SHORT).show();
             installApk(currentApkFile);
         }
     };
