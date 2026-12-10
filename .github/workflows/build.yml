@@ -1,5 +1,5 @@
 name: Build APK
-# trigger: 5.2.7 build
+# trigger: 5.2.8 build
 on:
   push:
     paths-ignore:
