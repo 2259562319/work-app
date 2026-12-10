@@ -2,8 +2,12 @@
   "versionCode": 27,
   "versionName": "5.2.8",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 0,
-  "apkSha256": "",
-  "downloadUrls": [],
+  "size": 1531037,
+  "apkSha256": "5cda79083257668635f78cdfa9125f87432f2c600f917b2fe795414a918112a2",
+  "downloadUrls": [
+    "https://aka.doubaocdn.com/s/uXHMVjGQMD",
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+  ],
   "updateDesc": "【对账改成两步，一点就好】\n· 卡片就问你一句：收到工资了吗？到手应该是 ¥XXXX\n· 一样 → 点「对上了」，一次点击就记完，不用填表\n· 不一样 → 点「不太对」，卡片里直接出输入框，边输边显示少多少/多多少，输完点「记下」\n· 不用再开弹层、不用填日期，也不强迫你写备注\n· 想细看工资条再点「详细」：逐项对、到账日期、差额原因都在里面\n\n【其它】\n· 对完的月份在柱子上有绿点，一眼看出哪个月核过\n· 月报复制、备份都带实收和差额\n· 发薪日当天没对账，通知会提醒\n"
 }
