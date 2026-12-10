@@ -2,12 +2,12 @@
   "versionCode": 29,
   "versionName": "5.3.1",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 4700000,
-  "apkSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "size": 4797897,
+  "apkSha256": "558aae32a5b216d94e40542e84809bb183f2ae5d1311787894d782ac3212188e",
   "downloadUrls": [
+    "https://aka.doubaocdn.com/s/28UfoFs6t7",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-    "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": "【这次按你说的改】\n· 上下班打卡整块去掉了，首页更清爽，常用的「记今天 / 补昨天 / 照抄上次 / 批量补」直接摆到首屏\n· 提示音改成明确的「开 / 关」，想静音就关掉，旁边有「试听」，不用猜是什么声音\n· 记账明细标题上直接写本月「N 笔 · 合计 ¥X」，不用自己算\n· 统计页的柱子补上了「本月」，还能看出来本月是进行中的浅色\n· 年的月均改成按有记录的月份算，不再被空月份拉低\n· 没有记录时不再给一大堆空图表，而是给一个「记今天」的按钮\n· 修：导出按钮被右下角加号挡住的问题\n\n【保留的】\n· 多岗位、批量补记、周/年统计、月末预测、每日快照、9 款壁纸\n"
 }
