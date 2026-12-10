@@ -997,9 +997,9 @@
                 if (list.indexOf(u) === -1) list.push(u);
             };
             const gh = (d && d.downloadUrl && /^https:\/\/github\.com\//.test(d.downloadUrl)) ? d.downloadUrl : GH_RELEASE_APK;
-            // 顺序：主镜像 → 非 GitHub 直链（CDN，最稳但有时效）→ 其余镜像 → GitHub 直连
-            if (MIRRORS.length) push(MIRRORS[0] + gh);
+            // 顺序：CDN 直链（最快，约 7 天有效）→ 主镜像 → 其余镜像 → GitHub 直连
             if (d && Array.isArray(d.downloadUrls)) d.downloadUrls.forEach(push);
+            if (MIRRORS.length) push(MIRRORS[0] + gh);
             MIRRORS.slice(1).forEach(m => push(m + gh));
             push(gh);
             push(GH_RELEASE_APK);
