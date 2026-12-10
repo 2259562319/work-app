@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <title>安心工时</title>
+    <script>
+        /* 提前应用深色，避免启动时白屏闪一下 */
+        (function () {
+            try {
+                var raw = localStorage.getItem('anxin_appdata');
+                var d = raw ? JSON.parse(raw) : {};
+                var m = (d && d.settings && d.settings.themeMode) || 'auto';
+                var dark = m === 'dark' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) document.documentElement.setAttribute('data-dark', '1');
+            } catch (e) {}
+        })();
+    </script>
     <style>
         /* ================= 设计令牌 ================= */
         :root {
@@ -28,22 +40,33 @@
         [data-theme="purple"]{ --accent: #7A5AF8; --accent-2: #A18BFF; --accent-soft: rgba(122,90,248,0.10); }
         [data-theme="orange"]{ --accent: #E8642C; --accent-2: #FF9160; --accent-soft: rgba(232,100,44,0.10); }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0B0E13; --surface: #14181F; --surface-2: #1A1F28;
-                --text: #F1F4F9; --sub: #98A2B3; --muted: #6B7484;
-                --line: rgba(255,255,255,0.075); --line-2: rgba(255,255,255,0.14);
-                --shadow: 0 1px 2px rgba(0,0,0,0.5), 0 12px 28px -18px rgba(0,0,0,0.9);
-                --shadow-lg: 0 2px 8px rgba(0,0,0,0.55), 0 22px 48px -26px rgba(0,0,0,1);
-                --danger-soft: rgba(239,68,68,0.16);
-                --warn-soft: rgba(245,158,11,0.16);
-                --ok-soft: rgba(16,185,129,0.16);
-            }
-            [data-theme="blue"]  { --accent: #6C9BFF; --accent-2: #8FB4FF; --accent-soft: rgba(108,155,255,0.16); }
-            [data-theme="green"] { --accent: #34C99C; --accent-2: #59DCB4; --accent-soft: rgba(52,201,156,0.16); }
-            [data-theme="purple"]{ --accent: #A18BFF; --accent-2: #BFAEFF; --accent-soft: rgba(161,139,255,0.16); }
-            [data-theme="orange"]{ --accent: #FF9160; --accent-2: #FFB08A; --accent-soft: rgba(255,145,96,0.16); }
+        /* 深色：由 <html data-dark="1"> 驱动，跟随系统 / 强制浅色 / 强制深色都在 JS 里决定 */
+        html[data-dark="1"] {
+            color-scheme: dark;
+            --bg: #0B0E13; --surface: #14181F; --surface-2: #1A1F28;
+            --text: #F1F4F9; --sub: #98A2B3; --muted: #6B7484;
+            --line: rgba(255,255,255,0.075); --line-2: rgba(255,255,255,0.14);
+            --shadow: 0 1px 2px rgba(0,0,0,0.5), 0 12px 28px -18px rgba(0,0,0,0.9);
+            --shadow-lg: 0 2px 8px rgba(0,0,0,0.55), 0 22px 48px -26px rgba(0,0,0,1);
+            --danger-soft: rgba(239,68,68,0.16);
+            --warn-soft: rgba(245,158,11,0.16);
+            --ok-soft: rgba(16,185,129,0.16);
         }
+        html[data-dark="1"] .toast {
+            background: #232B39; color: #F4F7FC;
+            border: 1px solid rgba(255,255,255,0.10);
+            box-shadow: 0 14px 34px -14px rgba(0,0,0,0.9);
+        }
+        html[data-dark="1"] .seg > div.on,
+        html[data-dark="1"] .mbar button:active { box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+        html[data-dark="1"] .icon-btn { background: var(--surface); border-color: var(--line-2); }
+        html[data-dark="1"] .tdot.on::after { color: #0B0E13; }
+        .icon-btn svg { width: 20px; height: 20px; }
+
+        html[data-dark="1"][data-theme="blue"]  { --accent: #6C9BFF; --accent-2: #8FB4FF; --accent-soft: rgba(108,155,255,0.16); }
+        html[data-dark="1"][data-theme="green"] { --accent: #34C99C; --accent-2: #59DCB4; --accent-soft: rgba(52,201,156,0.16); }
+        html[data-dark="1"][data-theme="purple"]{ --accent: #A18BFF; --accent-2: #BFAEFF; --accent-soft: rgba(161,139,255,0.16); }
+        html[data-dark="1"][data-theme="orange"]{ --accent: #FF9160; --accent-2: #FFB08A; --accent-soft: rgba(255,145,96,0.16); }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html { -webkit-text-size-adjust: 100%; }
@@ -90,6 +113,7 @@
         .cmp { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 11px; border-radius: 99px;
             font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--surface-2); color: var(--sub); }
         .cmp.up { background: rgba(14,164,122,0.12); color: #0E9A72; }
+        html[data-dark="1"] .cmp.up { background: rgba(45,212,160,0.16); color: #48D6A8; }
         .cmp.down { background: var(--danger-soft); color: var(--danger); }
         .hero-meta { display: flex; gap: 18px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
         .hm { flex: 1; }
@@ -144,6 +168,13 @@
         .chip { flex: none; padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 700; color: var(--sub);
             background: var(--surface); border: 1px solid var(--line); transition: all 0.15s; }
         .chip.on { background: var(--accent); border-color: transparent; color: #fff; box-shadow: 0 6px 14px -8px var(--accent); }
+        .chip.sm { padding: 5px 11px; font-size: 11.5px; }
+        /* 工时快捷档位 */
+        .hchips { display: flex; gap: 6px; margin-top: 9px; }
+        .hchips button { flex: 1; padding: 8px 0; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line);
+            font-size: 12.5px; font-weight: 700; color: var(--sub); transition: all 0.15s; }
+        .hchips button:active { transform: scale(0.96); background: var(--accent-soft); color: var(--accent); }
+        html[data-dark="1"] .hchips button:active { color: var(--accent-2); }
         .chip:active { transform: scale(0.96); }
 
         /* ================= 列表 ================= */
@@ -164,7 +195,7 @@
         .badge.d { background: var(--accent-soft); color: var(--accent); }
         .badge.n { background: rgba(122,90,248,0.12); color: #7A5AF8; }
         .badge.r { background: var(--surface-2); color: var(--sub); }
-        @media (prefers-color-scheme: dark) { .badge.n { background: rgba(161,139,255,0.18); color: #BFAEFF; } }
+        html[data-dark="1"] .badge.n { background: rgba(161,139,255,0.18); color: #BFAEFF; }
         .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; font-weight: 600; }
         .empty-state b { display: block; font-size: 30px; margin-bottom: 8px; opacity: 0.5; }
 
@@ -292,7 +323,7 @@
         .seg-b.on[data-s="白班"] { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -12px var(--accent); }
         .seg-b.on[data-s="夜班"] { background: #7A5AF8; color: #fff; border-color: transparent; box-shadow: 0 8px 18px -12px #7A5AF8; }
         .seg-b.on[data-s="休息"] { background: #5F6B7C; color: #fff; border-color: transparent; box-shadow: 0 8px 18px -12px #5F6B7C; }
-        @media (prefers-color-scheme: dark) { .seg-b.on[data-s="休息"] { background: #7C8798; } }
+        html[data-dark="1"] .seg-b.on[data-s="休息"] { background: #7C8798; }
 
         .hour-ctl { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 5px; }
         .hour-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 21px; font-weight: 700; color: var(--text); }
@@ -322,7 +353,7 @@
             background: #11151D; color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
             opacity: 0; pointer-events: none; transition: opacity 0.24s, transform 0.24s; z-index: 900; max-width: 82vw; text-align: center;
             box-shadow: 0 12px 30px -12px rgba(0,0,0,0.6); }
-        @media (prefers-color-scheme: dark) { #toast { background: #262C36; } }
+        html[data-dark="1"] #toast { background: #262C36; }
         #toast.on { opacity: 1; transform: translate(-50%, 0); }
         #toast.act { pointer-events: auto; bottom: calc(var(--nav-h) + var(--safe-bottom) + 92px); }
         #toast { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
@@ -336,6 +367,13 @@
         @keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
         .upd-t { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
         .upd-d { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 16px; white-space: pre-line; max-height: 42vh; overflow-y: auto; }
+        .stat-tools { display: flex; gap: 9px; margin: -2px 0 12px; }
+        .tool-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 0; border-radius: var(--r-md); border: 1px solid var(--line-2);
+            background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; }
+        .tool-btn:active { transform: scale(0.975); background: var(--surface-2); }
+        .tool-btn svg { width: 16px; height: 16px; color: var(--accent); }
+
         .upd-prog { display: none; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 8px; }
         .upd-bar { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
         .upd-msg { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 10px; min-height: 16px; }
@@ -358,12 +396,15 @@
                 <div class="hd-s" id="hdSub">--</div>
                 <div class="hd-t">安心工时</div>
             </div>
+            <div style="display:flex; gap:8px">
+            <button class="icon-btn" id="btnDark" onclick="toggleDarkQuick()" aria-label="切换显示模式"></button>
             <button class="icon-btn" onclick="switchTab('settings')" aria-label="设置">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
             </button>
+            </div>
         </div>
 
         <div class="card">
@@ -405,7 +446,11 @@
             </div>
         </div>
 
-        <div class="card">
+        <div style="display:flex; justify-content:center; margin:-4px 0 10px">
+            <button class="chip sm" id="backToday" style="display:none" onclick="goToday()">回到本月</button>
+        </div>
+
+        <div class="card" id="calCard">
             <div class="cal">
                 <div class="cal-head" id="calHead"></div>
                 <div class="cal-grid" id="calGrid"></div>
@@ -472,6 +517,17 @@
             </div>
         </div>
 
+        <div class="stat-tools">
+            <button class="tool-btn" onclick="copyMonthReport()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
+                复制月报
+            </button>
+            <button class="tool-btn" onclick="exportCsv(true)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                导出本月
+            </button>
+        </div>
+
         <div class="card">
             <div class="sec-t" style="margin-bottom:16px">收入去向</div>
             <div class="donut-box">
@@ -508,7 +564,15 @@
 
         <div class="sec"><div class="sec-t">外观</div></div>
         <div class="card" style="padding:16px">
-            <div class="set-row" style="padding:0 0 14px; border-bottom:1px solid var(--line)">
+            <div class="set-row" style="padding:0 0 14px; border-bottom:1px solid var(--line); flex-direction:column; align-items:stretch; gap:9px">
+                <div class="k">显示模式<small>深色夜间记账更护眼</small></div>
+                <div class="seg" id="darkSeg">
+                    <div data-m="auto" onclick="setThemeMode('auto')">跟随系统</div>
+                    <div data-m="light" onclick="setThemeMode('light')">浅色</div>
+                    <div data-m="dark" onclick="setThemeMode('dark')">深色</div>
+                </div>
+            </div>
+            <div class="set-row" style="padding:14px 0; border-bottom:1px solid var(--line)">
                 <div class="k">主题色<small>切换后立即生效</small></div>
                 <div class="themes" id="themeDots"></div>
             </div>
@@ -669,6 +733,12 @@
                 <input type="number" id="inHours" class="hour-in" value="8" step="0.5" inputmode="decimal" oninput="calcLive()">
                 <button class="hour-btn" onclick="changeHours(0.5)">+</button>
             </div>
+            <div class="hchips">
+                <button onclick="setHoursQuick(8)">8h</button>
+                <button onclick="setHoursQuick(9)">9h</button>
+                <button onclick="setHoursQuick(10)">10h</button>
+                <button onclick="setHoursQuick(12)">12h</button>
+            </div>
         </div>
 
         <div class="fld" id="customDedGroup">
@@ -765,7 +835,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '22', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '23', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -946,6 +1016,50 @@
             startPolling();
         }
 
+        /* 生成本月小结，方便发到群里/发给家人 */
+        function buildMonthReport() {
+            const s = currentSummary();
+            const mk = monthKey(currentYear, currentMonth);
+            const recs = appData.records.filter(r => (r.date || '').startsWith(mk));
+            if (!recs.length) return '';
+            const lines = [];
+            lines.push(`【安心工时】${currentYear} 年 ${currentMonth + 1} 月`);
+            const hh = Math.round((s.hours || 0) * 100) / 100;
+            lines.push(`出勤 ${s.days} 天 · 共 ${hh} 小时`);
+            if (s.ded > 0 || s.tax > 0) {
+                lines.push(`税前 ¥${fmt(s.pre)} ｜ 扣款 ¥${fmt(s.ded)} ｜ 个税 ¥${fmt(s.tax)}`);
+            }
+            lines.push(`到手 ¥${fmt(s.net)}${s.days ? `（日均 ¥${fmt(s.net / s.days)}）` : ''}`);
+            const goal = Number(appData.settings.goal) || 0;
+            if (goal > 0) lines.push(`月目标 ¥${fmt(goal)} · 已完成 ${Math.min(999, Math.round(s.net / goal * 100))}%`);
+            return lines.join('\n');
+        }
+
+        function copyMonthReport() {
+            const txt = buildMonthReport();
+            if (!txt) return showToast('本月还没有记录');
+            copyToClipboard(txt, '月报已复制，粘贴到微信就行');
+        }
+
+        function copyToClipboard(txt, okMsg) {
+            if (hasAB('copyText')) {
+                callAB('copyText', txt);
+                return showToast(okMsg || '已复制');
+            }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(() => showToast(okMsg || '已复制'), () => showToast('复制失败'));
+                    return;
+                }
+            } catch (e) {}
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                showToast(okMsg || '已复制');
+            } catch (e) { showToast('复制失败，可长按选择文字'); }
+        }
+
         function updateDlMsg(t) {
             const m = document.getElementById('updMsg');
             if (m) m.innerText = t;
@@ -1034,6 +1148,7 @@
             const s = Object.assign({ rate: 20, lunch: 15, dinner: 15 }, appData.settings || {});
             delete s.glass;
             if (!s.theme) s.theme = 'blue';
+            if (!s.themeMode) s.themeMode = 'auto';
             if (s.goal === undefined) s.goal = 0;
             if (s.taxEnabled === undefined) s.taxEnabled = true;
             if (s.taxThreshold === undefined) s.taxThreshold = 5000;
@@ -1063,7 +1178,10 @@
         const pad2 = n => String(n).padStart(2, '0');
         const dateStr = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
         const monthKey = (y, m) => `${y}-${pad2(m + 1)}`;
-        const todayStr = () => dateStr(now0.getFullYear(), now0.getMonth(), now0.getDate());
+        const todayStr = () => {
+            const n = new Date();
+            return dateStr(n.getFullYear(), n.getMonth(), n.getDate());
+        };
         const fmt = n => (Number(n) || 0).toFixed(2);
         const fmt0 = n => Math.round(Number(n) || 0).toString();
         const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
@@ -1178,6 +1296,68 @@
                 `<button class="tdot ${appData.settings.theme === t.k ? 'on' : ''}" style="background:${t.c}"
                     onclick="pickTheme('${t.k}')" aria-label="${t.k}"></button>`).join('');
         }
+        /* ================= 显示模式（跟随系统 / 浅色 / 深色） ================= */
+        const mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function resolveDark() {
+            const m = appData.settings.themeMode || 'auto';
+            if (m === 'dark') return true;
+            if (m === 'light') return false;
+            return !!(mqDark && mqDark.matches);
+        }
+
+        function applyThemeMode() {
+            const dark = resolveDark();
+            document.documentElement.setAttribute('data-dark', dark ? '1' : '0');
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.setAttribute('content', dark ? 'dark' : 'light');
+            renderDarkChips();
+            renderDarkIcon();
+        }
+
+        const ICO_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>';
+        const ICO_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.6 4a6.8 6.8 0 0 0 10.4 10.5z"/></svg>';
+
+        function renderDarkIcon() {
+            const b = document.getElementById('btnDark');
+            if (!b) return;
+            b.innerHTML = resolveDark() ? ICO_SUN : ICO_MOON;
+        }
+
+        /* 顶部一键切换：只看当前是深是浅，直接切到反面 */
+        function toggleDarkQuick() {
+            const next = resolveDark() ? 'light' : 'dark';
+            setThemeMode(next);
+        }
+
+        function renderDarkChips() {
+            const box = document.getElementById('darkSeg');
+            if (!box) return;
+            const m = appData.settings.themeMode || 'auto';
+            Array.prototype.forEach.call(box.children, el => {
+                el.classList.toggle('on', el.getAttribute('data-m') === m);
+            });
+        }
+
+        function setThemeMode(m) {
+            appData.settings.themeMode = m;
+            saveData();
+            applyThemeMode();
+            buzz();
+            const tip = m === 'auto' ? '已跟随系统' : (m === 'dark' ? '已切到深色模式' : '已切到浅色模式');
+            showToast(tip);
+            if (typeof renderStats === 'function') renderStats();
+        }
+
+        if (mqDark) {
+            const onScheme = function () {
+                if ((appData.settings.themeMode || 'auto') === 'auto') applyThemeMode();
+            };
+            if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme);
+            else if (mqDark.addListener) mqDark.addListener(onScheme);
+        }
+
         function pickTheme(k) {
             appData.settings.theme = k;
             applyTheme(k);
@@ -1229,15 +1409,38 @@
                 document.getElementById('goalPct').innerText = pct.toFixed(0) + '%';
                 document.getElementById('goalNow').innerText = '已拿 ¥' + fmt0(s.net);
                 const left = goal - s.net;
-                document.getElementById('goalLeft').innerText = left > 0 ? '还差 ¥' + fmt0(left) : '目标已达成 🎉';
+                if (left > 0) {
+                    let extra = '';
+                    if (s.days > 0 && s.net > 0) {
+                        const need = Math.ceil(left / (s.net / s.days));
+                        if (need > 0 && need < 200) extra = ` · 约 ${need} 天`;
+                    }
+                    document.getElementById('goalLeft').innerText = '还差 ¥' + fmt0(left) + extra;
+                } else {
+                    document.getElementById('goalLeft').innerText = '目标已达成 🎉';
+                }
             } else {
                 wrap.style.display = 'none';
             }
         }
 
+        function goToday() {
+            const n = new Date();
+            currentYear = n.getFullYear();
+            currentMonth = n.getMonth();
+            renderMain(); renderCalendar(); renderStats();
+            buzz();
+            showToast('已回到本月');
+        }
+
         function renderCalendar() {
             document.getElementById('calHead').innerHTML = ['日', '一', '二', '三', '四', '五', '六']
                 .map((d, i) => `<div class="${i === 0 || i === 6 ? 'wk' : ''}">${d}</div>`).join('');
+
+            const nNow = new Date();
+            const isThisMonth = currentYear === nNow.getFullYear() && currentMonth === nNow.getMonth();
+            const backBtn = document.getElementById('backToday');
+            if (backBtn) backBtn.style.display = isThisMonth ? 'none' : 'block';
 
             const s = currentSummary();
             const first = new Date(currentYear, currentMonth, 1).getDay();
@@ -1418,6 +1621,7 @@
                 ['出勤天数', s.days + ' 天', 'var(--text)'],
                 ['总工时', s.hours + ' 小时', 'var(--text)'],
                 ['平均日薪', '¥' + fmt(avg), 'var(--text)'],
+                ['折合时薪', s.hours ? '¥' + fmt(s.net / s.hours) : '—', 'var(--text)'],
                 ['单日最高', '¥' + fmt(best), 'var(--text)']
             ];
             document.getElementById('summaryList').innerHTML = rows.map((r, i) =>
@@ -1446,6 +1650,7 @@
             document.getElementById('taxRateRow').style.display = s.taxMode === 'fixed' ? 'flex' : 'none';
             document.getElementById('ruleTitle').innerText = `${currentYear}年${currentMonth + 1}月 扣款规则`;
             renderThemeDots();
+            renderDarkChips();
             renderVersionText();
             renderRules();
             renderNativeSwitches();
@@ -1642,7 +1847,8 @@
         function onDateChange() { syncDateWk(); renderManual(); calcLive(); }
 
         function quickAdd(offset) {
-            const d = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate() + offset);
+            const n = new Date();
+            const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + offset);
             openAdd(dateStr(d.getFullYear(), d.getMonth(), d.getDate()));
         }
 
@@ -1652,11 +1858,8 @@
             openAdd(todayStr());
             setShift(last.shift, true);
             document.getElementById('inHours').value = last.hours;
-            document.getElementById('inCustomDed').value = last.customDed;
-            document.getElementById('inCustomAdd').value = last.customAdd;
-            manualChecks = Array.isArray(last.manualChecks) ? last.manualChecks.slice() : [];
-            renderManual(); calcLive();
-            showToast(`已带入 ${last.date.slice(5).replace('-', '月')}日 的内容`);
+            calcLive();
+            showToast(`已带入 ${last.date.slice(5).replace('-', '月')}日 的${last.shift} ${last.hours}h（扣款不复制）`);
         }
 
         function setShift(s, skipCalc) {
@@ -1672,7 +1875,9 @@
 
         function changeHours(d) {
             const inp = document.getElementById('inHours');
-            inp.value = Math.max(0, (parseFloat(inp.value) || 0) + d);
+            const v = (parseFloat(inp.value) || 0) + d;
+            if (v > 24) { showToast('一天最多 24 小时'); return; }
+            inp.value = Math.max(0, Math.round(v * 100) / 100);
             buzz(); calcLive();
         }
 
@@ -1731,6 +1936,12 @@
             document.getElementById('calcTotal').innerText = fmt(total);
         }
 
+        function setHoursQuick(h) {
+            document.getElementById('inHours').value = h;
+            buzz();
+            calcLive();
+        }
+
         function saveRecord() {
             const ds = document.getElementById('inDate').value;
             if (!ds) return showToast('请先选择日期');
@@ -1741,6 +1952,7 @@
 
             if (currentShift !== '休息') {
                 hrs = parseFloat(document.getElementById('inHours').value) || 0;
+                if (hrs < 0 || hrs > 24) return showToast('工时请填 0–24 小时之间');
                 base = hrs * st.rate;
                 allowance = (hrs >= 8 ? st.lunch : 0) + (hrs >= 10 ? st.dinner : 0);
             }
@@ -1763,11 +1975,19 @@
             };
 
             const idx = appData.records.findIndex(r => r.id === rec.id);
-            if (idx !== -1) appData.records[idx] = rec;
-            else {
-                const same = appData.records.findIndex(r => r.date === ds);
-                if (same !== -1) appData.records[same] = rec;
-                else appData.records.push(rec);
+            const same = appData.records.findIndex(r => r.date === ds && r.id !== rec.id);
+            if (idx !== -1 && same !== -1) {
+                // 改了日期，正好撞上另一天已有的记录：确认后再覆盖，避免悄悄丢数据
+                if (!confirm(`${ds} 已经有记录了，要用这次的内容覆盖那一条吗？`)) return;
+                appData.records[same] = rec;
+                appData.records.splice(idx, 1);
+            } else if (idx !== -1) {
+                appData.records[idx] = rec;
+            } else if (same !== -1) {
+                if (!confirm(`${ds} 已经有记录了，要覆盖吗？`)) return;
+                appData.records[same] = rec;
+            } else {
+                appData.records.push(rec);
             }
 
             saveData();
@@ -1865,9 +2085,12 @@
         }
 
         /* ================= 导出 CSV ================= */
-        function exportCsv() {
-            const recs = appData.records.slice().sort((a, b) => a.date.localeCompare(b.date));
-            if (!recs.length) return showToast('还没有记录可以导出');
+        function exportCsv(monthOnly) {
+            const mk = monthKey(currentYear, currentMonth);
+            const recs = appData.records
+                .filter(r => !monthOnly || (r.date || '').startsWith(mk))
+                .sort((a, b) => a.date.localeCompare(b.date));
+            if (!recs.length) return showToast(monthOnly ? '本月还没有记录' : '还没有记录可以导出');
             const head = ['日期', '星期', '班次', '工时', '基础工资', '补贴', '额外扣款', '额外补贴', '当日到手', '手动扣款项'];
             const lines = recs.map(r => [
                 r.date, '周' + weekdayOf(r.date), r.shift, r.hours,
@@ -1875,7 +2098,7 @@
                 (r.manualChecks && r.manualChecks.length) ? r.manualChecks.length + '项' : ''
             ].join(','));
             const csv = '\uFEFF' + head.join(',') + '\n' + lines.join('\n');
-            const name = '安心工时-' + new Date().toISOString().slice(0, 10) + '.csv';
+            const name = '安心工时-' + (monthOnly ? mk : new Date().toISOString().slice(0, 10)) + '.csv';
 
             if (hasAB('saveText')) {
                 const path = callAB('saveText', name, csv);
@@ -2065,14 +2288,40 @@
             return false;
         };
 
+        let lastDayStr = todayStr();
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState !== 'visible') return;
+            if (todayStr() !== lastDayStr) {
+                // 跨天了：今日提示、日历“今天”标记、月份等都要重算
+                lastDayStr = todayStr();
+                renderMain(); renderCalendar(); renderStats();
+            }
             syncNotification();
             if (document.getElementById('page-settings').classList.contains('active')) renderNativeSwitches();
         });
 
+        /* ================= 手势：日历左右滑动切月 ================= */
+        (function bindCalSwipe() {
+            const el = document.getElementById('calCard');
+            if (!el || !el.addEventListener) return;
+            let sx = 0, sy = 0, st = 0;
+            el.addEventListener('touchstart', function (e) {
+                if (e.touches.length !== 1) return;
+                sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+            }, { passive: true });
+            el.addEventListener('touchend', function (e) {
+                const t = e.changedTouches && e.changedTouches[0];
+                if (!t) return;
+                const dx = t.clientX - sx, dy = t.clientY - sy;
+                if (Date.now() - st > 800) return;
+                if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                changeMonth(dx < 0 ? 1 : -1);
+            }, { passive: true });
+        })();
+
         /* ================= 启动 ================= */
         applyTheme(appData.settings.theme);
+        applyThemeMode();
         renderMain();
         renderCalendar();
         renderStats();
