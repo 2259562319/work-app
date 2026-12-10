@@ -2,8 +2,10 @@
   "versionCode": 24,
   "versionName": "5.2.5",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 1560206,
-  "apkSha256": "26b279278fa643c1d016ecdcb5b5e9dc9eef991b4da8ee674f5f31c735bed4cf",
-  "downloadUrls": [],
+  "size": 1522166,
+  "apkSha256": "5da8b6f6aacd3e4a20a91919b8c737ffa9b842703e1ddcd8c46ddf54b18becb3",
+  "downloadUrls": [
+    "https://aka.doubaocdn.com/s/7VtVNT4nTA"
+  ],
   "updateDesc": "【更新包防篡改】\n· 每次更新，装之前都会在本机校验：文件指纹 + 签名证书 + 包名 + 版本号\n· 只要有一项不对，立刻拦截并删掉下载的包，绝不会让你装上被人替换过的安装包\n· 只允许 https 下载，明文链路一律拒绝\n· 防降级：版本比当前低的包不允许安装\n\n【顺手修的问题】\n· 镜像缓存了旧版时，不会再误报「已是最新」\n· 下载中关掉弹窗＝取消下载，不会再偷偷装\n· 检查更新失败不再卡住界面\n· 关掉了 WebView 调试和本地文件访问，减少被注入的可能"
 }
