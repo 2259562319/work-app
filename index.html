@@ -367,6 +367,33 @@
         @keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
         .upd-t { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
         .upd-d { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 16px; white-space: pre-line; max-height: 42vh; overflow-y: auto; }
+        /* 上月实发卡片 */
+        .pay-card { padding: 17px 18px 15px; }
+        .pay-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .pay-l { font-size: 12.5px; color: var(--sub); font-weight: 700; margin-bottom: 5px; letter-spacing: .1px; }
+        .pay-v { font-size: 28px; font-weight: 800; letter-spacing: -.7px; line-height: 1.1; color: var(--text); }
+        .pay-v i { font-style: normal; font-size: 15px; font-weight: 700; margin-right: 2px; color: var(--sub); }
+        .pay-v.neg { color: var(--danger); }
+        .pay-cmp { font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 9px; white-space: nowrap; margin-top: 3px; }
+        .pay-cmp.up { color: var(--ok); background: var(--ok-soft); }
+        .pay-cmp.down { color: var(--danger); background: var(--danger-soft); }
+        .pay-cmp.flat { color: var(--muted); background: var(--surface-2); }
+        .pay-meta { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 11px; font-size: 11.5px; color: var(--sub); font-weight: 600; }
+        .pay-meta b { color: var(--text); font-weight: 800; }
+        .pay-bars { display: flex; align-items: stretch; gap: 7px; height: 68px; margin-top: 15px; }
+        .pay-bars .pb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+        .pay-bars .pb-num { font-size: 9.5px; font-weight: 700; color: var(--muted); line-height: 1; font-variant-numeric: tabular-nums; }
+        .pay-bars .pb.cur .pb-num { color: var(--accent); font-weight: 800; }
+        .pay-bars .pb-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+        .pay-bars .pb-fill { width: 100%; min-height: 4px; background: rgba(120,140,180,0.24); border-radius: 5px 5px 3px 3px; transition: height .25s ease; }
+        .pay-bars .pb-fill.neg { background: var(--danger); opacity: .45; }
+        .pay-bars .pb.cur .pb-fill { background: var(--accent); opacity: 1; }
+        .pay-bars .pb-lab { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1; }
+        .pay-bars .pb.cur .pb-lab { color: var(--accent); }
+        .pay-foot { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--sub); font-weight: 600; line-height: 1.75; }
+        .pay-foot b { color: var(--text); font-weight: 800; }
+        .pay-foot .hot { color: var(--warn); font-weight: 800; }
+
         .stat-tools { display: flex; gap: 9px; margin: -2px 0 12px; }
         .tool-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
             padding: 11px 0; border-radius: var(--r-md); border: 1px solid var(--line-2);
@@ -410,7 +437,7 @@
         </div>
 
         <div class="card">
-            <div class="hero-l">本月税后到手</div>
+            <div class="hero-l" id="statsNetLabel">本月税后到手</div>
             <div class="hero-v" id="mainNet"><i>¥</i>0.00</div>
             <div class="hero-meta">
                 <div class="hm"><div class="hm-v" id="mainDays">0</div><div class="hm-l">出勤天</div></div>
@@ -519,6 +546,19 @@
             </div>
         </div>
 
+        <div class="card pay-card" id="payCard">
+            <div class="pay-hd">
+                <div>
+                    <div class="pay-l" id="payTitle">上月实发</div>
+                    <div class="pay-v" id="payVal"><i>¥</i>0.00</div>
+                </div>
+                <div class="pay-cmp flat" id="payCmp" style="display:none"></div>
+            </div>
+            <div class="pay-meta" id="payMeta"></div>
+            <div class="pay-bars" id="payBars"></div>
+            <div class="pay-foot" id="payFoot"></div>
+        </div>
+
         <div class="stat-tools">
             <button class="tool-btn" onclick="copyMonthReport()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
@@ -589,6 +629,7 @@
             <div class="set-row"><div class="k">基础时薪<small>元 / 小时</small></div><input class="num-in" type="number" inputmode="decimal" id="setRate" onchange="saveSettings()"></div>
             <div class="set-row"><div class="k">午餐补贴<small>满 8 小时发放</small></div><input class="num-in" type="number" inputmode="decimal" id="setLunch" onchange="saveSettings()"></div>
             <div class="set-row"><div class="k">晚餐补贴<small>满 10 小时发放</small></div><input class="num-in" type="number" inputmode="decimal" id="setDinner" onchange="saveSettings()"></div>
+            <div class="set-row"><div class="k">发薪日<small>每月几号发上月工资（1–28）</small></div><input class="num-in" type="number" inputmode="numeric" min="1" max="28" id="setPayDay" onchange="saveSettings()"></div>
         </div>
 
         <div class="sec"><div class="sec-t">个税</div><span class="muted">超起征点自动扣</span></div>
@@ -842,7 +883,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '24', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '25', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -1236,6 +1277,8 @@
             if (s.taxRate === undefined) s.taxRate = 3;
             if (s.notifyOn === undefined) s.notifyOn = true;
             if (s.islandOn === undefined) s.islandOn = true;
+            if (s.payDay === undefined) s.payDay = 15;
+            s.payDay = Math.min(28, Math.max(1, Math.round(Number(s.payDay) || 15)));
             s.rate = Number(s.rate) || 0;
             s.lunch = Number(s.lunch) || 0;
             s.dinner = Number(s.dinner) || 0;
@@ -1262,6 +1305,7 @@
             const n = new Date();
             return dateStr(n.getFullYear(), n.getMonth(), n.getDate());
         };
+        const stampLocal = () => todayStr();
         const fmt = n => (Number(n) || 0).toFixed(2);
         const fmt0 = n => Math.round(Number(n) || 0).toString();
         const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
@@ -1590,6 +1634,110 @@
         }
 
         /* ================= 统计页 ================= */
+        /* ================= 上月实发 / 发薪日 ================= */
+        function prevMonthOf(y, m) { return m === 0 ? { y: y - 1, m: 11 } : { y: y, m: m - 1 }; }
+
+        // 某个月的工资在次月 payDay 发放（次月没有这天就取最后一天）
+        function payInfoOf(y, m) {
+            const ny = m === 11 ? y + 1 : y;
+            const nm = m === 11 ? 0 : m + 1;
+            const pd = Math.min(daysIn(ny, nm), Math.max(1, Number(appData.settings.payDay) || 15));
+            return { y: ny, m: nm, d: pd, ds: dateStr(ny, nm, pd) };
+        }
+
+        // 下一次发工资是哪天：本月发薪日还没过就算本月，过了就算下月
+        function nextPayday() {
+            const now = new Date();
+            const pm = prevMonthOf(now.getFullYear(), now.getMonth());
+            const thisPay = payInfoOf(pm.y, pm.m);
+            const dn = daysBetween(todayStr(), thisPay.ds);
+            if (dn >= 0) return Object.assign(thisPay, { dn: dn });
+            const nxt = payInfoOf(now.getFullYear(), now.getMonth());
+            return Object.assign(nxt, { dn: daysBetween(todayStr(), nxt.ds) });
+        }
+
+        function daysBetween(a, b) {
+            return Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
+        }
+
+        function renderPayCard() {
+            const pm = prevMonthOf(currentYear, currentMonth);
+            const prev = computeMonth(pm.y, pm.m);
+            const prev2m = prevMonthOf(pm.y, pm.m);
+            const prev2 = computeMonth(prev2m.y, prev2m.m);
+            const has = prev.recs.length > 0;
+
+            document.getElementById('payTitle').innerText = `上月实发 · ${pm.m + 1} 月`;
+            const vEl = document.getElementById('payVal');
+            vEl.innerHTML = `<i>¥</i>${has ? fmt(prev.net) : '—'}`;
+            vEl.classList.toggle('neg', has && prev.net < 0);
+
+            const cmp = document.getElementById('payCmp');
+            if (has && prev2.recs.length && Math.abs(prev2.net) > 0.005) {
+                const diff = prev.net - prev2.net;
+                const pct = diff / Math.abs(prev2.net) * 100;
+                cmp.style.display = 'inline-block';
+                cmp.className = 'pay-cmp ' + (diff > 0.005 ? 'up' : (diff < -0.005 ? 'down' : 'flat'));
+                cmp.innerText = `${diff > 0 ? '↑' : (diff < 0 ? '↓' : '·')} ${Math.abs(pct) < 500 ? Math.abs(pct).toFixed(0) + '%' : '¥' + fmt0(Math.abs(diff))} 较上上月`;
+            } else {
+                cmp.style.display = 'none';
+            }
+
+            document.getElementById('payMeta').innerHTML = has
+                ? `<span>出勤 <b>${prev.days}</b> 天</span><span>工时 <b>${prev.hours}</b> h</span><span>日均 <b>¥${fmt(prev.days ? prev.net / prev.days : 0)}</b></span>`
+                : `<span>上个月没有记录，补上就能看到实发</span>`;
+
+            // 近 6 个月到手（含上月），点柱子跳月
+            const items = [];
+            for (let i = 5; i >= 0; i--) {
+                let y = pm.y, mo = pm.m - i;
+                while (mo < 0) { mo += 12; y -= 1; }
+                items.push({ y, m: mo, sum: computeMonth(y, mo) });
+            }
+            const maxV = Math.max(1, ...items.map(it => Math.abs(it.sum.net)));
+            document.getElementById('payBars').innerHTML = items.map(it => {
+                const on = (it.y === pm.y && it.m === pm.m);
+                const v = it.sum.net;
+                const h = it.sum.recs.length ? Math.max(7, Math.abs(v) / maxV * 100) : 4;
+                const num = !it.sum.recs.length ? '—' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : fmt0(v));
+                return `<div class="pb ${on ? 'cur' : ''}" onclick="jumpMonthTo(${it.y},${it.m})" title="${it.m + 1}月 ¥${fmt0(v)}">
+                    <div class="pb-num">${num}</div>
+                    <div class="pb-track"><div class="pb-fill ${v < 0 ? 'neg' : ''}" style="height:${h}%"></div></div>
+                    <div class="pb-lab">${it.m + 1}</div>
+                </div>`;
+            }).join('');
+
+            // 发薪提示
+            const pi = payInfoOf(pm.y, pm.m);
+            const today = todayStr();
+            const dn = daysBetween(today, pi.ds);
+            let tip;
+            if (!has) {
+                tip = `发薪日 <b>${pi.m + 1} 月 ${pi.d} 日</b>`;
+            } else if (dn > 0) {
+                tip = `<b>${pi.m + 1} 月 ${pi.d} 日</b> 发上月工资 · <span class="hot">还有 ${dn} 天</span>`;
+            } else if (dn === 0) {
+                tip = `<span class="hot">今天发工资</span> · 上月到手 <b>¥${fmt(prev.net)}</b>`;
+            } else {
+                tip = `上月工资 <b>¥${fmt(prev.net)}</b> · 应于 ${pi.m + 1} 月 ${pi.d} 日 发放，没到账记得核对`;
+            }
+
+            const cur = currentSummary();
+            const cpi = payInfoOf(currentYear, currentMonth);
+            const cdn = daysBetween(today, cpi.ds);
+            let sub = `本月已记 <b>¥${fmt(cur.net)}</b> · ${cur.days} 天`;
+            if (cdn > 0) sub += ` · 预计 ${cpi.m + 1} 月 ${cpi.d} 日到账`;
+            else if (cdn === 0) sub += ' · 今天发工资';
+            document.getElementById('payFoot').innerHTML = tip + '<br>' + sub;
+        }
+
+        function jumpMonthTo(y, m) {
+            currentYear = y;
+            currentMonth = m;
+            renderMain(); renderCalendar(); renderStats();
+            buzz();
+        }
+
         function renderStats() {
             const s = currentSummary();
             document.getElementById('statsMonth').innerText = `${currentYear} 年 ${currentMonth + 1} 月`;
@@ -1599,6 +1747,10 @@
             document.getElementById('statsPre').innerText = fmt0(s.pre);
             document.getElementById('statsTax').innerText = fmt0(s.tax);
             document.getElementById('statsAvg').innerText = s.days ? fmt(s.net / s.days) : '0.00';
+            const n0 = new Date();
+            const isCurMonth = (currentYear === n0.getFullYear() && currentMonth === n0.getMonth());
+            document.getElementById('statsNetLabel').innerText = isCurMonth ? '本月税后到手' : `${currentMonth + 1} 月税后到手`;
+            renderPayCard(s);
             renderDonut(s);
             renderDayBars(s);
             renderYearTrend();
@@ -1697,7 +1849,7 @@
             const dayVals = Object.keys(s.map).map(k => s.map[k]);
             const best = dayVals.length ? Math.max(0, ...dayVals) : 0;
             const rows = [
-                ['扣款合计', '−¥' + fmt(s.ded), 'var(--danger)'],
+                ['扣款合计', (s.ded > 0 ? '−' : '') + '¥' + fmt(Math.abs(s.ded)), s.ded > 0 ? 'var(--danger)' : 'var(--text)'],
                 ['出勤天数', s.days + ' 天', 'var(--text)'],
                 ['总工时', s.hours + ' 小时', 'var(--text)'],
                 ['平均日薪', '¥' + fmt(avg), 'var(--text)'],
@@ -1724,6 +1876,8 @@
             document.getElementById('setGoal').value = s.goal || '';
             document.getElementById('setTaxThreshold').value = s.taxThreshold;
             document.getElementById('setTaxRate').value = s.taxRate;
+            const pdEl = document.getElementById('setPayDay');
+            if (pdEl) pdEl.value = s.payDay;
             document.getElementById('taxSwitch').classList.toggle('on', !!s.taxEnabled);
             document.getElementById('taxModeProg').classList.toggle('on', s.taxMode !== 'fixed');
             document.getElementById('taxModeFixed').classList.toggle('on', s.taxMode === 'fixed');
@@ -1820,6 +1974,8 @@
             s.goal = parseFloat(document.getElementById('setGoal').value) || 0;
             s.taxThreshold = parseFloat(document.getElementById('setTaxThreshold').value) || 0;
             s.taxRate = parseFloat(document.getElementById('setTaxRate').value) || 0;
+            const pdEl = document.getElementById('setPayDay');
+            if (pdEl) s.payDay = Math.min(28, Math.max(1, Math.round(parseFloat(pdEl.value) || 15)));
             saveData();
             renderMain(); renderCalendar(); renderStats(); renderSettings();
             showToast('已保存');
@@ -2093,6 +2249,10 @@
             renderMain(); renderCalendar(); renderStats(); syncNotification();
             pulseIsland('已删除', target.date.slice(5).replace('-', '月') + '日 ' + target.shift, 'red');
             showToast('已删除 ' + target.date.slice(5).replace('-', '月') + '日 的记录', '撤销', () => {
+                if (appData.records.some(r => r.date === target.date)) {
+                    showToast('那天已经有新记录了，无法恢复');
+                    return;
+                }
                 appData.records.push(target);
                 saveData();
                 renderMain(); renderCalendar(); renderStats(); syncNotification();
@@ -2113,6 +2273,9 @@
             const goal = Number(appData.settings.goal) || 0;
             if (goal > 0) sub += s.net >= goal ? ' · 目标已达成' : ` · 还差 ¥${fmt0(goal - s.net)}`;
             else sub += ` · 出勤 ${s.days} 天`;
+            const np = nextPayday();
+            if (np.dn === 0) sub += ' · 今天发工资';
+            else if (np.dn > 0 && np.dn <= 3) sub += ` · ${np.dn} 天后发工资`;
             callAB('notifySummary', `本月到手 ¥${fmt(s.net)}`, `${currentYear} 年 ${currentMonth + 1} 月 · ${sub}`);
         }
 
@@ -2178,7 +2341,7 @@
                 (r.manualChecks && r.manualChecks.length) ? r.manualChecks.length + '项' : ''
             ].join(','));
             const csv = '\uFEFF' + head.join(',') + '\n' + lines.join('\n');
-            const name = '安心工时-' + (monthOnly ? mk : new Date().toISOString().slice(0, 10)) + '.csv';
+            const name = '安心工时-' + (monthOnly ? mk : stampLocal()) + '.csv';
 
             if (hasAB('saveText')) {
                 const path = callAB('saveText', name, csv);
@@ -2223,7 +2386,7 @@
                 const blob = new Blob([str], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = `anxin-${new Date().toISOString().slice(0, 10)}.json`;
+                a.href = url; a.download = `anxin-${stampLocal()}.json`;
                 document.body.appendChild(a); a.click(); document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             } catch (e) {}
@@ -2253,6 +2416,8 @@
             if (isNaN(s.taxRate)) s.taxRate = 3;
             s.notifyOn = s.notifyOn === undefined ? true : !!s.notifyOn;
             s.islandOn = s.islandOn === undefined ? true : !!s.islandOn;
+            s.payDay = Math.min(28, Math.max(1, Math.round(Number(s.payDay) || 15)));
+            s.themeMode = (s.themeMode === 'light' || s.themeMode === 'dark') ? s.themeMode : 'auto';
             delete s.glass;
             data.settings = s;
 
@@ -2284,6 +2449,7 @@
             appData = data;
             saveData();
             applyTheme(appData.settings.theme);
+            applyThemeMode();
             renderMain(); renderCalendar(); renderStats(); renderSettings();
         }
 
@@ -2307,19 +2473,21 @@
         }
 
         function importBackupFile(ev) {
-            const f = ev.target.files && ev.target.files[0];
+            const el = ev.target;
+            const f = el.files && el.files[0];
             if (!f) return;
             const rd = new FileReader();
             rd.onload = () => {
                 let data;
                 try { data = parseBackup(String(rd.result || '')); }
-                catch (e) { showToast(e.message); ev.target.value = ''; return; }
-                if (!confirm(`将覆盖当前全部数据，导入 ${data.records.length} 条记录，确定吗？`)) { ev.target.value = ''; return; }
+                catch (e) { showToast(e.message); el.value = ''; return; }
+                if (!confirm(`将覆盖当前全部数据，导入 ${data.records.length} 条记录，确定吗？`)) { el.value = ''; return; }
                 applyBackup(data);
+                syncNotification();
                 showToast(`导入成功，共 ${data.records.length} 条记录`);
-                ev.target.value = '';
+                el.value = '';
             };
-            rd.onerror = () => { showToast('文件读取失败'); ev.target.value = ''; };
+            rd.onerror = () => { showToast('文件读取失败'); el.value = ''; };
             rd.readAsText(f);
         }
 
