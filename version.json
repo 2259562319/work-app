@@ -1,13 +1,13 @@
 {
-  "versionCode": 28,
-  "versionName": "5.3.0",
+  "versionCode": 29,
+  "versionName": "5.3.1",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 4798426,
-  "apkSha256": "e184e281736f6d29a5570df32bc281d009081f1e8e9b00c75ea2d88f61fd18f2",
+  "size": 4700000,
+  "apkSha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/AOqeCL5kf9",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "【这次是个大版本，一次加满】\n· 多岗位：奶茶店、家教分开记，各自时薪餐补，首页一点就切换\n· 上下班打卡：点开始计时，下班点一下就按实际时长自动填好\n· 批量补记：选一段日期和班次，一次补一周，已有记录自动跳过，可撤销\n· 常用班次：早班 8h / 晚班 6h / 全天 10h 一键套用\n· 本周 + 今年：周出勤、周到手、和上周比，年累计与月均\n· 月末预测：按你的出勤节奏推算这个月大概能拿多少\n· 每日自动快照：误删也能一键找回（保留最近 7 天）\n· 9 款背景壁纸 + 内置字体：离线也好看，深浅色都适配\n· 保存 / 打卡提示音，可随时关掉\n\n【顺手修的】\n· 加减按钮在工时框里被挤没了，现在正常显示\n· 岗位按钮选中态不亮，现在一眼看出在哪上班\n"
+  "updateDesc": "【这次按你说的改】\n· 上下班打卡整块去掉了，首页更清爽，常用的「记今天 / 补昨天 / 照抄上次 / 批量补」直接摆到首屏\n· 提示音改成明确的「开 / 关」，想静音就关掉，旁边有「试听」，不用猜是什么声音\n· 记账明细标题上直接写本月「N 笔 · 合计 ¥X」，不用自己算\n· 统计页的柱子补上了「本月」，还能看出来本月是进行中的浅色\n· 年的月均改成按有记录的月份算，不再被空月份拉低\n· 没有记录时不再给一大堆空图表，而是给一个「记今天」的按钮\n· 修：导出按钮被右下角加号挡住的问题\n\n【保留的】\n· 多岗位、批量补记、周/年统计、月末预测、每日快照、9 款壁纸\n"
 }
