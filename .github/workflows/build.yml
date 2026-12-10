@@ -1,5 +1,9 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'version.json'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -40,6 +44,11 @@ jobs:
         run: |
           VER_NAME=$(grep -o '"versionName"[[:space:]]*:[[:space:]]*"[^"]*"' version.json | sed 's/.*"\([^"]*\)"$/\1/')
           echo "name=$VER_NAME" >> $GITHUB_OUTPUT
+
+      - name: Show APK checksum
+        run: |
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+          stat -c%s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Rename APK for release
         run: cp app/build/outputs/apk/debug/app-debug.apk ./anxin-gongshi.apk
