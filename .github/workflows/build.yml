@@ -1,5 +1,5 @@
 name: Build APK
-# trigger: 5.2.6 build
+# trigger: 5.2.6 build r2 (cdn first)
 on:
   push:
     paths-ignore:
