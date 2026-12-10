@@ -396,9 +396,25 @@
         .pay-foot .hot { color: var(--warn); font-weight: 800; }
         .pay-sub { margin-top: 7px; font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.6; cursor: pointer; }
         .pay-sub b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
-        .pay-fill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 99px;
-            background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 11.5px; }
-        .pay-fill:active { transform: scale(.97); }
+        .pay-acts { display: flex; gap: 8px; margin-top: 11px; }
+        .pay-btn { flex: 1; padding: 12px 0; border-radius: 13px; font-size: 13.5px; font-weight: 800;
+            background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+        .pay-btn:active { transform: scale(.985); }
+        .pay-btn.main { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 10px 20px -16px var(--accent); }
+        .pay-btn.mini { flex: none; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--sub); background: transparent; }
+        .pay-btn.mini.acc { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+        .pay-inline { display: none; gap: 8px; margin-top: 11px; }
+        .pay-inline.on { display: flex; }
+        .pay-inp { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--accent);
+            background: var(--surface); font-size: 18px; font-weight: 800; color: var(--text); outline: none; font-variant-numeric: tabular-nums; }
+        .pay-inp::placeholder { font-size: 13px; font-weight: 600; color: var(--muted); }
+        .pay-ok { padding: 0 20px; border-radius: 13px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; }
+        .pay-ok:active { transform: scale(.97); }
+        .pay-inline-hint { display: none; margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+        .pay-inline-hint.ok, .pay-inline-hint.less, .pay-inline-hint.more { display: block; }
+        .pay-inline-hint.ok { color: var(--ok); }
+        .pay-inline-hint.less { color: var(--danger); }
+        .pay-inline-hint.more { color: var(--warn); }
         .pay-cmp[onclick] { cursor: pointer; }
         .pay-acc { margin-top: 8px; font-size: 11px; color: var(--muted); font-weight: 600; }
 
@@ -585,6 +601,14 @@
                     <div class="pay-l" id="payTitle">上月工资</div>
                     <div class="pay-v" id="payVal"><i>¥</i>0.00</div>
                     <div class="pay-sub" id="paySub"></div>
+                    <div class="pay-acts" id="payActs"></div>
+                    <div class="pay-inline" id="payInline">
+                        <input class="pay-inp" id="payInlineVal" type="number" step="0.01" inputmode="decimal"
+                               placeholder="实际收到多少？" oninput="hintInline()"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();saveInlinePay();}">
+                        <button class="pay-ok" onclick="saveInlinePay()">记下</button>
+                    </div>
+                    <div class="pay-inline-hint" id="payInlineHint"></div>
                 </div>
                 <div class="pay-cmp flat" id="payCmp" style="display:none"></div>
             </div>
@@ -962,7 +986,7 @@
                     if (c && c > 0) return c;
                 } catch (e) {}
             }
-            return parseInt(localStorage.getItem('anxin_local_code') || '26', 10);
+            return parseInt(localStorage.getItem('anxin_local_code') || '27', 10);
         }
 
         function renderVersionText(remoteCode, remoteName) {
@@ -1767,17 +1791,26 @@
             vEl.innerHTML = `<i>¥</i>${has ? fmt(shown) : '—'}`;
             vEl.classList.toggle('neg', has && shown < 0);
 
+            payCardTarget = { y: pm.y, m: pm.m, net: prev.net };
             const sub = document.getElementById('paySub');
+            const acts = document.getElementById('payActs');
+            sub.onclick = null;
             if (!has) {
-                sub.innerHTML = '这个月还没记，补上就能对账';
-                sub.onclick = null;
+                sub.innerText = '这个月还没记，补上就能对账';
+                acts.innerHTML = '';
             } else if (!hasActual) {
-                sub.innerHTML = '<span class="pay-fill">工资到账了吗？填一下看对不对 ›</span>';
-                sub.onclick = () => openPayout(pm.y, pm.m);
+                sub.innerText = `收到工资了吗？到手应该是 ¥${fmt(prev.net)}`;
+                acts.innerHTML = `<button class="pay-btn main" onclick="quickPayMatch()">对上了</button>`
+                    + `<button class="pay-btn" onclick="showInlinePay()">不太对</button>`;
             } else {
                 sub.innerHTML = `应发 <b>¥${fmt(prev.net)}</b> · 实收 <b>¥${fmt(actual)}</b>${po.date ? ' · ' + po.date.slice(5).replace('-', '/') + ' 到账' : ''}`;
-                sub.onclick = () => openPayout(pm.y, pm.m);
+                acts.innerHTML = `<button class="pay-btn mini acc" onclick="showInlinePay()">改一下</button>`
+                    + `<button class="pay-btn mini" onclick="openPayout(${pm.y},${pm.m})">详细 ›</button>`;
             }
+            document.getElementById('payInline').classList.remove('on');
+            const h0 = document.getElementById('payInlineHint');
+            h0.className = 'pay-inline-hint';
+            h0.innerText = '';
 
             const cmp = document.getElementById('payCmp');
             if (!has) {
@@ -1834,7 +1867,7 @@
             if (hasActual) {
                 tip = even
                     ? `对上了：应发和实收一致${po.note ? ' · ' + escapeAttr(po.note) : ''}`
-                    : `${diff < 0 ? '少发' : '多发'} <b>¥${fmt(Math.abs(diff))}</b>${po.note ? ' · ' + escapeAttr(po.note) : ' · 点右上角可补原因'}`;
+                    : `${diff < 0 ? '少发' : '多发'} <b>¥${fmt(Math.abs(diff))}</b>${po.note ? ' · ' + escapeAttr(po.note) : ' · 点「详细」补原因'}`;
             } else if (!has) {
                 tip = `发薪日 <b>${pi.m + 1} 月 ${pi.d} 日</b>`;
             } else if (dn > 0) {
@@ -1874,6 +1907,74 @@
 
         /* ================= 工资到账核对 ================= */
         let payoutCtx = null;
+        let payCardTarget = null;
+
+        // 统一写入：y/m 是工资所属月份
+        function setPayout(y, m, actual, extra) {
+            if (!appData.payouts || typeof appData.payouts !== 'object') appData.payouts = {};
+            const mk = monthKey(y, m);
+            const prev = appData.payouts[mk] || {};
+            const ex = extra || {};
+            appData.payouts[mk] = {
+                actual: Math.round(Number(actual) * 100) / 100,
+                date: ex.date || prev.date || payInfoOf(y, m).ds,
+                note: (ex.note === undefined) ? (prev.note || '') : ex.note,
+                items: ex.items || prev.items || {}
+            };
+            saveData(); renderStats(); syncNotification();
+        }
+
+        // 一键：跟 App 算的一样
+        function quickPayMatch() {
+            if (!payCardTarget) return;
+            const t = payCardTarget;
+            setPayout(t.y, t.m, t.net);
+            buzz();
+            showToast('记下了，和 App 算的一致');
+        }
+
+        function showInlinePay() {
+            if (!payCardTarget) return;
+            const po = payoutOf(monthKey(payCardTarget.y, payCardTarget.m));
+            const inp = document.getElementById('payInlineVal');
+            inp.value = (po && po.actual !== undefined && po.actual !== null) ? po.actual : '';
+            document.getElementById('payInline').classList.add('on');
+            // 展开输入时把两个大按钮收成「取消」，避免点错
+            document.getElementById('payActs').innerHTML =
+                '<button class="pay-btn mini" onclick="hideInlinePay()">取消</button>';
+            hintInline();
+            setTimeout(() => { try { inp.focus(); } catch (e) {} }, 120);
+        }
+
+        function hideInlinePay() {
+            renderStats();
+        }
+
+        function hintInline() {
+            const h = document.getElementById('payInlineHint');
+            if (!payCardTarget) return;
+            const raw = (document.getElementById('payInlineVal').value || '').trim();
+            if (raw === '') { h.className = 'pay-inline-hint'; h.innerText = ''; return; }
+            const a = Number(raw);
+            if (!isFinite(a)) { h.className = 'pay-inline-hint less'; h.innerText = '金额好像填错了'; return; }
+            const d = a - payCardTarget.net;
+            if (Math.abs(d) < 0.5) { h.className = 'pay-inline-hint ok'; h.innerText = `对上了，和 App 算的一样`; }
+            else if (d < 0) { h.className = 'pay-inline-hint less'; h.innerText = `少 ¥${fmt(-d)} · 点「记下」存起来`; }
+            else { h.className = 'pay-inline-hint more'; h.innerText = `多 ¥${fmt(d)} · 点「记下」存起来`; }
+        }
+
+        function saveInlinePay() {
+            if (!payCardTarget) return;
+            const raw = (document.getElementById('payInlineVal').value || '').trim();
+            if (raw === '') return showToast('先填一下实际收到多少');
+            const a = Number(raw);
+            if (!isFinite(a) || a < 0) return showToast('金额填得不太对');
+            const t = payCardTarget;
+            setPayout(t.y, t.m, a);
+            buzz();
+            const d = a - t.net;
+            showToast(Math.abs(d) < 0.5 ? '对上了，和 App 算的一致' : (d < 0 ? `记下了，少发 ¥${fmt(-d)}` : `记下了，多发 ¥${fmt(d)}`));
+        }
 
         function payoutOf(mk) {
             if (!appData.payouts || typeof appData.payouts !== 'object') return null;
