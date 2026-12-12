@@ -1,5 +1,5 @@
 name: Build APK
-# trigger: 5.3.1 build 29
+# trigger: 5.3.2 build 30 (banner + notification card)
 on:
   push:
     paths-ignore:
