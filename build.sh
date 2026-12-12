@@ -123,168 +123,6 @@ cat > app/src/main/res/xml/file_paths.xml << 'XML'
 </paths>
 XML
 
-cat > app/src/main/java/com/example/webview/IslandService.java << 'JAVA'
-package com.example.webview;
-
-import android.app.Service;
-import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Looper;
-import android.provider.Settings;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.View;
-import android.view.WindowManager;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-
-/** 顶部仿灵动岛胶囊：短暂显示一条结果，自动收起 */
-public class IslandService extends Service {
-
-    public static final String EXTRA_TITLE = "title";
-    public static final String EXTRA_TEXT = "text";
-    public static final String EXTRA_MS = "ms";
-    public static final String EXTRA_TONE = "tone";
-
-    private WindowManager wm;
-    private View island;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hideTask = new Runnable() {
-        @Override public void run() { dismiss(true); }
-    };
-
-    @Override public IBinder onBind(Intent intent) { return null; }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent == null) { stopSelf(); return START_NOT_STICKY; }
-        String title = intent.getStringExtra(EXTRA_TITLE);
-        String text = intent.getStringExtra(EXTRA_TEXT);
-        String tone = intent.getStringExtra(EXTRA_TONE);
-        int ms = intent.getIntExtra(EXTRA_MS, 3600);
-        try {
-            show(title == null ? "" : title, text == null ? "" : text, tone == null ? "blue" : tone);
-            handler.removeCallbacks(hideTask);
-            handler.postDelayed(hideTask, Math.max(1200, ms));
-        } catch (Exception e) {
-            stopSelf();
-        }
-        return START_NOT_STICKY;
-    }
-
-    private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
-    }
-
-    private int accent(String tone) {
-        if ("green".equals(tone)) return Color.parseColor("#0EA47A");
-        if ("red".equals(tone)) return Color.parseColor("#E5484D");
-        if ("orange".equals(tone)) return Color.parseColor("#E8642C");
-        return Color.parseColor("#2F6BFF");
-    }
-
-    private void show(String title, String text, String tone) {
-        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) { stopSelf(); return; }
-        dismiss(false);
-        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        if (wm == null) { stopSelf(); return; }
-
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(dp(12), dp(7), dp(16), dp(7));
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#0C0E14"));
-        bg.setCornerRadius(dp(24));
-        bg.setStroke(dp(1), Color.parseColor("#2B3140"));
-        box.setBackground(bg);
-        box.setElevation(dp(10));
-
-        TextView badge = new TextView(this);
-        badge.setText("¥");
-        badge.setTextColor(Color.WHITE);
-        badge.setTextSize(11);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setGravity(Gravity.CENTER);
-        GradientDrawable bbg = new GradientDrawable();
-        bbg.setColor(accent(tone));
-        bbg.setCornerRadius(dp(10));
-        badge.setBackground(bbg);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(20), dp(20));
-        blp.rightMargin = dp(9);
-        box.addView(badge, blp);
-
-        TextView tv = new TextView(this);
-        tv.setText(text);
-        tv.setTextColor(Color.WHITE);
-        tv.setTextSize(12.5f);
-        tv.setSingleLine(true);
-        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        box.addView(tv);
-
-        int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                Build.VERSION.SDK_INT >= 26
-                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                        : WindowManager.LayoutParams.TYPE_PHONE,
-                flags,
-                android.graphics.PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        lp.y = dp(8);
-        lp.windowAnimations = 0;
-
-        island = box;
-        wm.addView(box, lp);
-
-        box.setAlpha(0f);
-        box.setTranslationY(-dp(26));
-        box.setScaleX(0.94f);
-        box.setScaleY(0.94f);
-        box.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(240).start();
-    }
-
-    private void dismiss(boolean animate) {
-        final View v = island;
-        island = null;
-        if (v == null) { if (animate) stopSelf(); return; }
-        if (!animate) {
-            try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
-            stopSelf();
-            return;
-        }
-        v.animate().alpha(0f).translationY(-dp(18)).scaleX(0.96f).scaleY(0.96f).setDuration(180)
-                .withEndAction(new Runnable() {
-                    @Override public void run() {
-                        try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
-                        stopSelf();
-                    }
-                }).start();
-    }
-
-    @Override
-    public void onDestroy() {
-        handler.removeCallbacks(hideTask);
-        final View v = island;
-        island = null;
-        if (v != null) {
-            try { if (wm != null) wm.removeView(v); } catch (Exception ignore) {}
-        }
-        super.onDestroy();
-    }
-}
-JAVA
-
 cat > app/src/main/AndroidManifest.xml << 'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -307,10 +145,6 @@ cat > app/src/main/AndroidManifest.xml << 'XML'
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".IslandService"
-            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -350,6 +184,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.webkit.JsPromptResult;
@@ -383,6 +218,7 @@ import java.io.File;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private WebView webView;
+    private String pendingJs = null;
     private long downloadId = -1;
     private String apkUrl;
     private volatile boolean downloadFailed = false;
@@ -515,6 +351,19 @@ public class MainActivity extends Activity {
 
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // 从通知「记今天」进来时，页面加载完再拉起记账弹层
+                if (pendingJs != null) {
+                    String js = pendingJs;
+                    pendingJs = null;
+                    view.evaluateJavascript(js, null);
+                }
+            }
+        });
+        handleQuickIntent(getIntent());
         webView.loadUrl("file:///android_asset/index.html");
         setContentView(webView);
 
@@ -736,6 +585,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void notifySummary(final String title, final String text) {
+            notifySummaryCard(title, text, text, -1);
+        }
+
+        // 多行卡片式通知：标题 + 一行摘要 + 清单明细 + 可选目标进度条
+        @JavascriptInterface
+        public void notifySummaryCard(final String title, final String summary, final String body, final int progressPct) {
             if (!hasNotificationPermission()) return;
             setupChannels();
             try {
@@ -745,20 +600,44 @@ public class MainActivity extends Activity {
                 } else {
                     b = new Notification.Builder(MainActivity.this);
                 }
+                Notification.InboxStyle style = new Notification.InboxStyle();
+                style.setBigContentTitle(title == null ? "安心工时" : title);
+                if (summary != null && summary.length() > 0) style.setSummaryText(summary);
+                if (body != null) {
+                    String[] rows = body.split("\n");
+                    for (int i = 0; i < rows.length; i++) {
+                        String r = rows[i] == null ? "" : rows[i].trim();
+                        if (r.length() > 0) style.addLine("· " + r);
+                    }
+                }
                 b.setSmallIcon(R.drawable.ic_stat_anxin)
                  .setContentTitle(title == null ? "安心工时" : title)
-                 .setContentText(text == null ? "" : text)
-                 .setStyle(new Notification.BigTextStyle().bigText(text == null ? "" : text))
+                 .setContentText(summary == null ? "" : summary)
+                 .setSubText("安心工时")
+                 .setColor(0xFF2F6BFF)
+                 .setStyle(style)
                  .setShowWhen(false)
                  .setOnlyAlertOnce(true)
                  .setOngoing(false)
-                 .setAutoCancel(false);
+                 .setAutoCancel(false)
+                 .setVisibility(Notification.VISIBILITY_PUBLIC)
+                 .setPriority(Notification.PRIORITY_LOW);
+                if (progressPct >= 0) {
+                    b.setProgress(100, Math.max(0, Math.min(100, progressPct)), false);
+                }
 
                 int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 23) piFlags |= PendingIntent.FLAG_IMMUTABLE;
                 Intent open = new Intent(MainActivity.this, MainActivity.class);
                 open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 b.setContentIntent(PendingIntent.getActivity(MainActivity.this, 0, open, piFlags));
+
+                // 通知右侧「记今天」按钮：展开即进入记账弹层
+                Intent quick = new Intent(MainActivity.this, MainActivity.class);
+                quick.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                quick.putExtra("anxin_quick", "add");
+                PendingIntent quickPi = PendingIntent.getActivity(MainActivity.this, 1003, quick, piFlags);
+                b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_anxin, "记今天", quickPi).build());
 
                 NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 if (nm != null) nm.notify(NOTI_SUMMARY, b.build());
@@ -770,38 +649,6 @@ public class MainActivity extends Activity {
             try {
                 NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 if (nm != null) nm.cancel(NOTI_SUMMARY);
-            } catch (Exception e) {}
-        }
-
-        // ================= 灵动岛浮层 =================
-        @JavascriptInterface
-        public boolean hasOverlayPermission() {
-            return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
-        }
-
-        @JavascriptInterface
-        public void requestOverlayPermission() {
-            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
-                try {
-                    Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + getPackageName()));
-                    startActivity(i);
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "请到系统设置里允许「显示在其他应用上层」", Toast.LENGTH_LONG).show();
-                }
-            }
-        }
-
-        @JavascriptInterface
-        public void islandShow(String title, String text, int seconds, String tone) {
-            if (!hasOverlayPermission()) return;
-            try {
-                Intent i = new Intent(MainActivity.this, IslandService.class);
-                i.putExtra(IslandService.EXTRA_TITLE, title);
-                i.putExtra(IslandService.EXTRA_TEXT, text);
-                i.putExtra(IslandService.EXTRA_MS, seconds > 0 ? seconds * 1000 : 3600);
-                i.putExtra(IslandService.EXTRA_TONE, tone);
-                startService(i);
             } catch (Exception e) {}
         }
 
@@ -865,6 +712,26 @@ public class MainActivity extends Activity {
             c2.setDescription("保存记录与提醒补记");
             nm.createNotificationChannel(c2);
         } catch (Exception e) {}
+    }
+
+    private void handleQuickIntent(Intent it) {
+        if (it == null) return;
+        String q = it.getStringExtra("anxin_quick");
+        if (q == null) return;
+        it.removeExtra("anxin_quick");
+        if ("add".equals(q)) pendingJs = "try{quickAdd(0)}catch(e){}";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleQuickIntent(intent);
+        if (webView != null && pendingJs != null) {
+            String js = pendingJs;
+            pendingJs = null;
+            webView.evaluateJavascript(js, null);
+        }
     }
 
     @Override
