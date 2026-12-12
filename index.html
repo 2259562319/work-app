@@ -188,6 +188,10 @@
         .row-mid { flex: 1; min-width: 0; }
         .row-t { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
         .row-d { font-size: 12px; color: var(--sub); margin-top: 2px; font-weight: 500; }
+        .row-note { font-size: 12px; color: var(--sub); margin-top: 3px; font-weight: 500; line-height: 1.45;
+            overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+        .row-note::before { content: '「'; opacity: 0.55; }
+        .row-note::after { content: '」'; opacity: 0.55; }
         .row-amt { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
         .row-amt em { font-style: normal; font-weight: 700; color: var(--muted); font-size: 15px; }
         .row-h { font-size: 12.5px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
@@ -295,12 +299,16 @@
         .nav-i svg { width: 22px; height: 22px; stroke-width: 1.9; }
         .nav-i span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.2px; }
         .nav-i.on { color: var(--accent); }
-        .nav-i:active { opacity: 0.7; }
+        .nav-i svg { transition: transform 0.16s cubic-bezier(0.2,0.8,0.3,1); }
+        .nav-i:active svg { transform: scale(0.86); }
+        .nav-i:active { opacity: 0.78; }
+        .nav-i.on::before { content: ''; position: absolute; top: 0; width: 22px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); opacity: 0.9; }
 
         .fab { position: fixed; right: 18px; bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px); width: 54px; height: 54px; border-radius: 50%;
             background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; z-index: 90;
             box-shadow: 0 12px 26px -10px var(--accent); transition: transform 0.14s; }
-        .fab:active { transform: scale(0.92); }
+        .fab:active { transform: scale(0.9); box-shadow: 0 6px 16px -10px var(--accent); }
+        .fab { -webkit-tap-highlight-color: transparent; }
         .fab svg { width: 26px; height: 26px; }
 
         /* ================= 弹层 ================= */
@@ -366,6 +374,29 @@
         #toast { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
         .toast-act { font-size: 13px; font-weight: 800; color: #7FB0FF; padding: 2px 2px; flex: none; }
         .toast-act:active { opacity: 0.6; }
+
+        /* ================= 顶部横幅 ================= */
+        #banner { position: fixed; left: 16px; right: 16px; top: calc(var(--safe-top) + 10px); z-index: 880;
+            display: flex; align-items: center; gap: 11px; padding: 11px 12px 11px 11px; border-radius: 17px;
+            background: rgba(255,255,255,0.94); border: 1px solid var(--line);
+            box-shadow: 0 14px 34px -18px rgba(16,24,40,0.55), 0 2px 8px -4px rgba(16,24,40,0.16);
+            backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+            transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none;
+            transition: transform 0.34s cubic-bezier(0.22,0.9,0.24,1), opacity 0.22s; }
+        html[data-dark="1"] #banner { background: rgba(38,44,54,0.94); }
+        #banner.on { transform: translateY(0); opacity: 1; pointer-events: auto; }
+        #banner .bn-ic { flex: none; width: 32px; height: 32px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: #fff;
+            background: var(--accent); box-shadow: 0 6px 14px -8px var(--accent); }
+        #banner[data-tone="bad"] .bn-ic { background: var(--danger); box-shadow: 0 6px 14px -8px var(--danger); }
+        #banner[data-tone="warn"] .bn-ic { background: #E8912B; box-shadow: 0 6px 14px -10px #E8912B; }
+        #banner .bn-ic svg { width: 17px; height: 17px; stroke-width: 2.6; }
+        #banner .bn-tx { flex: 1; min-width: 0; }
+        #banner .bn-t { font-size: 13.5px; font-weight: 800; letter-spacing: 0.1px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #banner .bn-s { font-size: 11.8px; color: var(--sub); line-height: 1.4; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #banner .bn-act { flex: none; font-size: 12.5px; font-weight: 800; color: var(--accent); padding: 7px 11px; border-radius: 10px;
+            background: var(--accent-soft); }
+        #banner[data-tone="bad"] .bn-act { color: var(--danger); background: rgba(226,84,84,0.12); }
+        #banner .bn-act:active { opacity: 0.65; }
 
         /* ================= 更新弹窗 ================= */
         .upd { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(8,12,20,0.5); }
@@ -520,7 +551,8 @@
 
 
         /* ================= 岗位 ================= */
-        .posbar { display: flex; gap: 7px; overflow-x: auto; padding: 0 2px 10px; scrollbar-width: none; }
+        .posbar { display: flex; gap: 7px; overflow-x: auto; padding: 0 2px 10px; scrollbar-width: none;
+            -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
         .posbar::-webkit-scrollbar { display: none; }
         .poschip { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 99px;
             background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
@@ -873,23 +905,19 @@
         </div>
         <div id="monthlyRuleList"></div>
 
-        <div class="sec"><div class="sec-t">提醒与灵动岛</div><span class="muted">需系统授权</span></div>
+        <div class="sec"><div class="sec-t">提醒</div><span class="muted">通知需系统授权</span></div>
         <div class="card" style="margin-bottom:12px">
             <div class="set-row">
                 <div class="k">通知权限<small id="notiPermState">未授权，收不到提醒</small></div>
                 <button class="mini-btn" id="notiPermBtn" onclick="askNotiPerm()">去开启</button>
             </div>
             <div class="set-row">
-                <div class="k">通知栏显示本月到手<small>下滑通知栏即可看到进度</small></div>
+                <div class="k">通知栏显示本月到手<small>下滑通知栏看进度条和今日明细</small></div>
                 <div class="switch" id="swNotify" onclick="toggleNotify()"></div>
             </div>
             <div class="set-row">
-                <div class="k">记录后在灵动岛提示<small id="islandState">需要「显示在其他应用上层」</small></div>
-                <div class="switch" id="swIsland" onclick="toggleIsland()"></div>
-            </div>
-            <div class="set-row" id="overlayRow" onclick="askOverlayPerm()" style="cursor:pointer">
-                <div class="k">灵动岛悬浮权限</div>
-                <button class="mini-btn" onclick="event.stopPropagation();askOverlayPerm()">去授权</button>
+                <div class="k">保存后顶部横幅提示<small>不再需要悬浮窗权限</small></div>
+                <div class="switch" id="swBanner" onclick="toggleBanner()"></div>
             </div>
         </div>
 
@@ -1116,6 +1144,11 @@
             <div class="calc-r sum"><span>当日到手</span><span id="calcTotal">0.00</span></div>
         </div>
 
+        <div class="fld" style="margin-bottom:10px">
+            <label>备注<small style="font-weight:600; color:var(--muted)"> 选填，写给自己看</small></label>
+            <input type="text" id="inNote" class="inp" maxlength="40" style="padding:11px 14px; font-size:14px" placeholder="代班 / 加班 2 小时 / 请假半天">
+        </div>
+
         <button class="btn primary" onclick="saveRecord()">保存</button>
         <button class="btn danger" id="delBtn" style="display:none; margin-top:9px" onclick="deleteRecord()">删除这条记录</button>
     </div>
@@ -1148,6 +1181,12 @@
             </div>
             <button class="btn soft" style="margin-top:9px" onclick="closeUpdateModal()">以后再说</button>
         </div>
+    </div>
+
+    <div id="banner" data-tone="ok" onclick="hideBanner()">
+        <div class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="bn-tx"><div class="bn-t" id="bnTitle"></div><div class="bn-s" id="bnSub"></div></div>
+        <div class="bn-act" id="bnAct" style="display:none"></div>
     </div>
 
     <div id="toast"></div>
@@ -1586,7 +1625,7 @@
             if (!s.taxMode) s.taxMode = 'progressive';
             if (s.taxRate === undefined) s.taxRate = 3;
             if (s.notifyOn === undefined) s.notifyOn = true;
-            if (s.islandOn === undefined) s.islandOn = true;
+            if (s.bannerOn === undefined) s.bannerOn = true;
             if (s.payDay === undefined) s.payDay = 15;
             if (s.wall === undefined) s.wall = 'none';
             if (s.soundOn === undefined) s.soundOn = true;
@@ -2120,6 +2159,7 @@
                     <div class="row-mid">
                         <div class="row-t"><span class="badge ${badge}">${r.shift}</span>${isRest ? '' : `<span class="row-h">${r.hours} 小时</span>`}${posName ? `<span class="row-h" style="color:var(--accent)">${escapeAttr(posName)}</span>` : ''}</div>
                         ${extra.length ? `<div class="row-d">${extra.join(' · ')}</div>` : ''}
+                        ${r.note ? `<div class="row-note">${escapeAttr(r.note)}</div>` : ''}
                     </div>
                     <div class="row-amt" style="${amt < 0 ? 'color:var(--danger)' : ''}">${isRest ? '<em>—</em>' : fmt(amt)}</div>
                 </div>`;
@@ -2760,11 +2800,10 @@
         function renderNativeSwitches() {
             const s = appData.settings;
             document.getElementById('swNotify').classList.toggle('on', !!s.notifyOn);
-            document.getElementById('swIsland').classList.toggle('on', !!s.islandOn);
+            document.getElementById('swBanner').classList.toggle('on', !!s.bannerOn);
 
             const nb = document.getElementById('notiPermBtn');
             const ns = document.getElementById('notiPermState');
-            const orow = document.getElementById('overlayRow');
             if (!hasAB('hasNotificationPermission')) {
                 ns.innerText = '浏览器预览不支持，装 App 后可用';
                 nb.style.display = 'none';
@@ -2778,16 +2817,6 @@
                 nb.classList.remove('off');
             }
 
-            const ist = document.getElementById('islandState');
-            const hasOv = hasAB('hasOverlayPermission') && callAB('hasOverlayPermission');
-            if (!hasAB('hasOverlayPermission')) {
-                ist.innerText = '浏览器预览不支持，装 App 后可用';
-            } else if (hasOv) {
-                ist.innerText = '已授权，保存记录后自动弹出';
-            } else {
-                ist.innerText = '需要「显示在其他应用上层」权限';
-            }
-            if (orow) orow.style.display = hasOv ? 'none' : '';
         }
 
         function renderRules() {
@@ -2928,6 +2957,7 @@
                 document.getElementById('inHours').value = rec.hours;
                 document.getElementById('inCustomDed').value = rec.customDed;
                 document.getElementById('inCustomAdd').value = rec.customAdd;
+                document.getElementById('inNote').value = rec.note || '';
                 manualChecks = Array.isArray(rec.manualChecks) ? rec.manualChecks.slice() : [];
             } else {
                 editingId = null;
@@ -2937,6 +2967,7 @@
                 document.getElementById('inHours').value = 8;
                 document.getElementById('inCustomDed').value = 0;
                 document.getElementById('inCustomAdd').value = 0;
+                document.getElementById('inNote').value = '';
                 manualChecks = [];
             }
             renderAddPosSegs(); renderTplPills();
@@ -3115,11 +3146,14 @@
             }
 
             const amt = calcRecAmounts(ds, currentShift, hrs, pid, customDed, customAdd, manualChecks);
+            const noteEl = document.getElementById('inNote');
+            const note = noteEl ? (noteEl.value || '').trim().slice(0, 40) : '';
             const rec = {
                 id: editingId || String(Date.now()),
                 date: ds, shift: currentShift, hours: hrs, posId: pid,
                 base: amt.base, allowance: amt.allowance,
                 customDed: customDed, customAdd: customAdd, total: amt.total,
+                note: note,
                 manualChecks: manualChecks.slice()
             };
             appData.settings.activePos = pid;
@@ -3144,15 +3178,15 @@
             closeSheets();
             buzz(14);
             playSnd('save');
-            showToast('已保存');
 
             const d = new Date(ds + 'T00:00:00');
             currentYear = d.getFullYear();
             currentMonth = d.getMonth();
             renderMain(); renderCalendar(); renderStats();
             syncNotification();
-            pulseIsland('已记录', `${ds.slice(5).replace('-', '月')}日 · ${rec.shift} · ¥${fmt(rec.total)}`,
-                rec.total < 0 ? 'red' : 'blue');
+            showBanner('已记录 ' + ds.slice(5).replace('-', '月') + '日',
+                rec.shift + ' · ' + (rec.shift === '休息' ? '休息' : rec.hours + ' 小时') + ' · ¥' + fmt(rec.total),
+                rec.total < 0 ? 'warn' : 'ok');
         }
 
         function deleteRecord() {
@@ -3162,7 +3196,7 @@
             appData.records = appData.records.filter(r => r.id !== editingId);
             saveData(); closeSheets(); buzz(20); playSnd('del');
             renderMain(); renderCalendar(); renderStats(); syncNotification();
-            pulseIsland('已删除', target.date.slice(5).replace('-', '月') + '日 ' + target.shift, 'red');
+            showBanner('已删除 ' + target.date.slice(5).replace('-', '月') + '日', target.shift + ' · ¥' + fmt(target.total), 'bad');
             showToast('已删除 ' + target.date.slice(5).replace('-', '月') + '日 的记录', '撤销', () => {
                 if (appData.records.some(r => r.date === target.date)) {
                     showToast('那天已经有新记录了，无法恢复');
@@ -3257,9 +3291,13 @@
                 });
             });
             saveData(); closeSheets(); buzz(16); playSnd('save');
-            renderMain(); renderCalendar(); renderStats(); syncNotification();
             const made = ids.length;
-            if (!made) return showToast('这几天都已经有记录了');
+            if (!made) { renderMain(); renderCalendar(); renderStats(); return showToast('这几天都已经有记录了'); }
+            // 跳到补记的最后一天所在月份，否则补的是别的月，用户看不到刚写的记录
+            const lastDs = days[days.length - 1];
+            const ld = new Date(lastDs + 'T00:00:00');
+            currentYear = ld.getFullYear(); currentMonth = ld.getMonth();
+            renderMain(); renderCalendar(); renderStats(); syncNotification();
             showToast(`已生成 ${made} 天${skipped ? `，跳过 ${skipped} 天` : ''}`, '撤销', function () {
                 appData.records = appData.records.filter(r => ids.indexOf(r.id) === -1);
                 saveData();
@@ -3323,34 +3361,99 @@
             buzz(); showToast('岗位已删除');
         }
 
-        /* ================= 通知 / 灵动岛 ================= */
+        /* ================= 通知 ================= */
+        let notiTimer = null;
         function syncNotification() {
-            if (!hasAB('notifySummary')) return;
+            clearTimeout(notiTimer);
+            notiTimer = setTimeout(syncNotificationNow, 220);
+        }
+
+        function syncNotificationNow() {
+            if (!hasAB('notifySummary') && !hasAB('notifySummaryCard')) return;
             if (!appData.settings.notifyOn) { callAB('cancelSummary'); return; }
             if (hasAB('hasNotificationPermission') && !callAB('hasNotificationPermission')) return;
             const s = currentSummary();
             const today = appData.records.find(r => r.date === todayStr());
-            let sub = today
-                ? `今日 ¥${fmt(today.shift === '休息' ? 0 : today.total)}`
-                : '今天还没记';
             const goal = Number(appData.settings.goal) || 0;
-            if (goal > 0) sub += s.net >= goal ? ' · 目标已达成' : ` · 还差 ¥${fmt0(goal - s.net)}`;
-            else sub += ` · 出勤 ${s.days} 天`;
+
+            const title = '本月到手 ¥' + fmt(s.net);
+            const todayLine = today
+                ? '今日 ' + today.shift + (today.shift === '休息' ? '' : ' ' + today.hours + 'h') + ' · ¥' + fmt(today.shift === '休息' ? 0 : today.total)
+                : '今日还没记 · 点开记一笔';
+            const avg = s.days > 0 ? s.net / s.days : 0;
+            const lines = [todayLine, currentYear + ' 年 ' + (currentMonth + 1) + ' 月 · 出勤 ' + s.days + ' 天 · 日均 ¥' + fmt0(avg)];
+
+            let pct = -1;
+            if (goal > 0) {
+                pct = Math.max(0, Math.min(100, Math.round(s.net / goal * 100)));
+                lines.push('目标 ¥' + fmt0(goal) + (s.net >= goal ? ' · 已达成 🎉' : ' · 还差 ¥' + fmt0(goal - s.net)));
+            }
             const np = nextPayday();
             if (np.dn === 0) {
                 const salY = np.m === 0 ? np.y - 1 : np.y;
                 const salM = np.m === 0 ? 11 : np.m - 1;
                 const done = payoutOf(monthKey(salY, salM));
-                sub += (done && done.actual !== '') ? ' · 今天发工资' : ' · 今天发工资，到账后对一下';
-            } else if (np.dn > 0 && np.dn <= 3) sub += ` · ${np.dn} 天后发工资`;
-            callAB('notifySummary', `本月到手 ¥${fmt(s.net)}`, `${currentYear} 年 ${currentMonth + 1} 月 · ${sub}`);
+                lines.push((done && done.actual !== '') ? '今天发工资 · 已对账' : '今天发工资 · 到账后对一下');
+            } else if (np.dn > 0 && np.dn <= 7) {
+                lines.push(np.dn + ' 天后发工资');
+            }
+
+            if (hasAB('notifySummaryCard')) {
+                callAB('notifySummaryCard', title, lines[0], lines.join('\n'), pct);
+            } else {
+                callAB('notifySummary', title, lines.join(' · '));
+            }
         }
 
-        function pulseIsland(title, text, tone) {
-            if (!appData.settings.islandOn) return;
-            if (!hasAB('islandShow')) return;
-            if (hasAB('hasOverlayPermission') && !callAB('hasOverlayPermission')) return;
-            callAB('islandShow', title, text, 3, tone || 'blue');
+        /* ================= 顶部横幅 ================= */
+        let bannerTimer = null;
+        const BN_PATH = {
+            ok: '<path d="M4 12.5l5 5L20 6.5"/>',
+            bad: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+            warn: '<path d="M12 7.5v6.2"/><path d="M12 17.4v.01"/>'
+        };
+
+        function showBanner(title, sub, tone, actLabel, actFn) {
+            const el = document.getElementById('banner');
+            if (!el) return;
+            if (!appData.settings.bannerOn) return;
+            const t = tone === 'bad' || tone === 'red' ? 'bad' : (tone === 'warn' ? 'warn' : 'ok');
+            el.dataset.tone = t;
+            el.querySelector('.bn-ic svg').innerHTML = BN_PATH[t];
+            document.getElementById('bnTitle').innerText = title || '';
+            const subEl = document.getElementById('bnSub');
+            subEl.innerText = sub || '';
+            subEl.style.display = sub ? '' : 'none';
+            const act = document.getElementById('bnAct');
+            if (actLabel && typeof actFn === 'function') {
+                act.style.display = '';
+                act.innerText = actLabel;
+                act.onclick = function (ev) {
+                    if (ev) ev.stopPropagation();
+                    hideBanner();
+                    actFn();
+                };
+            } else {
+                act.style.display = 'none';
+                act.onclick = null;
+            }
+            clearTimeout(bannerTimer);
+            el.classList.remove('on');
+            void el.offsetWidth;
+            el.classList.add('on');
+            bannerTimer = setTimeout(hideBanner, (actLabel && actFn) ? 4600 : 2600);
+        }
+
+        function hideBanner() {
+            clearTimeout(bannerTimer);
+            const el = document.getElementById('banner');
+            if (el) el.classList.remove('on');
+        }
+
+        function toggleBanner() {
+            appData.settings.bannerOn = !appData.settings.bannerOn;
+            saveData(); renderSettings(); buzz();
+            if (appData.settings.bannerOn) showBanner('已开启顶部提示', '保存、删除记录时在这里提醒', 'ok');
         }
 
         function askNotiPerm() {
@@ -3361,13 +3464,6 @@
                 renderSettings();
                 if (callAB('hasNotificationPermission')) syncNotification();
             }, 900);
-        }
-
-        function askOverlayPerm() {
-            if (!hasAB('requestOverlayPermission')) return showToast('当前环境不支持悬浮窗');
-            if (callAB('hasOverlayPermission')) return showToast('已拥有灵动岛权限');
-            callAB('requestOverlayPermission');
-            showToast('请在本应用页打开「显示在其他应用上层」');
         }
 
         function toggleNotify() {
@@ -3383,17 +3479,6 @@
             }
         }
 
-        function toggleIsland() {
-            appData.settings.islandOn = !appData.settings.islandOn;
-            saveData(); renderSettings(); buzz();
-            if (appData.settings.islandOn) {
-                if (hasAB('hasOverlayPermission') && !callAB('hasOverlayPermission')) { askOverlayPerm(); }
-                else { pulseIsland('灵动岛已开启', '保存记录后会在这里提示', 'green'); showToast('已开启灵动岛提示'); }
-            } else {
-                showToast('已关闭灵动岛提示');
-            }
-        }
-
         /* ================= 导出 CSV ================= */
         function exportCsv(monthOnly) {
             const mk = monthKey(currentYear, currentMonth);
@@ -3401,11 +3486,17 @@
                 .filter(r => !monthOnly || (r.date || '').startsWith(mk))
                 .sort((a, b) => a.date.localeCompare(b.date));
             if (!recs.length) return showToast(monthOnly ? '本月还没有记录' : '还没有记录可以导出');
-            const head = ['日期', '星期', '岗位', '班次', '工时', '基础工资', '补贴', '额外扣款', '额外补贴', '当日到手', '手动扣款项'];
+            // 岗位名、备注里可能有逗号/引号，不转义会把 CSV 列错位
+            const cell = v => {
+                const t = (v === null || v === undefined) ? '' : String(v);
+                return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+            };
+            const head = ['日期', '星期', '岗位', '班次', '工时', '基础工资', '补贴', '额外扣款', '额外补贴', '当日到手', '手动扣款项', '备注'];
             const lines = recs.map(r => [
-                r.date, '周' + weekdayOf(r.date), posOf(r.posId).name, r.shift, r.hours,
+                r.date, '周' + weekdayOf(r.date), cell(posOf(r.posId).name), cell(r.shift), r.hours,
                 fmt(r.base), fmt(r.allowance), fmt(r.customDed), fmt(r.customAdd), fmt(r.total),
-                (r.manualChecks && r.manualChecks.length) ? r.manualChecks.length + '项' : ''
+                (r.manualChecks && r.manualChecks.length) ? r.manualChecks.length + '项' : '',
+                cell(r.note || '')
             ].join(','));
             const csv = '\uFEFF' + head.join(',') + '\n' + lines.join('\n');
             const name = '安心工时-' + (monthOnly ? mk : stampLocal()) + '.csv';
@@ -3482,7 +3573,7 @@
             s.taxRate = (s.taxRate === undefined || s.taxRate === null) ? 3 : Number(s.taxRate);
             if (isNaN(s.taxRate)) s.taxRate = 3;
             s.notifyOn = s.notifyOn === undefined ? true : !!s.notifyOn;
-            s.islandOn = s.islandOn === undefined ? true : !!s.islandOn;
+            s.bannerOn = s.bannerOn === undefined ? true : !!s.bannerOn;
             s.payDay = Math.min(28, Math.max(1, Math.round(Number(s.payDay) || 15)));
             s.themeMode = (s.themeMode === 'light' || s.themeMode === 'dark') ? s.themeMode : 'auto';
             if (s.wall === undefined) s.wall = 'none';
@@ -3657,8 +3748,12 @@
         setTimeout(() => {
             syncNotification();
             const s0 = currentSummary();
-            if ((appData.settings.goal || 0) > 0 && s0.net >= appData.settings.goal) {
-                pulseIsland('本月目标达成', '到手 ¥' + fmt0(s0.net), 'green');
+            const goal = Number(appData.settings.goal) || 0;
+            const gmonth = monthKey(currentYear, currentMonth);
+            // 每月只提醒一次，避免每次开 App 都弹
+            if (goal > 0 && s0.net >= goal && localStorage.getItem('anxin_goal_notified') !== gmonth) {
+                localStorage.setItem('anxin_goal_notified', gmonth);
+                showBanner('本月目标达成 🎉', '到手 ¥' + fmt0(s0.net) + '，超出目标 ¥' + fmt0(s0.net - goal), 'ok');
             }
         }, 1200);
 
