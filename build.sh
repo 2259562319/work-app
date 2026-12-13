@@ -674,6 +674,11 @@ public class MainActivity extends Activity {
             if (path == null || path.length() == 0) return "";
             String key = path;
             if (assetB64Cache.containsKey(key)) return assetB64Cache.get(key);
+            // 只留最近 3 张，避免翻遍 23 款壁纸后内存里堆几十 MB base64
+            if (assetB64Cache.size() >= 3) {
+                java.util.Iterator<String> it = assetB64Cache.keySet().iterator();
+                if (it.hasNext()) { it.next(); it.remove(); }
+            }
             InputStream is = null;
             try {
                 is = getAssets().open(path);

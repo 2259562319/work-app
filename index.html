@@ -1921,9 +1921,18 @@
                 if (!url) { k = 'none'; appData.settings.wall = 'none'; }
                 else root.style.setProperty('--w-img-custom', 'url("' + url + '")');
             }
-            if (root.getAttribute('data-wall') === k) return;   // 没变就不重绘
-            loadWallImage(k);
+            const prev = root.getAttribute('data-wall');
+            if (prev === k) return;   // 没变就不重绘
             root.setAttribute('data-wall', k);
+            loadWallImage(k);
+            // 只保留当前这张原图，其余释放掉：单张解码后约十几 MB，留着会越用越占内存
+            Object.keys(WALL_ASSETS).forEach(function (key) {
+                if (key === k) return;
+                if (wallLoaded[key]) {
+                    root.style.removeProperty('--w-img-' + key);
+                    wallLoaded[key] = false;
+                }
+            });
         }
 
         function renderWallPicker() {
