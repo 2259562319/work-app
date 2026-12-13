@@ -153,6 +153,25 @@ if [ -d walls ]; then
     echo "wallpapers: $(ls app/src/main/assets/walls | wc -l)"
 fi
 
+# 页面里前 8 款壁纸原本是内联 base64，打包时拆到 assets，页面只留缩略图，启动更快
+python3 - <<'PYEOF'
+import re, base64, os
+src = open('index.html', encoding='utf-8').read()
+outdir = 'app/src/main/assets/walls'
+os.makedirs(outdir, exist_ok=True)
+count = [0]
+def repl(m):
+    n, b64 = m.group(1), m.group(2)
+    with open(os.path.join(outdir, 'w%s.jpg' % n), 'wb') as f:
+        f.write(base64.b64decode(b64))
+    count[0] += 1
+    return '--w-img-w%s: var(--w-thumb-w%s);' % (n, n)
+out = re.sub(r'--w-img-w(\d+): url\("data:image/jpeg;base64,([^"]+)"\)', repl, src)
+with open('app/src/main/assets/index.html', 'w', encoding='utf-8') as f:
+    f.write(out)
+print('page %d KB, moved %d inline walls' % (len(out) // 1024, count[0]))
+PYEOF
+
 printf 'rootProject.name = "work-app"\ninclude \x27:app\x27\n' > settings.gradle
 
 # 保持原有的 properties 写入
