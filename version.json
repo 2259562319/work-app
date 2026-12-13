@@ -1,23 +1,13 @@
 {
-  "versionCode": 31,
-  "versionName": "5.3.3",
+  "versionCode": 32,
+  "versionName": "5.3.4",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 12762519,
-  "apkSha256": "5bbb82344f67a9704c717bbc09809b435d877fe3916114f29a5d4ec33b09e959",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
     "https://aka.doubaocdn.com/s/8fSXdV6JvL",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 新增 15 款渐变壁纸，共 23 款可选；原图随安装包提供，选中才加载，页面不变卡
-· 支持从相册选一张自己的图当背景，自动压缩到合适尺寸，只保存在本机
-· 设置新增「震动反馈」开关，关闭后按键、保存都不再震动
-· 晚上 20 点后如果当天还没记账，打开应用会提醒一次，每天最多一次
-· 通知栏改为进度条 + 今日 / 出勤 / 目标 / 发薪四行明细，右侧「记今天」直接进入记账
-· 保存、删除记录改为顶部横幅提示，删除可一键撤销
-· 记一笔支持填写备注，明细和导出的表格里都会显示
-· 修复导出表格时岗位名或备注含逗号导致列错位的问题
-· 修复批量补记跨月后页面不跳转、看不到新记录的问题
-· 合并重复的界面刷新调用，切换页面和保存记录更顺
-"
+  "updateDesc": "· 壁纸选择改成一行横滑的小色块，设置页少占半屏\n· 首屏更快：原来自带的 8 张内嵌壁纸移到安装包里，只在选中时才读取，页面小了 2.6MB\n· 壁纸改用独立图层绘制，滑动和切页更少掉帧\n· 切页时只重画当前页面，保存记录不再连带重算看不见的统计\n· 版本检查结果在本机缓存 6 小时，不用每次打开都请求多个源\n· 修复深色壁纸下顶部标题看不清的问题\n· 安装包 12.8MB，壁纸原图随包提供\n"
 }
