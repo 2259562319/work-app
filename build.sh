@@ -27,6 +27,24 @@ mkdir -p app/src/main/res/drawable
 mkdir -p app/src/main/res/xml
 
 cp index.html app/src/main/assets/
+# 壁纸原图放在资源里，按需由原生读给页面，避免把 index.html 撑大
+# 仓库里不放原图，构建时按需拉一次压缩包（本地有 walls/ 就直接用）
+if [ ! -d walls ] || [ -z "$(ls -A walls 2>/dev/null)" ]; then
+    echo "Downloading wallpaper pack..."
+    WALLS_URL="${WALLS_URL:-https://aka.doubaocdn.com/s/DMYmYF6LYX}"
+    if [ -n "$WALLS_URL" ]; then
+        curl -fsSL --http1.1 "$WALLS_URL" -o /tmp/walls.zip && \
+        mkdir -p walls && unzip -oq /tmp/walls.zip -d walls || echo "Wallpaper pack skipped"
+    fi
+fi
+if [ -d walls ]; then
+    rm -rf app/src/main/assets/walls
+    mkdir -p app/src/main/assets/walls
+    for f in walls/w*.jpg; do
+        case "$f" in *_thumb.jpg) continue ;; esac
+        [ -f "$f" ] && cp "$f" app/src/main/assets/walls/
+    done
+fi
 
 printf 'rootProject.name = "work-app"\ninclude \x27:app\x27\n' > settings.gradle
 
@@ -219,6 +237,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private WebView webView;
     private String pendingJs = null;
+    private final java.util.HashMap<String, String> assetB64Cache = new java.util.HashMap<>();
     private long downloadId = -1;
     private String apkUrl;
     private volatile boolean downloadFailed = false;
@@ -520,6 +539,29 @@ public class MainActivity extends Activity {
                 return "";
             } finally {
                 if (conn != null) conn.disconnect();
+            }
+        }
+
+        /** 把 assets 里的图片按 base64 交给页面（壁纸用），带缓存避免重复读盘 */
+        @JavascriptInterface
+        public String readAsset(String path) {
+            if (path == null || path.length() == 0) return "";
+            String key = path;
+            if (assetB64Cache.containsKey(key)) return assetB64Cache.get(key);
+            InputStream is = null;
+            try {
+                is = getAssets().open(path);
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+                String b64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
+                assetB64Cache.put(key, b64);
+                return b64;
+            } catch (Exception e) {
+                return "";
+            } finally {
+                try { if (is != null) is.close(); } catch (Exception ignore) {}
             }
         }
 
