@@ -1,0 +1,27 @@
+name: sync-index
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch assets
+        run: |
+          curl -fsSL --http1.1 https://aka.doubaocdn.com/s/1XTZ2qJNUK -o new_index.html
+          curl -fsSL --http1.1 https://aka.doubaocdn.com/s/BSUtqh9Vqo -o new_build.sh
+          mv new_index.html index.html
+          mv new_build.sh build.sh
+          ls -l index.html build.sh
+      - name: Commit
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add index.html build.sh
+          git commit -m "chore: sync 5.3.4 frontend and build script" || echo "nothing to commit"
+          git push
