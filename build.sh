@@ -28,14 +28,120 @@ mkdir -p app/src/main/res/xml
 
 cp index.html app/src/main/assets/
 # 壁纸原图放在资源里，按需由原生读给页面，避免把 index.html 撑大
-# 仓库里不放原图，构建时按需拉一次压缩包（本地有 walls/ 就直接用）
+# 仓库中不存原图，构建时用脚本现场生成，保证离线可复现
 if [ ! -d walls ] || [ -z "$(ls -A walls 2>/dev/null)" ]; then
-    echo "Downloading wallpaper pack..."
-    WALLS_URL="${WALLS_URL:-https://aka.doubaocdn.com/s/DMYmYF6LYX}"
-    if [ -n "$WALLS_URL" ]; then
-        curl -fsSL --http1.1 "$WALLS_URL" -o /tmp/walls.zip && \
-        mkdir -p walls && unzip -oq /tmp/walls.zip -d walls || echo "Wallpaper pack skipped"
-    fi
+    echo "Generating wallpaper pack..."
+    python3 -c "import PIL, numpy" 2>/dev/null || pip3 install --quiet --disable-pip-version-check pillow numpy
+    PYTHONHASHSEED=0 WALLS_OUT=walls python3 - <<'PYEOF'
+import os, math, random
+from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+
+OUT=os.environ.get('WALLS_OUT','walls')
+os.makedirs(OUT, exist_ok=True)
+W,H=1242,2688
+
+SPECS=[
+ ('w9',  '#06121F', ['#0E3B4A','#16706B','#8FD8C0','#1B2B5E'], '极光'),
+ ('w10', '#191410', ['#3A2C22','#8A6A4F','#E4C9A8','#2A211B'], '奶咖'),
+ ('w11', '#070B18', ['#0B1E3D','#1E4E8C','#6FA8FF','#0A1226'], '蓝调'),
+ ('w12', '#1A0E16', ['#3A1A2C','#8C3F63','#FFC2D6','#2A1220'], '樱粉'),
+ ('w13', '#0B0D10', ['#1A1F26','#3A424E','#8C97A6','#14181E'], '石墨'),
+ ('w14', '#04121A', ['#062B36','#0E5A6B','#63C6C9','#041A24'], '深海'),
+ ('w15', '#1A0D07', ['#3D1A0C','#A34B1E','#FFC08A','#2A120A'], '落日'),
+ ('w16', '#120E1E', ['#2A1F45','#5B3F8C','#C9B4FF','#1B1530'], '薰衣草'),
+ ('w17', '#08120C', ['#0E2A1B','#1F5C3A','#9BD9A8','#0D1F15'], '森绿'),
+ ('w18', '#0A1116', ['#16262F','#2F5566','#A9CBD6','#111C22'], '雾蓝'),
+ ('w19', '#1A0F10', ['#3A1E20','#8C5055','#E8B9A8','#2A1416'], '玫瑰金'),
+ ('w20', '#080A16', ['#131A3A','#2A2F6B','#8E8FE0','#0C0F22'], '夜航'),
+ ('w21', '#0C1218', ['#1B2A33','#3E5C69','#C7D8DC','#0F171C'], '云海'),
+ ('w22', '#1B1206', ['#3A2710','#8A5B1E','#F0C583','#221708'], '琥珀'),
+ ('w23', '#08080A', ['#161619','#3A3A40','#C8AE72','#0B0B0D'], '黑金'),
+]
+
+def blob_layer(size, blobs, color_list, rng):
+    w,h=size
+    arr=np.zeros((h,w,3), dtype=np.float32)
+    yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    for (cx,cy,r,col,strength) in blobs:
+        d=np.sqrt(((xx-cx)/r)**2+((yy-cy)/r)**2)
+        m=np.clip(1.0-d,0,1)**2*strength
+        c=np.array([int(col[1:3],16),int(col[3:5],16),int(col[5:7],16)],dtype=np.float32)
+        arr+=m[...,None]*c
+        # 归一化分母
+        arr_den=None
+    return arr
+
+def make(spec):
+    key,bg,cols,name=spec
+    rng=random.Random(hash(key)&0xffff)
+    w,h=W,H
+    # 基础竖向渐变
+    top=np.array([int(cols[0][1:3],16),int(cols[0][3:5],16),int(cols[0][5:7],16)],dtype=np.float32)
+    mid=np.array([int(cols[1][1:3],16),int(cols[1][3:5],16),int(cols[1][5:7],16)],dtype=np.float32)
+    bot=np.array([int(cols[3 if len(cols)>3 else -1][1:3],16),int(cols[3 if len(cols)>3 else -1][3:5],16),int(cols[3 if len(cols)>3 else -1][5:7],16)],dtype=np.float32)
+    acc=np.array([int(cols[2][1:3],16),int(cols[2][3:5],16),int(cols[2][5:7],16)],dtype=np.float32)
+
+    yy=np.linspace(0,1,h,dtype=np.float32)[:,None,None]
+    base=top*(1-yy)+mid*yy
+
+    # 光斑层（低分辨率再放大，得到柔和渐变）
+    small_w,small_h=310,672
+    yy2,xx2=np.mgrid[0:small_h,0:small_w].astype(np.float32)
+    light=np.zeros((small_h,small_w,3),dtype=np.float32)
+    blobs=[]
+    for i in range(7):
+        cx=rng.uniform(-0.15,1.15)*small_w
+        cy=rng.uniform(-0.1,1.1)*small_h
+        r=rng.uniform(0.18,0.55)*small_w
+        st=rng.uniform(0.35,1.0)
+        col= acc if i%3 else np.array([int(cols[1][1:3],16),int(cols[1][3:5],16),int(cols[1][5:7],16)],dtype=np.float32)
+        blobs.append((cx,cy,r,col,st))
+    for (cx,cy,r,col,st) in blobs:
+        d=np.sqrt(((xx2-cx)/r)**2+((yy2-cy)/r)**2)
+        m=np.clip(1.0-d,0,1)**2.2*st
+        light+=m[...,None]*col
+    light_img=Image.fromarray(np.clip(light,0,255).astype(np.uint8)).resize((w,h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(18))
+    light_arr=np.asarray(light_img,dtype=np.float32)
+
+    # 屏幕混合
+    img=255-(255-base)*(255-light_arr)/255.0
+
+    # 细微纹理：斜向柔光带
+    band=Image.new('L',(w,h),0)
+    d=ImageDraw.Draw(band)
+    for i in range(3):
+        x0=rng.randint(-w//3,w)
+        d.polygon([(x0,0),(x0+w//4,0),(x0-w//4,h),(x0-w//2,h)], fill=rng.randint(10,26))
+    band=band.filter(ImageFilter.GaussianBlur(90))
+    b=np.asarray(band,dtype=np.float32)[...,None]/255.0
+    img=img*(1-b*0.35)+b*0.35*255
+
+    # 噪点（胶片颗粒）
+    noise=np.random.default_rng(rng.randint(0,10**6)).normal(0,4.6,(h,w,1)).astype(np.float32)
+    img=np.clip(img+noise,0,255)
+
+    # 暗角
+    vy,vx=np.mgrid[0:h,0:w].astype(np.float32)
+    dx=(vx-w/2)/(w/2); dy=(vy-h/2)/(h/2)
+    vig=np.clip(1-0.28*(dx*dx+dy*dy)**0.85,0.35,1)[...,None]
+    img=img*vig
+
+    im=Image.fromarray(np.clip(img,0,255).astype(np.uint8))
+    p=os.path.join(OUT,key+'.jpg')
+    im.save(p,'JPEG',quality=90,optimize=True,progressive=True)
+    # 缩略图（选择器用）
+    th=im.resize((132,286), Image.LANCZOS)
+    th.save(os.path.join(OUT,key+'_thumb.jpg'),'JPEG',quality=74,optimize=True)
+    return p, os.path.getsize(p), os.path.getsize(os.path.join(OUT,key+'_thumb.jpg'))
+
+total=0
+for s in SPECS:
+    p,sz,tsz=make(s)
+    total+=sz
+    print(s[0],s[3],f'{sz/1024:.0f}KB thumb {tsz/1024:.1f}KB')
+print('total MB', round(total/1048576,2))
+PYEOF
 fi
 if [ -d walls ]; then
     rm -rf app/src/main/assets/walls
@@ -44,6 +150,7 @@ if [ -d walls ]; then
         case "$f" in *_thumb.jpg) continue ;; esac
         [ -f "$f" ] && cp "$f" app/src/main/assets/walls/
     done
+    echo "wallpapers: $(ls app/src/main/assets/walls | wc -l)"
 fi
 
 printf 'rootProject.name = "work-app"\ninclude \x27:app\x27\n' > settings.gradle
