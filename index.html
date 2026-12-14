@@ -379,16 +379,32 @@
         .calc { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; margin-bottom: 16px; }
         .calc-r { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); font-weight: 600; padding: 4px 0; font-variant-numeric: tabular-nums; }
         .calc-r.minus { color: var(--danger); }
+        .calc-r.plus { color: var(--ok); }
         .calc-r.sum { font-size: 17px; font-weight: 800; color: var(--text); border-top: 1px dashed var(--line-2); margin-top: 8px; padding-top: 10px; }
 
         .chk { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 8px; font-size: 13.5px; font-weight: 600; }
         .chk input { width: 21px; height: 21px; accent-color: var(--accent); }
 
         .rule { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 13px; margin-bottom: 9px; display: flex; flex-direction: column; gap: 10px; }
-        .rule-top { display: flex; align-items: center; gap: 8px; }
-        .rule-name { flex: 1; border: none; background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); outline: none; }
-        .rule-amt { width: 72px; border: none; background: transparent; text-align: right; font-size: 16px; font-weight: 800; color: var(--danger); outline: none; font-variant-numeric: tabular-nums; }
+        .rule-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .rule-name { flex: 1 1 0; min-width: 0; width: 0; border: none; background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); outline: none; }
+        .rule-amt { flex: none; width: 74px; border: none; background: transparent; text-align: right; font-size: 16px; font-weight: 800; color: var(--danger); outline: none; font-variant-numeric: tabular-nums; }
         .rule-del { font-size: 12px; font-weight: 700; color: var(--danger); padding: 6px 10px; border-radius: 8px; background: var(--danger-soft); }
+        .rule.plus { border-color: rgba(16,185,129,0.32); }
+        .rule.plus .rule-amt { color: var(--ok); }
+        .rule-type { display: flex; gap: 5px; flex: none; }
+        .rt-btn { padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+        .rt-btn.on-d { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+        .rt-btn.on-a { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+        .fld-pair { display: flex; gap: 10px; align-items: flex-start; }
+        .fld-pair > div { flex: 1; min-width: 0; }
+        .mchips { display: flex; gap: 6px; margin-top: 8px; }
+        .mchip { flex: 1; padding: 8px 0; border-radius: 10px; font-size: 12.5px; font-weight: 800; color: var(--ok); background: var(--ok-soft); border: none; font-variant-numeric: tabular-nums; }
+        .mchip:active { transform: scale(0.96); }
+        .mchip.zero { color: var(--sub); background: var(--surface); border: 1px solid var(--line); }
+        .carry { display: flex; align-items: center; gap: 10px; background: var(--accent-soft); border-radius: var(--r-md); padding: 11px 13px; margin-bottom: 10px; }
+        .carry .ct { flex: 1; font-size: 12.5px; font-weight: 700; color: var(--accent); line-height: 1.5; }
+        .carry button { flex: none; padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 800; color: #fff; background: var(--accent); }
 
         .daygrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 4px 0 10px; }
         .daycell { height: 46px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 14.5px; font-weight: 700; }
@@ -833,6 +849,7 @@
             <div class="chip" data-f="夜班" onclick="setFilter('夜班')">夜班</div>
             <div class="chip" data-f="休息" onclick="setFilter('休息')">休息</div>
             <div class="chip" data-f="ded" onclick="setFilter('ded')">有扣款</div>
+            <div class="chip" data-f="add" onclick="setFilter('add')">有加钱</div>
         </div>
 
         <div class="list" id="recordList"></div>
@@ -1028,9 +1045,13 @@
         </div>
 
         <div class="sec">
-            <div class="sec-t" id="ruleTitle">本月扣款规则</div>
-            <div class="link" onclick="addMonthlyRule()">+ 添加</div>
+            <div class="sec-t" id="ruleTitle">本月扣款 / 加钱</div>
+            <div style="display:flex; gap:14px">
+                <div class="link" onclick="addMonthlyRule('deduct')">+ 扣款</div>
+                <div class="link" onclick="addMonthlyRule('add')" style="color:var(--ok)">+ 加钱</div>
+            </div>
         </div>
+        <div id="ruleCarry"></div>
         <div id="monthlyRuleList"></div>
 
         <div class="sec"><div class="sec-t">提醒</div><span class="muted">通知需系统授权</span></div>
@@ -1247,18 +1268,28 @@
             <div class="tpills" id="tplPills"></div>
         </div>
 
-        <div class="fld" id="customDedGroup">
-            <label>本日额外扣款</label>
-            <input type="number" id="inCustomDed" class="inp" value="0" inputmode="decimal" oninput="calcLive()" placeholder="0">
-        </div>
-
-        <div class="fld" id="customAddGroup">
-            <label>本日额外补贴</label>
-            <input type="number" id="inCustomAdd" class="inp" value="0" inputmode="decimal" oninput="calcLive()" placeholder="0">
+        <div class="fld" id="extraGroup">
+            <div class="fld-pair">
+                <div>
+                    <label style="color:var(--ok)">本日加钱</label>
+                    <input type="number" id="inCustomAdd" class="inp" value="0" inputmode="decimal" oninput="calcLive()" placeholder="奖金 / 补贴">
+                </div>
+                <div id="customDedGroup">
+                    <label>本日扣款</label>
+                    <input type="number" id="inCustomDed" class="inp" value="0" inputmode="decimal" oninput="calcLive()" placeholder="罚款 / 代扣">
+                </div>
+            </div>
+            <div class="mchips" id="addChips">
+                <button class="mchip" onclick="bumpAdd(10)">+10</button>
+                <button class="mchip" onclick="bumpAdd(20)">+20</button>
+                <button class="mchip" onclick="bumpAdd(50)">+50</button>
+                <button class="mchip" onclick="bumpAdd(100)">+100</button>
+                <button class="mchip zero" onclick="bumpAdd(0, true)">清零</button>
+            </div>
         </div>
 
         <div id="manualWrap" style="display:none; margin-bottom:14px">
-            <label style="display:block; font-size:12px; font-weight:700; color:var(--sub); margin-bottom:8px">今日需勾选扣款</label>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--sub); margin-bottom:8px">今日需勾选的项</label>
             <div id="manualList"></div>
         </div>
 
@@ -1266,7 +1297,7 @@
             <div class="calc-r"><span>基础工资</span><span id="calcBase">0.00</span></div>
             <div class="calc-r" id="lunchRow" style="display:none"><span>午餐补贴</span><span id="calcLunch">0.00</span></div>
             <div class="calc-r" id="dinnerRow" style="display:none"><span>晚餐补贴</span><span id="calcDinner">0.00</span></div>
-            <div class="calc-r" id="customAddRow" style="display:none"><span>额外补贴</span><span id="calcCustomAdd">0.00</span></div>
+            <div class="calc-r plus" id="customAddRow" style="display:none"><span>额外加钱</span><span id="calcCustomAdd">0.00</span></div>
             <div id="dailyRuleRows"></div>
             <div class="calc-r minus" id="customDedRow" style="display:none"><span>单次扣款</span><span id="calcCustomDed">0.00</span></div>
             <div class="calc-r sum"><span>当日到手</span><span id="calcTotal">0.00</span></div>
@@ -2117,43 +2148,47 @@
             const mk = monthKey(y, m);
             const recs = appData.records.filter(r => r.date && r.date.startsWith(mk));
             const rules = getRules(y, m);
-            let base = 0, hours = 0, days = 0, customDed = 0;
+            let base = 0, hours = 0, days = 0, customDed = 0, customAdd = 0;
             recs.forEach(r => {
                 base += (Number(r.base) || 0) + (Number(r.allowance) || 0) + (Number(r.customAdd) || 0);
                 hours += Number(r.hours) || 0;
                 if (r.shift !== '休息' && Number(r.hours) > 0) days++;
                 customDed += Number(r.customDed) || 0;
+                customAdd += Number(r.customAdd) || 0;
             });
 
-            let ded = customDed;
+            let ded = customDed, plus = customAdd;
             const dim = daysIn(y, m);
             rules.forEach(rule => {
                 const amt = Number(rule.amount) || 0;
+                const isAdd = rule.type === 'add';
+                let times = 0;
                 if (rule.mode === 'month') {
-                    if (recs.length > 0) ded += amt;
+                    times = recs.length > 0 ? 1 : 0;
                 } else if (rule.mode === 'day') {
-                    if (rule.dayMode === 'work') ded += amt * days;
-                    else if (rule.dayMode === 'natural') ded += amt * dim;
+                    if (rule.dayMode === 'work') times = days;
+                    else if (rule.dayMode === 'natural') times = dim;
                     else if (rule.dayMode === 'custom') {
                         let c = 0;
                         recs.forEach(r => { if (r.manualChecks && r.manualChecks.indexOf(rule.id) !== -1) c++; });
-                        ded += amt * c;
+                        times = c;
                     }
                 }
+                if (isAdd) plus += amt * times; else ded += amt * times;
             });
 
             // 每日到手（含固定扣款日）
             const map = {};
             recs.forEach(r => {
-                const v = r.shift === '休息' ? 0 : (Number(r.total) || 0);
+                const v = Number(r.total) || 0;
                 map[r.date] = (map[r.date] || 0) + v;
             });
             rules.forEach(rule => {
                 if (rule.mode === 'day' && rule.dayMode === 'custom') {
-                    const amt = Number(rule.amount) || 0;
+                    const amt = (Number(rule.amount) || 0) * (rule.type === 'add' ? 1 : -1);
                     recs.forEach(r => {
                         if (r.manualChecks && r.manualChecks.indexOf(rule.id) !== -1) {
-                            map[r.date] = (map[r.date] || 0) - amt;
+                            map[r.date] = (map[r.date] || 0) + amt;
                         }
                     });
                 }
@@ -2162,13 +2197,13 @@
                 if (rule.mode === 'month' && rule.useFixedDay && recs.length > 0) {
                     const day = Math.min(Number(rule.fixedDay) || 1, dim);
                     const ds = dateStr(y, m, day);
-                    map[ds] = (map[ds] || 0) - (Number(rule.amount) || 0);
+                    map[ds] = (map[ds] || 0) + (Number(rule.amount) || 0) * (rule.type === 'add' ? 1 : -1);
                 }
             });
 
-            const pre = base - ded;
+            const pre = base + (plus - customAdd) - ded;
             const tax = calcTax(pre);
-            return { y, m, recs, rules, base, hours, days, ded, pre, tax, net: pre - tax, map };
+            return { y, m, recs, rules, base, hours, days, ded, plus, pre, tax, net: pre - tax, map };
         }
 
         function currentSummary() { return computeMonth(currentYear, currentMonth); }
@@ -2411,7 +2446,9 @@
             if (currentFilter === '白班' || currentFilter === '夜班' || currentFilter === '休息') {
                 recs = recs.filter(r => r.shift === currentFilter);
             } else if (currentFilter === 'ded') {
-                recs = recs.filter(r => Number(r.customDed) > 0);
+                recs = recs.filter(r => Number(r.customDed) > 0 || (r.manualChecks && r.manualChecks.length));
+            } else if (currentFilter === 'add') {
+                recs = recs.filter(r => Number(r.customAdd) > 0);
             }
             recs.sort((a, b) => b.date.localeCompare(a.date));
 
@@ -2427,7 +2464,7 @@
 
             const sumEl = document.getElementById('detailSum');
             if (sumEl) {
-                const sum = recs.reduce((a, r) => a + (r.shift === '休息' ? 0 : (Number(r.total) || 0)), 0);
+                const sum = recs.reduce((a, r) => a + (Number(r.total) || 0), 0);
                 sumEl.innerText = recs.length + ' 笔 · 合计 ¥' + fmt0(sum);
             }
 
@@ -2435,7 +2472,8 @@
                 const d = Number(r.date.slice(8, 10));
                 const wk = '周' + weekdayOf(r.date);
                 const isRest = r.shift === '休息';
-                const amt = isRest ? 0 : (Number(r.total) || 0);
+                const amt = Number(r.total) || 0;
+                const blank = isRest && Math.abs(amt) < 0.005;
                 const badge = r.shift === '白班' ? 'd' : (r.shift === '夜班' ? 'n' : 'r');
                 let extra = [];
                 if (!isRest && Number(r.allowance) > 0) extra.push(`补贴 ${fmt0(r.allowance)}`);
@@ -2451,7 +2489,7 @@
                         ${extra.length ? `<div class="row-d">${extra.join(' · ')}</div>` : ''}
                         ${r.note ? `<div class="row-note">${escapeAttr(r.note)}</div>` : ''}
                     </div>
-                    <div class="row-amt" style="${amt < 0 ? 'color:var(--danger)' : ''}">${isRest ? '<em>—</em>' : fmt(amt)}</div>
+                    <div class="row-amt" style="${amt < 0 ? 'color:var(--danger)' : ''}">${blank ? '<em>—</em>' : fmt(amt)}</div>
                 </div>`;
             }).join('');
         }
@@ -3042,6 +3080,7 @@
             const dayVals = Object.keys(s.map).map(k => s.map[k]);
             const best = dayVals.length ? Math.max(0, ...dayVals) : 0;
             const rows = [
+                ['加钱合计', (s.plus > 0 ? '+' : '') + '¥' + fmt(Math.abs(s.plus)), s.plus > 0 ? 'var(--ok)' : 'var(--text)'],
                 ['扣款合计', (s.ded > 0 ? '−' : '') + '¥' + fmt(Math.abs(s.ded)), s.ded > 0 ? 'var(--danger)' : 'var(--text)'],
                 ['出勤天数', s.days + ' 天', 'var(--text)'],
                 ['总工时', s.hours + ' 小时', 'var(--text)'],
@@ -3072,7 +3111,7 @@
             document.getElementById('taxModeProg').classList.toggle('on', s.taxMode !== 'fixed');
             document.getElementById('taxModeFixed').classList.toggle('on', s.taxMode === 'fixed');
             document.getElementById('taxRateRow').style.display = s.taxMode === 'fixed' ? 'flex' : 'none';
-            document.getElementById('ruleTitle').innerText = `${currentYear}年${currentMonth + 1}月 扣款规则`;
+            document.getElementById('ruleTitle').innerText = `${currentMonth + 1}月 扣款 / 加钱`;
             const sndSeg = document.getElementById('sndSeg');
             if (sndSeg) Array.prototype.forEach.call(sndSeg.children, function (el, i) {
                 el.classList.toggle('on', (i === 0) === !!s.soundOn);
@@ -3113,19 +3152,25 @@
         function renderRules() {
             const list = document.getElementById('monthlyRuleList');
             const rules = getRules();
+            renderRuleCarry(rules.length);
             if (!rules.length) {
-                list.innerHTML = `<div class="card flat" style="text-align:center; color:var(--muted); font-size:13px; padding:22px">本月暂未配置扣款规则</div>`;
+                list.innerHTML = `<div class="card flat" style="text-align:center; color:var(--muted); font-size:13px; padding:22px 14px; line-height:1.8">本月没有规则<br>扣款和加钱都可以按日或按月算</div>`;
                 return;
             }
             list.innerHTML = rules.map(rule => {
-                let html = `<div class="rule">
+                const isAdd = rule.type === 'add';
+                let html = `<div class="rule ${isAdd ? 'plus' : ''}">
                     <div class="rule-top">
-                        <input class="rule-name" value="${escapeAttr(rule.name)}" onchange="updateRule('${rule.id}','name',this.value)" placeholder="名称，如商保">
+                        <div class="rule-type">
+                            <div class="rt-btn ${isAdd ? '' : 'on-d'}" onclick="setRuleType('${rule.id}','deduct')">扣</div>
+                            <div class="rt-btn ${isAdd ? 'on-a' : ''}" onclick="setRuleType('${rule.id}','add')">加</div>
+                        </div>
+                        <input class="rule-name" value="${escapeAttr(rule.name)}" onchange="updateRule('${rule.id}','name',this.value)" placeholder="${isAdd ? '如全勤奖、夜班补' : '如商保、宿舍'}">
                         <input class="rule-amt" type="number" inputmode="decimal" value="${rule.amount}" onchange="updateRule('${rule.id}','amount',this.value)" placeholder="0">
                     </div>
                     <div class="seg">
-                        <div class="${rule.mode === 'day' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','${rule.dayMode || 'work'}')">按日扣</div>
-                        <div class="${rule.mode === 'month' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','month',${rule.useFixedDay ? 'true' : 'false'})">按月扣</div>
+                        <div class="${rule.mode === 'day' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','${rule.dayMode || 'work'}')">按日${isAdd ? '加' : '扣'}</div>
+                        <div class="${rule.mode === 'month' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','month',${rule.useFixedDay ? 'true' : 'false'})">按月${isAdd ? '加' : '扣'}</div>
                     </div>`;
 
                 if (rule.mode === 'month') {
@@ -3139,7 +3184,7 @@
                 } else {
                     html += `<div class="seg">
                         <div class="${rule.dayMode === 'work' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','work')">仅出勤日</div>
-                        <div class="${rule.dayMode === 'natural' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','natural')">每天全扣</div>
+                        <div class="${rule.dayMode === 'natural' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','natural')">每天全${isAdd ? '加' : '扣'}</div>
                         <div class="${rule.dayMode === 'custom' ? 'on' : ''}" onclick="setRuleMode('${rule.id}','day','custom')">手动勾选</div>
                     </div>`;
                 }
@@ -3147,6 +3192,27 @@
                 html += `<div style="display:flex; justify-content:flex-end"><button class="rule-del" onclick="delRule('${rule.id}')">删除</button></div></div>`;
                 return html;
             }).join('');
+        }
+
+        function renderRuleCarry(hasRules) {
+            const box = document.getElementById('ruleCarry');
+            if (!box) return;
+            if (hasRules) { box.innerHTML = ''; return; }
+            const pm = prevMonthOf(currentYear, currentMonth);
+            const prevRules = getRules(pm.y, pm.m);
+            if (!prevRules.length) { box.innerHTML = ''; return; }
+            box.innerHTML = `<div class="carry"><div class="ct">上月有 ${prevRules.length} 条规则<br>可以一键抄到本月，再改金额</div>
+                <button onclick="carryRules()">沿用上月</button></div>`;
+        }
+
+        function carryRules() {
+            const pm = prevMonthOf(currentYear, currentMonth);
+            const prevRules = getRules(pm.y, pm.m);
+            if (!prevRules.length) return;
+            const k = monthKey(currentYear, currentMonth);
+            appData.monthlyRules[k] = prevRules.map(r => Object.assign({}, r, { id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7) }));
+            saveData(); renderRules(); renderCalendar(); renderMain(); renderStats(); buzz();
+            showToast(`已抄来 ${prevRules.length} 条规则，金额可改`);
         }
 
         function escapeAttr(s) {
@@ -3176,9 +3242,17 @@
             saveData(); renderSettings(); renderAll(); buzz();
         }
 
-        function addMonthlyRule() {
-            getRules().push({ id: String(Date.now()), name: '新扣款', amount: 0, mode: 'day', dayMode: 'work', useFixedDay: false, fixedDay: 1 });
+        function addMonthlyRule(type) {
+            const isAdd = type === 'add';
+            getRules().push({ id: String(Date.now()), name: isAdd ? '新加钱' : '新扣款', amount: 0, type: isAdd ? 'add' : 'deduct', mode: 'day', dayMode: 'work', useFixedDay: false, fixedDay: 1 });
             saveData(); renderRules(); renderCalendar(); buzz();
+        }
+
+        function setRuleType(id, type) {
+            const rule = getRules().find(r => r.id === id);
+            if (!rule) return;
+            rule.type = type === 'add' ? 'add' : 'deduct';
+            saveData(); renderRules(); renderCalendar(); renderMain(); renderStats(); buzz();
         }
 
         function updateRule(id, key, val) {
@@ -3328,10 +3402,17 @@
             document.querySelectorAll('#addSheet .seg-b[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
             const show = s !== '休息';
             document.getElementById('hoursGroup').style.display = show ? 'block' : 'none';
-            document.getElementById('customDedGroup').style.display = show ? 'block' : 'none';
-            document.getElementById('customAddGroup').style.display = show ? 'block' : 'none';
-            document.getElementById('calcBox').style.display = show ? 'block' : 'none';
+            document.getElementById('customDedGroup').style.display = 'block';
+            document.getElementById('calcBox').style.display = 'block';
             if (!skipCalc) { buzz(); calcLive(); }
+        }
+
+        function bumpAdd(v, clear) {
+            const el = document.getElementById('inCustomAdd');
+            if (clear) el.value = 0;
+            else el.value = Math.round(((parseFloat(el.value) || 0) + v) * 100) / 100;
+            buzz();
+            calcLive();
         }
 
         function changeHours(d) {
@@ -3349,9 +3430,11 @@
             const wrap = document.getElementById('manualWrap');
             if (!rules.length) { wrap.style.display = 'none'; return; }
             wrap.style.display = 'block';
-            document.getElementById('manualList').innerHTML = rules.map(r =>
-                `<label class="chk"><span>${escapeAttr(r.name)} · ¥${r.amount}</span>
-                 <input type="checkbox" ${manualChecks.indexOf(r.id) !== -1 ? 'checked' : ''} onchange="toggleManual('${r.id}', this.checked)"></label>`).join('');
+            document.getElementById('manualList').innerHTML = rules.map(r => {
+                const isAdd = r.type === 'add';
+                return `<label class="chk"><span>${escapeAttr(r.name)} · <b style="color:${isAdd ? 'var(--ok)' : 'var(--danger)'}">${isAdd ? '+' : '−'}¥${r.amount}</b></span>
+                 <input type="checkbox" ${manualChecks.indexOf(r.id) !== -1 ? 'checked' : ''} onchange="toggleManual('${r.id}', this.checked)"></label>`;
+            }).join('');
         }
 
         function toggleManual(id, on) {
@@ -3361,30 +3444,36 @@
         }
 
         function calcLive() {
-            const hrs = parseFloat(document.getElementById('inHours').value) || 0;
+            const hrsRaw = parseFloat(document.getElementById('inHours').value) || 0;
+            const hrs = currentShift === '休息' ? 0 : hrsRaw;
             const pos = posOf(sheetPos || activePosId());
-            const base = currentShift === '休息' ? 0 : hrs * pos.rate;
-            const lunch = (currentShift !== '休息' && hrs >= 8) ? pos.lunch : 0;
-            const dinner = (currentShift !== '休息' && hrs >= 10) ? pos.dinner : 0;
+            const base = hrs * pos.rate;
+            const lunch = hrs >= 8 ? pos.lunch : 0;
+            const dinner = hrs >= 10 ? pos.dinner : 0;
             const customDed = parseFloat(document.getElementById('inCustomDed').value) || 0;
             const customAdd = parseFloat(document.getElementById('inCustomAdd').value) || 0;
 
-            let dayDed = 0;
+            let dayDed = 0, dayAdd = 0;
             const rows = [];
             const ds = document.getElementById('inDate').value;
             const mk = ds ? ds.slice(0, 7) : '';
             (appData.monthlyRules[mk] || []).forEach(rule => {
                 if (rule.mode !== 'day') return;
                 const amt = Number(rule.amount) || 0;
-                if (rule.dayMode === 'work' && hrs > 0) { dayDed += amt; rows.push([rule.name + '（出勤）', amt]); }
-                else if (rule.dayMode === 'natural') { dayDed += amt; rows.push([rule.name + '（每日）', amt]); }
-                else if (rule.dayMode === 'custom' && manualChecks.indexOf(rule.id) !== -1) { dayDed += amt; rows.push([rule.name + '（勾选）', amt]); }
+                const isAdd = rule.type === 'add';
+                let hit = '';
+                if (rule.dayMode === 'work' && hrs > 0) hit = '出勤';
+                else if (rule.dayMode === 'natural') hit = '每日';
+                else if (rule.dayMode === 'custom' && manualChecks.indexOf(rule.id) !== -1) hit = '勾选';
+                if (!hit) return;
+                if (isAdd) dayAdd += amt; else dayDed += amt;
+                rows.push([rule.name + '（' + hit + '）', amt, isAdd]);
             });
 
             document.getElementById('dailyRuleRows').innerHTML = rows.map(r =>
-                `<div class="calc-r minus"><span>${escapeAttr(r[0])}</span><span>−${fmt(r[1])}</span></div>`).join('');
+                `<div class="calc-r ${r[2] ? 'plus' : 'minus'}"><span>${escapeAttr(r[0])}</span><span>${r[2] ? '+' : '−'}${fmt(r[1])}</span></div>`).join('');
 
-            const total = base + lunch + dinner + customAdd - dayDed - customDed;
+            const total = base + lunch + dinner + customAdd + dayAdd - dayDed - customDed;
             document.getElementById('calcBase').innerText = fmt(base);
             document.getElementById('lunchRow').style.display = lunch > 0 ? 'flex' : 'none';
             document.getElementById('calcLunch').innerText = fmt(lunch);
@@ -3410,15 +3499,18 @@
                 base = hrs * pos.rate;
                 allowance = (hrs >= 8 ? pos.lunch : 0) + (hrs >= 10 ? pos.dinner : 0);
             }
-            let dayDed = 0;
+            let dayDed = 0, dayAdd = 0;
             (appData.monthlyRules[ds.slice(0, 7)] || []).forEach(rule => {
                 if (rule.mode !== 'day') return;
                 const amt = Number(rule.amount) || 0;
-                if (rule.dayMode === 'work' && hrs > 0) dayDed += amt;
-                else if (rule.dayMode === 'natural') dayDed += amt;
-                else if (rule.dayMode === 'custom' && checks.indexOf(rule.id) !== -1) dayDed += amt;
+                let hit = false;
+                if (rule.dayMode === 'work' && hrs > 0) hit = true;
+                else if (rule.dayMode === 'natural') hit = true;
+                else if (rule.dayMode === 'custom' && checks.indexOf(rule.id) !== -1) hit = true;
+                if (!hit) return;
+                if (rule.type === 'add') dayAdd += amt; else dayDed += amt;
             });
-            return { base: base, allowance: allowance, total: base + allowance + customAdd - customDed - dayDed };
+            return { base: base, allowance: allowance, total: base + allowance + customAdd + dayAdd - customDed - dayDed };
         }
 
         function saveRecord() {
@@ -3788,7 +3880,7 @@
                 const t = (v === null || v === undefined) ? '' : String(v);
                 return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
             };
-            const head = ['日期', '星期', '岗位', '班次', '工时', '基础工资', '补贴', '额外扣款', '额外补贴', '当日到手', '手动扣款项', '备注'];
+            const head = ['日期', '星期', '岗位', '班次', '工时', '基础工资', '餐补', '额外扣款', '额外加钱', '当日到手', '手动扣款项', '备注'];
             const lines = recs.map(r => [
                 r.date, '周' + weekdayOf(r.date), cell(posOf(r.posId).name), cell(r.shift), r.hours,
                 fmt(r.base), fmt(r.allowance), fmt(r.customDed), fmt(r.customAdd), fmt(r.total),
@@ -3965,7 +4057,7 @@
             renderMain(); renderCalendar();
             if (document.getElementById('page-stats').classList.contains('active')) renderStats();
             if (document.getElementById('page-settings').classList.contains('active')) {
-                document.getElementById('ruleTitle').innerText = `${currentYear}年${currentMonth + 1}月 扣款规则`;
+                document.getElementById('ruleTitle').innerText = `${currentMonth + 1}月 扣款 / 加钱`;
                 renderRules();
             }
         }
