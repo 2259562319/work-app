@@ -97,8 +97,26 @@
         html[data-wall]:not([data-wall="none"]) .hd::before { opacity: 1; }
         html[data-wall]:not([data-wall="none"]) .hd-t { color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,0.28); }
         html[data-wall]:not([data-wall="none"]) .hd-s { color: rgba(255,255,255,0.82); }
-        .hd-t { font-size: 27px; font-weight: 800; letter-spacing: -0.9px; line-height: 1.15; }
+        .hd-t { font-size: 25px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; margin-top: 2px; }
         .hd-s { font-size: 12.5px; color: var(--sub); font-weight: 600; margin-top: 4px; letter-spacing: 0.2px; }
+        /* 今天上什么班：跟在日期下面，一眼看出白班/夜班/休息 */
+        .hd-shift { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+            padding: 3px 10px 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 1px;
+            letter-spacing: 0.2px; line-height: 1.5; color: var(--accent);
+            background: var(--accent-soft); border: 1px solid var(--line-2);
+            transition: transform 0.12s ease; }
+        .hd-shift:active { transform: scale(0.96); }
+        .hd-shift i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+        .hd-shift.sp-night { color: #7A5AF8; background: rgba(122,90,248,0.12); }
+        .hd-shift.sp-rest { color: #5F6B7C; background: rgba(95,107,124,0.12); }
+        .hd-shift.sp-none { color: var(--muted); background: transparent; border-style: dashed; }
+        html[data-dark="1"] .hd-shift.sp-night { color: #B9A6FF; background: rgba(122,90,248,0.20); }
+        html[data-dark="1"] .hd-shift.sp-rest { color: #A7B0BF; background: rgba(124,135,152,0.18); }
+        html[data-wall]:not([data-wall="none"]) .hd-shift {
+            color: #fff; background: rgba(255,255,255,0.20); border-color: rgba(255,255,255,0.36);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+        html[data-wall]:not([data-wall="none"]) .hd-shift.sp-none {
+            background: rgba(255,255,255,0.10); border-style: dashed; color: rgba(255,255,255,0.92); }
         .icon-btn { width: 40px; height: 40px; border-radius: 13px; background: var(--surface); border: 1px solid var(--line);
             display: flex; align-items: center; justify-content: center; color: var(--text); box-shadow: var(--shadow); transition: transform 0.12s; }
         .icon-btn:active { transform: scale(0.93); }
@@ -710,6 +728,7 @@
         <div class="hd">
             <div>
                 <div class="hd-s" id="hdSub">--</div>
+                <div class="hd-shift" id="hdShift" onclick="quickAdd(0)"><i></i><span>今天 未记工时</span></div>
                 <div class="hd-t">安心工时</div>
             </div>
             <div style="display:flex; gap:8px">
@@ -2260,9 +2279,31 @@
             if (pageActive('page-stats')) { renderStats(); statsDirty = false; } else statsDirty = true;
         }
 
+        // 今天班次胶囊：日期下面一行，白班/夜班/休息颜色不同
+        function renderHdShift() {
+            const el = document.getElementById('hdShift');
+            if (!el) return;
+            const txt = el.querySelector('span');
+            const rec = appData.records.find(r => r.date === todayStr());
+            if (!rec) {
+                el.className = 'hd-shift sp-none';
+                if (txt) txt.innerText = '今天 未记工时';
+                return;
+            }
+            const sh = rec.shift || '白班';
+            const rest = sh === '休息';
+            let cls = 'hd-shift';
+            cls += sh === '夜班' ? ' sp-night' : (rest ? ' sp-rest' : ' sp-day');
+            el.className = cls;
+            const hrs = (!rest && Number(rec.hours) > 0) ? ' ' + Number(rec.hours) + 'h' : '';
+            const money = rest ? '' : ' · ¥' + fmt0(Number(rec.total) || 0);
+            if (txt) txt.innerText = '今天 ' + sh + hrs + money;
+        }
+
         function renderMain() {
             const s = currentSummary();
             document.getElementById('hdSub').innerText = `${currentYear} 年 ${currentMonth + 1} 月`;
+            renderHdShift();
             document.getElementById('recMonth').innerHTML = `<small>${currentYear} 年</small>${currentMonth + 1} 月`;
             document.getElementById('mainNet').innerHTML = `<i>¥</i>${fmt(s.net)}`;
             document.getElementById('mainNet').classList.toggle('neg', s.net < 0);
