@@ -1,9 +1,5 @@
 name: one-off sync
-on:
-  push:
-    paths:
-      - 'version.json'
-  workflow_dispatch:
+on: push
 
 jobs:
   sync:
