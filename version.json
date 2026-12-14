@@ -1,13 +1,12 @@
 {
-  "versionCode": 34,
-  "versionName": "5.3.6",
+  "versionCode": 35,
+  "versionName": "5.3.7",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 12754154,
-  "apkSha256": "0856054f1a824d8739fda2887eb6bcd82c1c4c6bbf83787c24fe153af39a3e5d",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/bDr2QVksmx",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 主界面日期下面新增今日班次：白班蓝、夜班紫、休息灰，后面直接跟工时和当日到手\n· 还没记的时候显示「今天 未记工时」，点一下就能补记\n· 深色模式和壁纸下单独调了配色，不会被背景吃掉\n· 其余逻辑与 5.3.5 一致\n"
+  "updateDesc": "· 日历里每个记过的日子都标了班次：白班蓝、夜班紫、休息灰，金额照常显示\n· 主界面日期下面的今日班次保留，两边颜色一致，扫一眼就能对上\n· 深色模式下徽标用实心底色，小字也看得清\n· 其余逻辑与 5.3.6 一致\n"
 }
