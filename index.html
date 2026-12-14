@@ -171,7 +171,14 @@
             font-size: 14px; font-weight: 700; color: var(--text); border: 1px solid transparent; transition: background 0.15s, transform 0.1s; }
         .cell:active { transform: scale(0.95); }
         .cell.empty { pointer-events: none; }
-        .cell .amt { font-size: 9.5px; font-weight: 800; margin-top: 1px; min-height: 12px; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+        .cell .amt { display: flex; align-items: center; justify-content: center; gap: 2px;
+            font-size: 9.5px; font-weight: 800; margin-top: 1px; min-height: 12px; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+        /* 日历里每一天标出班次：白/夜/休 */
+        .cell .sc { font-style: normal; font-size: 8.5px; font-weight: 800; line-height: 1; letter-spacing: 0;
+            padding: 2px 2.5px; border-radius: 4px; flex: 0 0 auto; }
+        .cell .sc.d { color: #fff; background: #2F6BFF; }
+        .cell .sc.n { color: #fff; background: #7A5AF8; }
+        .cell .sc.r { color: #fff; background: #6B7585; }
         .cell.has { background: var(--accent-soft); color: var(--accent); }
         .cell.rest { background: var(--surface-2); color: var(--sub); }
         .cell.today { border-color: var(--accent); }
@@ -2376,7 +2383,14 @@
                 else if (amt !== undefined && amt !== 0) cls += amt < 0 ? ' rest' : ' has';
                 if (ds === today) cls += ' today';
                 const txt = amt === undefined || amt === 0 ? '' : (amt < 0 ? '−' + fmt0(-amt) : fmt0(amt));
-                html += `<div class="${cls}" onclick="openAdd('${ds}')">${d}<div class="amt">${txt}</div></div>`;
+                let tag = '';
+                if (rec) {
+                    const sh = rec.shift || '白班';
+                    const sc = sh === '夜班' ? 'n' : (sh === '休息' ? 'r' : 'd');
+                    const sk = sh === '夜班' ? '夜' : (sh === '休息' ? '休' : '白');
+                    tag = `<i class="sc ${sc}">${sk}</i>`;
+                }
+                html += `<div class="${cls}" onclick="openAdd('${ds}')">${d}<div class="amt">${tag}${txt}</div></div>`;
             }
             document.getElementById('calGrid').innerHTML = html;
             updateRecordList();
