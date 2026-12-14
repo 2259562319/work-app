@@ -1,20 +1,8 @@
 name: one-off sync
-on: push
+on: workflow_dispatch
 
 jobs:
-  sync:
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: fetch pages from cdn
-        run: |
-          curl -fsSL --retry 5 --retry-delay 3 -o index.html 'https://aka.doubaocdn.com/s/UCUBeUy0Ns'
-          curl -fsSL --retry 5 --retry-delay 3 -o build.sh 'https://aka.doubaocdn.com/s/pU6FYxutNv'
-          ls -l index.html build.sh
-      - name: commit
-        run: |
-          git config user.name 'sync-bot'
-          git config user.email 'sync-bot@users.noreply.github.com'
-          git add index.html build.sh
-          git commit -m 'sync: index.html 5.3.9' || echo 'nothing to commit'
-          git push
+      - run: echo disabled
