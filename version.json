@@ -1,13 +1,13 @@
 {
-  "versionCode": 36,
-  "versionName": "5.3.8",
+  "versionCode": 37,
+  "versionName": "5.3.9",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
   "size": 0,
   "apkSha256": "",
   "downloadUrls": [
-    "https://github.com/2259562319/work-app/releases/download/v5.3.8/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.3.9/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 设置里新增「加钱」规则：全勤奖、夜班补、餐补、奖金，都能按日或按月自动算进当月\n· 记一笔里「本日加钱」和「本日扣款」并排显示，加钱带 +10 / +20 / +50 / +100 快捷键，点两下就填好\n· 休息日也能单独记一笔加钱，日历、明细、统计一起算进去\n· 明细新增「有加钱」筛选，统计页单列加钱合计；本月规则可一键沿用上月\n"
+  "updateDesc": "· 首页新增「加钱 / 扣钱 / 今天休息」三个快捷入口，点开输个金额就行，不用走完整记账流程\n· 加钱扣钱都带 +10 / +20 / +50 / +100 / +200 快捷键和上次金额回填，奖金 / 全勤 / 加班费 / 罚款 / 迟到一点就填好\n· 金额可以算到任意一天，那天没记录会自动补一条，不占出勤天\n· 首页汇总多出「加钱」一栏，跟扣款并排；明细里加钱绿色、扣款红色\n· 顶部标题不再被状态栏时间压住\n"
 }
