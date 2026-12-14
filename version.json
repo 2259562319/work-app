@@ -1,14 +1,13 @@
 {
-  "versionCode": 37,
-  "versionName": "5.3.9",
-  "downloadUrl": "https://aka.doubaocdn.com/s/pgA49cIut4",
-  "size": 12759508,
-  "apkSha256": "24fbaddf1df52542ed8cc052d194ae22678cb4fe20c1461e925bbc7aa1cf28a6",
+  "versionCode": 38,
+  "versionName": "5.4.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.4.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/pgA49cIut4",
-    "https://github.com/2259562319/work-app/releases/download/v5.3.9/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.4.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 首页新增「加钱 / 扣钱 / 今天休息」三个快捷入口，点开输个金额就行，不用走完整记账流程\n· 加钱扣钱都带 +10 / +20 / +50 / +100 / +200 快捷键和上次金额回填，奖金 / 全勤 / 加班费 / 罚款 / 迟到一点就填好\n· 金额可以算到任意一天，那天没记录会自动补一条，不占出勤天\n· 首页汇总多出「加钱」一栏，跟扣款并排；明细里加钱绿色、扣款红色\n· 顶部标题不再被状态栏时间压住\n"
+  "updateDesc": "· 新增玻璃外观：壁纸能透到卡片里，汇总卡片 / 列表卡片 / 底部导航 / 弹窗四个板块各自调透明度，另有壁纸暗度\n· 设置里新增紧凑模式，行高间距收一点，一屏能多看几条记录\n· 切换页签会记住原来的位置，同一页签再点一下直接回到顶部\n· 设置里可以一键把上月班表复制到本月，只补还没记的日期，金额按现在的时薪重算\n· 金额位数多时自动缩小字号，长数字不再顶出卡片\n"
 }

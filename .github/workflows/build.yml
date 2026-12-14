@@ -1,5 +1,5 @@
 name: Build APK
-# trigger: 5.3.9 build 37 (custom add-money panel + safe-top)
+# trigger: 5.4.0 build 38 (glass ui + density)
 on:
   push:
     paths-ignore:
@@ -15,10 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Sync 5.3.9 sources from CDN
+      - name: Sync sources from CDN
         run: |
-          curl -fsSL --retry 6 --retry-delay 3 -o index.html 'https://aka.doubaocdn.com/s/UCUBeUy0Ns'
-          curl -fsSL --retry 6 --retry-delay 3 -o build.sh 'https://aka.doubaocdn.com/s/pU6FYxutNv'
+          IDX=$(sed -n 1p cdnsrc.txt)
+          BLD=$(sed -n 2p cdnsrc.txt)
+          echo "index: $IDX"
+          echo "build: $BLD"
+          curl -fsSL --retry 6 --retry-delay 3 -o index.html "$IDX"
+          curl -fsSL --retry 6 --retry-delay 3 -o build.sh "$BLD"
           chmod +x build.sh
           sha256sum index.html build.sh
 
