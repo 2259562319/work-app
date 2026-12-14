@@ -1,13 +1,12 @@
 {
-  "versionCode": 33,
-  "versionName": "5.3.5",
+  "versionCode": 34,
+  "versionName": "5.3.6",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 12753383,
-  "apkSha256": "6bc7df997b3eb28461d017a3be9dbf1d7c9b0cc479601618e6f9d9ebd50a9883",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/Ckt3TNrF2O",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 修：来回翻壁纸后，之前那几张的原图会一直留在内存里，用久了容易变卡；现在切走就释放，只保留当前一张\n· 原生读取壁纸的缓存也改成只留最近 3 张，内存占用更稳\n· 壁纸选择仍是一行横滑的小色块，设置页比 5.3.3 短一半\n· 安装包 12.8MB，壁纸原图随包提供\n"
+  "updateDesc": "· 主界面日期下面新增今日班次：白班蓝、夜班紫、休息灰，后面直接跟工时和当日到手\n· 还没记的时候显示「今天 未记工时」，点一下就能补记\n· 深色模式和壁纸下单独调了配色，不会被背景吃掉\n· 其余逻辑与 5.3.5 一致\n"
 }
