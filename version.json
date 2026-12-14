@@ -1,14 +1,13 @@
 {
-  "versionCode": 38,
-  "versionName": "5.4.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/2HnUbUUoNN",
-  "size": 12764883,
-  "apkSha256": "6fb3ac11cdf97c767af495541ebfabb49b17ac68bb99d3f607f8c0a98c72b76f",
+  "versionCode": 39,
+  "versionName": "5.5.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.5.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/2HnUbUUoNN",
-    "https://github.com/2259562319/work-app/releases/download/v5.4.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.5.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 新增玻璃外观：壁纸能透到卡片里，汇总卡片 / 列表卡片 / 底部导航 / 弹窗四个板块各自调透明度，另有壁纸暗度\n· 设置里新增紧凑模式，行高间距收一点，一屏能多看几条记录\n· 切换页签会记住原来的位置，同一页签再点一下直接回到顶部\n· 设置里可以一键把上月班表复制到本月，只补还没记的日期，金额按现在的时薪重算\n· 金额位数多时自动缩小字号，长数字不再顶出卡片\n"
+  "updateDesc": "· 修复浅色模式下选中班次按钮字看不见的问题（选中态被玻璃底色盖住了）\n· 记一笔重新排版：日期和星期并排一行，加钱/扣款改为并排两个小面板，去掉了那一排 +10/+20/+50/+100 快捷金额按钮\n· 弹窗顶部实时显示当日到手金额，改工时、改加钱扣款不用滚到底部看\n· 保存按钮固定在弹窗底部，内容再长也不用滚到底\n· 常用班次档位会跟着当前班次和工时高亮\n"
 }
