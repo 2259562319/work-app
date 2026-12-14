@@ -1,13 +1,13 @@
 {
-  "versionCode": 35,
-  "versionName": "5.3.7",
+  "versionCode": 36,
+  "versionName": "5.3.8",
   "downloadUrl": "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-  "size": 12754412,
-  "apkSha256": "ed0707ed35d09b5b76bb656752870f2e1aa23b8c6d6b3ca1b5c9df06c9059d00",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/d0mfLRbEVL",
+    "https://github.com/2259562319/work-app/releases/download/v5.3.8/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 日历里每个记过的日子都标了班次：白班蓝、夜班紫、休息灰，金额照常显示\n· 主界面日期下面的今日班次保留，两边颜色一致，扫一眼就能对上\n· 深色模式下徽标用实心底色，小字也看得清\n· 其余逻辑与 5.3.6 一致\n"
+  "updateDesc": "· 设置里新增「加钱」规则：全勤奖、夜班补、餐补、奖金，都能按日或按月自动算进当月\n· 记一笔里「本日加钱」和「本日扣款」并排显示，加钱带 +10 / +20 / +50 / +100 快捷键，点两下就填好\n· 休息日也能单独记一笔加钱，日历、明细、统计一起算进去\n· 明细新增「有加钱」筛选，统计页单列加钱合计；本月规则可一键沿用上月\n"
 }
