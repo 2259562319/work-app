@@ -1,21 +1,20 @@
 {
-  "versionCode": 43,
-  "versionName": "5.9.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/uRM46utquV",
-  "size": 12773575,
-  "apkSha256": "bc6ab7f97d8971bd48c470556285990f4b5b58dcee0bb6b6c0410bded6374811",
+  "versionCode": 44,
+  "versionName": "5.10.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.10.0/anxin-gongshi.apk",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/uRM46utquV",
-    "https://github.com/2259562319/work-app/releases/download/v5.9.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.10.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
+  "size": 0,
+  "apkSha256": "",
   "updateDesc": [
-    "设置页拆成四层目录：外观与壁纸 / 岗位与薪资 / 提醒与数据 / 关于与更新，点进去只看这一组，右上角返回。",
-    "玻璃滑杆改成「壁纸透出百分比」：0% 是实心卡片，100% 完全透出，四个板块分开调。",
-    "老版本保存的透明度作废，升级后按 14% / 16% / 6% / 6% 重设一次。",
-    "壁纸明暗和主题反差大时自动补底，深色壁纸下卡片不再糊成一层灰。",
-    "毛玻璃重新配了模糊、饱和和亮度，边框加实，卡片边界看得清。",
-    "滑杆提示改成一句话说明，拖到哪一步、看到什么效果都对得上。"
+    "整套界面重做：卡片全部改成实心白卡（深色模式深卡），去掉卡片上的毛玻璃，字不再跟着壁纸糊。",
+    "壁纸退到背景层：整体模糊后当底色，顶栏与页面同色。原来的四个透明度滑杆换成一根「壁纸强度」，0 是纯背景，往右壁纸越清楚。",
+    "首页操作收进一张卡：记今天、补昨天、照抄上次、批量补、加钱、扣钱、今天休息七件事在同一张卡里分两行，不再满屏悬浮胶囊。",
+    "月份切换收进日历卡左上角，回到本月跟在同一行，少一行空白。",
+    "设置子页的返回键现在回上一级目录，不再直接跳回首页。",
+    "手机系统返回键按层级退：先关弹窗，再退子页到目录，再回记录页，连按两次才退出。"
   ]
 }
