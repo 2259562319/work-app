@@ -1,13 +1,13 @@
 {
-  "versionCode": 41,
-  "versionName": "5.7.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/4FS3DOmFni",
-  "size": 12772399,
-  "apkSha256": "aee75ba9475f6f26352ac47bad59993362990d4c0490da5f879de978308f170f",
+  "versionCode": 42,
+  "versionName": "5.8.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.8.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/4FS3DOmFni",
-    "https://github.com/2259562319/work-app/releases/download/v5.7.0/anxin-gongshi.apk",
-    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+    "https://github.com/2259562319/work-app/releases/download/v5.8.0/anxin-gongshi.apk",
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 玻璃外观加了可读性保底：四个板块各有下限，滑到最左文字也不会糊在壁纸上\n· 卡片和导航背后加了毛玻璃虚化，壁纸再花也不影响读数\n· 顶部加渐变过渡，状态栏时间电量和大标题不再跟壁纸重叠\n· 状态栏图标跟着壁纸明暗自动切深色或白色\n· 壁纸和主题一深一浅时，玻璃自动加一层实底，不会再发灰发脏\n· 底部导航底色加实、上方加渐隐，图标文字不再透出后面的内容\n· 修了「现在记」按钮在低透明度下白字看不见的问题\n· 透明度被保底顶回来时，滑杆会跟着回位，手指和数字不再对不上\n"
+  "updateDesc": "· 顶栏改成吸顶：内容滚到哪都不会再压到状态栏\n· 标题、月份、今天状态重新排序，去掉那个虚框药丸\n· 底部导航改成悬浮胶囊，内容在它背后渐隐，不再跟图标叠字\n· 去掉压住日历的悬浮加号，记工时仍是一点头部两个入口\n· 玻璃透明度取消强制下限，0%–100% 想调多少调多少\n· 日历班次改成小圆点，格子等宽对齐，金额看着更清爽\n· 设置里的滑杆重排成一行名字数值、一行轨道\n· 加钱/扣钱去掉彩色底块，只留彩色符号\n"
 }
