@@ -1,13 +1,13 @@
 {
   "versionCode": 41,
   "versionName": "5.7.0",
-  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.7.0/anxin-gongshi.apk",
-  "size": 0,
-  "apkSha256": "",
+  "downloadUrl": "https://aka.doubaocdn.com/s/4FS3DOmFni",
+  "size": 12772399,
+  "apkSha256": "aee75ba9475f6f26352ac47bad59993362990d4c0490da5f879de978308f170f",
   "downloadUrls": [
+    "https://aka.doubaocdn.com/s/4FS3DOmFni",
     "https://github.com/2259562319/work-app/releases/download/v5.7.0/anxin-gongshi.apk",
-    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
-    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": "· 玻璃外观加了可读性保底：四个板块各有下限，滑到最左文字也不会糊在壁纸上\n· 卡片和导航背后加了毛玻璃虚化，壁纸再花也不影响读数\n· 顶部加渐变过渡，状态栏时间电量和大标题不再跟壁纸重叠\n· 状态栏图标跟着壁纸明暗自动切深色或白色\n· 壁纸和主题一深一浅时，玻璃自动加一层实底，不会再发灰发脏\n· 底部导航底色加实、上方加渐隐，图标文字不再透出后面的内容\n· 修了「现在记」按钮在低透明度下白字看不见的问题\n· 透明度被保底顶回来时，滑杆会跟着回位，手指和数字不再对不上\n"
 }
