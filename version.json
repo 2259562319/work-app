@@ -1,14 +1,15 @@
 {
   "versionCode": 44,
   "versionName": "5.10.0",
-  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.10.0/anxin-gongshi.apk",
+  "downloadUrl": "https://aka.doubaocdn.com/s/lQmsSZdlN7",
+  "size": 12776233,
+  "apkSha256": "0ea9fd34236ac640b17ae9aea5f89a1d236b85d2875b9ac0b30fe1d6a7832244",
   "downloadUrls": [
+    "https://aka.doubaocdn.com/s/lQmsSZdlN7",
     "https://github.com/2259562319/work-app/releases/download/v5.10.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "size": 0,
-  "apkSha256": "",
   "updateDesc": [
     "整套界面重做：卡片全部改成实心白卡（深色模式深卡），去掉卡片上的毛玻璃，字不再跟着壁纸糊。",
     "壁纸退到背景层：整体模糊后当底色，顶栏与页面同色。原来的四个透明度滑杆换成一根「壁纸强度」，0 是纯背景，往右壁纸越清楚。",
