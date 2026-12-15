@@ -1,21 +1,20 @@
 {
-  "versionCode": 44,
-  "versionName": "5.10.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/lQmsSZdlN7",
+  "versionCode": 45,
+  "versionName": "5.11.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.11.0/anxin-gongshi.apk",
   "size": 12776233,
   "apkSha256": "0ea9fd34236ac640b17ae9aea5f89a1d236b85d2875b9ac0b30fe1d6a7832244",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/lQmsSZdlN7",
-    "https://github.com/2259562319/work-app/releases/download/v5.10.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.11.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
-    "整套界面重做：卡片全部改成实心白卡（深色模式深卡），去掉卡片上的毛玻璃，字不再跟着壁纸糊。",
-    "壁纸退到背景层：整体模糊后当底色，顶栏与页面同色。原来的四个透明度滑杆换成一根「壁纸强度」，0 是纯背景，往右壁纸越清楚。",
-    "首页操作收进一张卡：记今天、补昨天、照抄上次、批量补、加钱、扣钱、今天休息七件事在同一张卡里分两行，不再满屏悬浮胶囊。",
-    "月份切换收进日历卡左上角，回到本月跟在同一行，少一行空白。",
-    "设置子页的返回键现在回上一级目录，不再直接跳回首页。",
-    "手机系统返回键按层级退：先关弹窗，再退子页到目录，再回记录页，连按两次才退出。"
+    "界面结构和布局整套重做，不复用上一版任何一层：顶部是壁纸区，本月到手金额直接放在壁纸上，壁纸原图不再模糊、不再盖灰幕。",
+    "下面是一整张白纸（深色模式深色纸），从壁纸上压下来，概览、记工、日历、明细都在这张纸上，用分线分段，不再是一堆浮在背景上的卡片。",
+    "底部导航改成贴屏幕底边的整条导航，和这张纸连成一体，取消悬浮胶囊和外层渐变。",
+    "顶部壁纸高度可调：设置 → 外观里那根滑杆，往右壁纸露得多、金额更大，往左收窄一屏多看一行。",
+    "筛选条右侧加了渐隐，横向多余的部分有提示，不再硬切。",
+    "设置页的页脚沉到页面底部，中间不再留一块空洞；走势图柱子改成等宽竖条。"
   ]
 }
