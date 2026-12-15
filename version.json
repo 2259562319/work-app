@@ -1,14 +1,13 @@
 {
-  "versionCode": 39,
-  "versionName": "5.5.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/HlJnw6OZAw",
-  "size": 12765947,
-  "apkSha256": "bf4f77b0f7633a237a3b41e53bd8657f072fc5f40804b14d714076ba5f1770e6",
+  "versionCode": 40,
+  "versionName": "5.6.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.6.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/HlJnw6OZAw",
-    "https://github.com/2259562319/work-app/releases/download/v5.5.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.6.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 修复浅色模式下选中班次按钮字看不见的问题（选中态被玻璃底色盖住了）\n· 记一笔重新排版：日期和星期并排一行，加钱/扣款改为并排两个小面板，去掉了那一排 +10/+20/+50/+100 快捷金额按钮\n· 弹窗顶部实时显示当日到手金额，改工时、改加钱扣款不用滚到底部看\n· 保存按钮固定在弹窗底部，内容再长也不用滚到底\n· 常用班次档位会跟着当前班次和工时高亮\n"
+  "updateDesc": "· 岗位新增薪资方式：按时薪 / 按件 / 底薪+计件，设置里点一下就能切\n· 底薪+计件：底薪按月计薪天数摊到出勤日，满勤正好拿满底薪，计件按件数×单价另算\n· 记一笔新增件数输入，± 和数字都能改，下面实时显示单价和这件数能拿多少\n· 首页第二栏有件数时自动变成总件数，统计页多出底薪合计 / 计件合计 / 总件数 / 平均单价\n· 记录列表显示件数，导出的 CSV 增加件数、日底薪、计件工资三列\n"
 }
