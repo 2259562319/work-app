@@ -1,14 +1,13 @@
 {
-  "versionCode": 40,
-  "versionName": "5.6.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/a1GsMVBUuy",
-  "size": 12769713,
-  "apkSha256": "c29bd717158923c492318847f0ffc8dfb9499e6709839d6f95722e900b4d2c59",
+  "versionCode": 41,
+  "versionName": "5.7.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.7.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/a1GsMVBUuy",
-    "https://github.com/2259562319/work-app/releases/download/v5.6.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.7.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "updateDesc": "· 岗位新增薪资方式：按时薪 / 按件 / 底薪+计件，设置里点一下就能切\n· 底薪+计件：底薪按月计薪天数摊到出勤日，满勤正好拿满底薪，计件按件数×单价另算\n· 记一笔新增件数输入，± 和数字都能改，下面实时显示单价和这件数能拿多少\n· 首页第二栏有件数时自动变成总件数，统计页多出底薪合计 / 计件合计 / 总件数 / 平均单价\n· 记录列表显示件数，导出的 CSV 增加件数、日底薪、计件工资三列\n"
+  "updateDesc": "· 玻璃外观加了可读性保底：四个板块各有下限，滑到最左文字也不会糊在壁纸上\n· 卡片和导航背后加了毛玻璃虚化，壁纸再花也不影响读数\n· 顶部加渐变过渡，状态栏时间电量和大标题不再跟壁纸重叠\n· 状态栏图标跟着壁纸明暗自动切深色或白色\n· 壁纸和主题一深一浅时，玻璃自动加一层实底，不会再发灰发脏\n· 底部导航底色加实、上方加渐隐，图标文字不再透出后面的内容\n· 修了「现在记」按钮在低透明度下白字看不见的问题\n· 透明度被保底顶回来时，滑杆会跟着回位，手指和数字不再对不上\n"
 }
