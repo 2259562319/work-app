@@ -1,14 +1,15 @@
 {
   "versionCode": 43,
   "versionName": "5.9.0",
-  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.9.0/anxin-gongshi.apk",
+  "downloadUrl": "https://aka.doubaocdn.com/s/uRM46utquV",
+  "size": 12773575,
+  "apkSha256": "bc6ab7f97d8971bd48c470556285990f4b5b58dcee0bb6b6c0410bded6374811",
   "downloadUrls": [
+    "https://aka.doubaocdn.com/s/uRM46utquV",
     "https://github.com/2259562319/work-app/releases/download/v5.9.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
-  "size": 0,
-  "apkSha256": "",
   "updateDesc": [
     "设置页拆成四层目录：外观与壁纸 / 岗位与薪资 / 提醒与数据 / 关于与更新，点进去只看这一组，右上角返回。",
     "玻璃滑杆改成「壁纸透出百分比」：0% 是实心卡片，100% 完全透出，四个板块分开调。",
