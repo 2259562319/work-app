@@ -1,19 +1,18 @@
 {
-  "versionCode": 48,
-  "versionName": "5.12.0",
+  "versionCode": 49,
+  "versionName": "5.12.1",
   "downloadUrl": "https://aka.doubaocdn.com/s/rMolSp5gZm",
-  "size": 12783802,
-  "apkSha256": "594a73a69bdb29b3819aa6a19a197c032e1c0b22a1545a292257abea7faccc82",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/rMolSp5gZm",
-    "https://github.com/2259562319/work-app/releases/download/v5.12.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.12.1/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
     "壁纸透明：设置 → 外观与壁纸里新增「壁纸透明（全部）」滑杆，0 到 100 无级调节，拉到 100 时首页、设置页、统计页整片都让给壁纸。",
     "分区微调：概览、记工、日历、明细、设置页、统计页可以各自设透明度，只想让日历透、上面留白也可以；点「跟全部」恢复跟随。",
-    "字不会糊：透明时按壁纸整体明暗自动切换深字/浅字，并在文字下垫一层很淡的衬底，壁纸照样看得见，全程不做模糊；不想垫可以在同一页关掉「文字衬底」。",
+    "字不会糊：透明时按壁纸整体明暗自动切换深字/浅字，并在文字下面垫一层很淡的衬底，壁纸照样看得见，全程不做模糊；不想垫可以在同一页关掉「文字衬底」。",
     "底部导航改成贴边整条并压一层薄底，滚动时不再和下面的内容压在一起。"
   ]
 }
