@@ -1,18 +1,18 @@
 {
-  "versionCode": 47,
-  "versionName": "5.11.2",
+  "versionCode": 48,
+  "versionName": "5.12.0",
   "downloadUrl": "https://aka.doubaocdn.com/s/TdVq48pJDd",
-  "size": 12777850,
-  "apkSha256": "aa10bc4f461d84b5b808f45f3ecca6a7fdc5047a4fdc2bcd9d88d04162d4b167",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/TdVq48pJDd",
-    "https://github.com/2259562319/work-app/releases/download/v5.11.2/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.12.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
-    "取消安装包的哈希拦截：同一个签名的新包直接覆盖安装，不再出现「校验不一致被拦截」。记录、设置、壁纸、快照全部保留，装完直接接着用。",
-    "安装完整性只做基本检查（文件完整、是本应用），签名是否一致交给系统安装器判断，签名对不上的包系统自己就会拒绝。",
-    "更新弹窗底部说明改成「同一签名直接覆盖安装」，设置页那一项改成「更新方式」。"
+    "壁纸透明：设置 → 外观与壁纸里新增「壁纸透明（全部）」滑杆，0 到 100 无级调节，拉到 100 时首页、设置页、统计页整片都让给壁纸。",
+    "分区微调：概览、记工、日历、明细、设置页、统计页可以各自设透明度，只想让日历透、上面留白也可以；点「跟全部」恢复跟随。",
+    "字不会糊：透明时按壁纸整体明暗自动切换深字/浅字，并在文字下垫一层很淡的衬底，壁纸照样看得见，全程不做模糊；不想垫可以在同一页关掉「文字衬底」。",
+    "底部导航改成贴边整条并压一层薄底，滚动时不再和下面的内容压在一起。"
   ]
 }
