@@ -1,21 +1,17 @@
 {
-  "versionCode": 45,
-  "versionName": "5.11.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/YUrG5jOy4g",
-  "size": 12778389,
-  "apkSha256": "67c0cb800d85b88481d54a7c74a9e0a8af276d55e523b2e05e15b3113edd317c",
+  "versionCode": 46,
+  "versionName": "5.11.1",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.11.1/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/YUrG5jOy4g",
-    "https://github.com/2259562319/work-app/releases/download/v5.11.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.11.1/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
-    "界面结构和布局整套重做，不复用上一版任何一层：顶部是壁纸区，本月到手金额直接放在壁纸上，壁纸原图不再模糊、不再盖灰幕。",
-    "下面是一整张白纸（深色模式深色纸），从壁纸上压下来，概览、记工、日历、明细都在这张纸上，用分线分段，不再是一堆浮在背景上的卡片。",
-    "底部导航改成贴屏幕底边的整条导航，和这张纸连成一体，取消悬浮胶囊和外层渐变。",
-    "顶部壁纸高度可调：设置 → 外观里那根滑杆，往右壁纸露得多、金额更大，往左收窄一屏多看一行。",
-    "筛选条右侧加了渐隐，横向多余的部分有提示，不再硬切。",
-    "设置页的页脚沉到页面底部，中间不再留一块空洞；走势图柱子改成等宽竖条。"
+    "取消安装包的哈希拦截：同一个签名的新包直接覆盖安装，不再出现「校验不一致被拦截」。记录、设置、壁纸、快照全部保留，装完直接接着用。",
+    "安装完整性只做基本检查（文件完整、是本应用），签名是否一致交给系统安装器判断，签名对不上的包系统自己就会拒绝。",
+    "更新弹窗底部说明改成「同一签名直接覆盖安装」，设置页那一项改成「更新方式」。"
   ]
 }
