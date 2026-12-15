@@ -1,19 +1,19 @@
 {
-  "versionCode": 49,
-  "versionName": "5.12.1",
-  "downloadUrl": "https://aka.doubaocdn.com/s/q8eG4EChUT",
-  "size": 12783819,
-  "apkSha256": "42ce8f9fb59be6fe12dd6759e2ac0363a191d837903129283d78c99a353a6e0e",
+  "versionCode": 50,
+  "versionName": "5.13.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.13.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/q8eG4EChUT",
-    "https://github.com/2259562319/work-app/releases/download/v5.12.1/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.13.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
-    "壁纸透明：设置 → 外观与壁纸里新增「壁纸透明（全部）」滑杆，0 到 100 无级调节，拉到 100 时首页、设置页、统计页整片都让给壁纸。",
-    "分区微调：概览、记工、日历、明细、设置页、统计页可以各自设透明度，只想让日历透、上面留白也可以；点「跟全部」恢复跟随。",
-    "字不会糊：透明时按壁纸整体明暗自动切换深字/浅字，并在文字下面垫一层很淡的衬底，壁纸照样看得见，全程不做模糊；不想垫可以在同一页关掉「文字衬底」。",
-    "底部导航改成贴边整条并压一层薄底，滚动时不再和下面的内容压在一起。"
+    "备份重做：设置 →「提醒与备份」里先看到上次备份是几点、什么来源、几条记录、占了多大，下面并排「立即备份」和「导出文件」，一点就好。",
+    "自动备份：每天第一次打开自动存一份，手动备份保留 5 / 10 / 20 份可自己选，超出自动清最旧的；旧版本留下的每日快照也一起列进来，不丢也不重复占地方。",
+    "恢复有退路：恢复备份、导入文件之前会先把当前数据存一份，后悔还能退回来；每条备份都标明来源、记录条数和大小。",
+    "换手机：新增「发送备份文件到网盘 / 微信」，文件真正存到「下载/安心工时」；到新机用「从备份文件恢复」选那个文件即可。",
+    "修复：深色壁纸或深色主题下，白底按钮的字看不见（导出 CSV、导出文件等），分段选择器也一并修好。"
   ]
 }
