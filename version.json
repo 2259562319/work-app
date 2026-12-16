@@ -1,20 +1,18 @@
 {
-  "versionCode": 50,
-  "versionName": "5.13.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/UM1TANfqrW",
-  "size": 12788812,
-  "apkSha256": "4c86edbed2580b24c1a339416082df54b2bf2a7d95613c9d3a47a62d4ddbaee0",
+  "versionCode": 51,
+  "versionName": "5.14.0",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.14.0/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/UM1TANfqrW",
-    "https://github.com/2259562319/work-app/releases/download/v5.13.0/anxin-gongshi.apk",
+    "https://github.com/2259562319/work-app/releases/download/v5.14.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
   ],
   "updateDesc": [
-    "备份重做：设置 →「提醒与备份」里先看到上次备份是几点、什么来源、几条记录、占了多大，下面并排「立即备份」和「导出文件」，一点就好。",
-    "自动备份：每天第一次打开自动存一份，手动备份保留 5 / 10 / 20 份可自己选，超出自动清最旧的；旧版本留下的每日快照也一起列进来，不丢也不重复占地方。",
-    "恢复有退路：恢复备份、导入文件之前会先把当前数据存一份，后悔还能退回来；每条备份都标明来源、记录条数和大小。",
-    "换手机：新增「发送备份文件到网盘 / 微信」，文件真正存到「下载/安心工时」；到新机用「从备份文件恢复」选那个文件即可。",
-    "修复：深色壁纸或深色主题下，白底按钮的字看不见（导出 CSV、导出文件等），分段选择器也一并修好。"
+    "版本回退：设置 →「关于与更新」→「回退到旧版本」，可以选前五个版本（5.12.1 / 5.12.0 / 5.11.2 / 5.11.0 / 5.10.0），点一下换界面，随时能切回最新版。",
+    "数据不丢：回退只换界面、不换安装包，记录、备份、设置都还在本机；切换前还会先自动备份一份当前数据，切回来再切回去都不会少。",
+    "回退时屏幕右侧有个小圆点写着版本号，点它就能换版本或回到最新，不会占着底部按钮。",
+    "顺带修好：深色壁纸下白底按钮白字、备份列表里两条同一分钟的备份分不清时间。"
   ]
 }
