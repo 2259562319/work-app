@@ -1,1 +1,18 @@
-PLACEHOLDER
+{
+  "versionCode": 52,
+  "versionName": "5.14.1",
+  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.14.1/anxin-gongshi.apk",
+  "size": 0,
+  "apkSha256": "",
+  "downloadUrls": [
+    "https://github.com/2259562319/work-app/releases/download/v5.14.1/anxin-gongshi.apk",
+    "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
+    "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
+  ],
+  "updateDesc": [
+    "修好了：点「回退到旧版本」提示“这台设备不支持版本回退”。原因是几个原生接口被写在了错误的位置，编译没问题但网页调不到，现在已归位。",
+    "顺带修好：5.13.0 的「导出文件 / 发送备份文件到网盘」其实也没走到原生，文件没落盘只弹了提示；这次一起修好，导出会真的存到「下载/安心工时」。",
+    "导出失败时不再假装成功，会明确提示改用备份码。",
+    "版本回退照旧：5.12.1 / 5.12.0 / 5.11.2 / 5.11.0 / 5.10.0 可选，数据都在。"
+  ]
+}
