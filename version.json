@@ -1,16 +1,10 @@
 {
   "versionCode": 53,
   "versionName": "5.15.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/0NuNrVArsW",
-  "size": 15045156,
-  "apkSha256": "066f1231e10650167c45a684b696cc2de2d446c32fb9e8a8fba36cdc115428a9",
+  "downloadUrl": "https://aka.doubaocdn.com/s/dR4qRAx4t1",
+  "size": 15046937,
+  "apkSha256": "d6d52066cb738bc367172f9e4c4a24b36ee5a192bf109d430993e2b0ac373672",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/0NuNrVArsW"
-  ],
-  "updateDesc": [
-    "「发现新版本」弹窗新增「以后都不提示更新」：点过一次就彻底安静，只有你主动点「检查更新」才会查。想恢复：设置 → 关于与更新 → 更新提示，打开开关。",
-    "关掉更新提示后，开屏不再自动联网查版本，关于页那行会标注「提示已关」。",
-    "界面回退补齐到 5.13.0：5.10.0、5.11.0、5.11.2、5.12.0、5.12.1、5.13.0 全都在包里，随便挑，记录一条不动。",
-    "回退到旧界面后，旧界面不再自己弹更新提示，屏幕右侧的小圆点是换回最新版的入口。"
+    "https://aka.doubaocdn.com/s/dR4qRAx4t1"
   ]
 }
