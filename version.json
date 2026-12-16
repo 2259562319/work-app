@@ -1,10 +1,11 @@
 {
   "versionCode": 51,
   "versionName": "5.14.0",
-  "downloadUrl": "https://github.com/2259562319/work-app/releases/download/v5.14.0/anxin-gongshi.apk",
-  "size": 0,
-  "apkSha256": "",
+  "downloadUrl": "https://aka.doubaocdn.com/s/ITXkWzpeG9",
+  "size": 14852677,
+  "apkSha256": "6fc40d6284d59039dba572b60a57f9680ffb0bbab598846808756a205395dd84",
   "downloadUrls": [
+    "https://aka.doubaocdn.com/s/ITXkWzpeG9",
     "https://github.com/2259562319/work-app/releases/download/v5.14.0/anxin-gongshi.apk",
     "https://gh-proxy.com/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk",
     "https://gh-proxy.org/https://github.com/2259562319/work-app/releases/latest/download/anxin-gongshi.apk"
