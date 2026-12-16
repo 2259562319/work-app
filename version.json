@@ -1,11 +1,11 @@
 {
   "versionCode": 53,
   "versionName": "5.15.0",
-  "downloadUrl": "https://aka.doubaocdn.com/s/FiYzNHUr5T",
-  "size": 15045095,
-  "apkSha256": "f98e569adb939e00aa3391ea1395d917713afed3e30031825e186ed4ef44a2ed",
+  "downloadUrl": "https://aka.doubaocdn.com/s/0NuNrVArsW",
+  "size": 15045156,
+  "apkSha256": "066f1231e10650167c45a684b696cc2de2d446c32fb9e8a8fba36cdc115428a9",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/FiYzNHUr5T"
+    "https://aka.doubaocdn.com/s/0NuNrVArsW"
   ],
   "updateDesc": [
     "「发现新版本」弹窗新增「以后都不提示更新」：点过一次就彻底安静，只有你主动点「检查更新」才会查。想恢复：设置 → 关于与更新 → 更新提示，打开开关。",
