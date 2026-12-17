@@ -1,10 +1,10 @@
 {
-  "patchCode": 2,
+  "patchCode": 3,
   "versionCode": 53,
   "versionName": "5.15.0",
-  "note": "修好「版本回退」弹层关不掉：右上 ✕、点遮罩、系统返回键都能关；检查更新提示已最新时可一键装补丁",
-  "url": "https://aka.doubaocdn.com/s/dR4qRAx4t1",
-  "apkSha256": "d6d52066cb738bc367172f9e4c4a24b36ee5a192bf109d430993e2b0ac373672",
-  "size": 15046937,
-  "updatedAt": "2026-12-16"
+  "note": "补丁通道打不开的根因修掉（WebView 跨域拦 fetch，改走原生取清单）；版本回退弹层关不掉已修",
+  "url": "https://aka.doubaocdn.com/s/EkzUl4eZqM",
+  "apkSha256": "7aa8f3af3fddcee403b3462f01cd8c3ba9eca8b1fdc9721478769e5f3e167b0d",
+  "size": 15047566,
+  "updatedAt": "2026-12-17"
 }
