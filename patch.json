@@ -1,10 +1,10 @@
 {
-  "patchCode": 3,
+  "patchCode": 4,
   "versionCode": 53,
   "versionName": "5.15.0",
-  "note": "补丁通道打不开的根因修掉（WebView 跨域拦 fetch，改走原生取清单）；版本回退弹层关不掉已修",
-  "url": "https://aka.doubaocdn.com/s/EkzUl4eZqM",
-  "apkSha256": "7aa8f3af3fddcee403b3462f01cd8c3ba9eca8b1fdc9721478769e5f3e167b0d",
-  "size": 15047566,
-  "updatedAt": "2026-12-17"
+  "note": "日历每个日期下面重新显示「白班 / 夜班 / 休息」；界面整体换成白纸卡片，去掉半透明和模糊，字更清楚；明细、统计、设置页重新排版",
+  "url": "https://aka.doubaocdn.com/s/WqCzN0VTNH",
+  "apkSha256": "320627cd1e8103c960e8997f0f96863624766ca313bcbe3c38869a6252b73552",
+  "size": 15035622,
+  "updatedAt": "2026-12-18"
 }
