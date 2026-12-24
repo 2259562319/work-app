@@ -1,18 +1,18 @@
 {
-  "versionCode": 65,
-  "versionName": "5.14.5",
-  "size": 13048478,
-  "apkSha256": "c01c1e3e9e58e37a11d5ac2014dd57b703a18b50193f83f407f6ac433356f68e",
-  "downloadUrl": "https://aka.doubaocdn.com/s/Au2hw3kDC6",
+  "versionCode": 66,
+  "versionName": "5.14.6",
+  "size": 13052769,
+  "apkSha256": "2c1059d8b63556bfb7822448efec2107a5d915673127e91c8c024d76aa57ce04",
+  "downloadUrl": "https://aka.doubaocdn.com/s/7UFaznsNQ0",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/Au2hw3kDC6",
-    "https://aka.doubaocdn.com/s/qDIeriv3N2"
+    "https://aka.doubaocdn.com/s/7UFaznsNQ0",
+    "https://aka.doubaocdn.com/s/JrOl4iTfeD"
   ],
   "updateDesc": [
-    "壁纸改成整屏通铺：从状态栏一直铺到导航后面，中间不再有白纸、白卡",
-    "首页内容直接浮在壁纸上，卡片默认完全透明；滚到最底也是壁纸",
-    "新增「卡片不透明度」0-100 可调：0 全透只剩字，100 回到纯白卡，还能分区微调",
-    "导航条跟着一起透，深色壁纸自动白字、浅色壁纸自动黑字",
-    "白底小胶囊（筛选、月份）固定白底深字，不会白到看不见"
+    "卡片不透明度拆成 13 个分区：首页六块、统计四块、设置两块、底部导航都能单独调，整组默认收起成一行",
+    "每块拉到不透明时字自动转深色，不再白底白字；卡上的小按钮换成实心蓝或浅灰壳，边界清楚",
+    "深色主题下统计三列标签、去开启/恢复等小按钮的对比度修正",
+    "关掉壁纸不再残留壁纸白字，纯色页面文字正常",
+    "外观页「头图高度」说明修回原位，换壁纸后立即刷新；单独调过的分区会在入口显示「N 项已调」"
   ]
 }
