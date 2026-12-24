@@ -1,11 +1,11 @@
 {
   "versionCode": 60,
   "versionName": "5.14.0",
-  "size": 13041500,
-  "apkSha256": "18766a4b6547d67ce5f35072eb5579804641248342e22a30dadaa27fbfcb49ab",
-  "downloadUrl": "https://aka.doubaocdn.com/s/3kzluDGqVl",
+  "size": 13041527,
+  "apkSha256": "a5d2024a5414e95b828c8083b4891ebba5bc23dd9dffd21138975d9997b840ce",
+  "downloadUrl": "https://aka.doubaocdn.com/s/QotJMMCxgo",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/3kzluDGqVl"
+    "https://aka.doubaocdn.com/s/QotJMMCxgo"
   ],
   "updateDesc": [
     "首页金额区分三行：到手、待结/已结、整月扣款说明，不再挤成一串",
