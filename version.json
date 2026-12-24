@@ -1,18 +1,17 @@
 {
-  "versionCode": 61,
-  "versionName": "5.14.1",
-  "size": 13043293,
-  "apkSha256": "3fb34256e86822e00685adaebe2309276c18d9f1ca47eb9c6080d5166cbaab39",
-  "downloadUrl": "https://aka.doubaocdn.com/s/UJkgMZAxNv",
+  "versionCode": 62,
+  "versionName": "5.14.2",
+  "size": 13044129,
+  "apkSha256": "d1e0324d2e8d0feb49d2e7492095769b847129a7c6c8242ead8c08e8a9976339",
+  "downloadUrl": "https://aka.doubaocdn.com/s/NEU8zOhvm5",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/UJkgMZAxNv"
+    "https://aka.doubaocdn.com/s/NEU8zOhvm5"
   ],
   "updateDesc": [
-    "三页统一成一张纸：顶栏和内容同底色，不再有一条更白的横条",
-    "底部不再被导航条切：日历最后一周、每日快照、工资卡末行都完整露出来",
-    "内容不满一屏时白纸也铺到底，不再露出下半屏灰底（设置首页看最明显）",
-    "滚动时顶栏才浮起一层淡影，停住时看不到任何分隔线",
-    "全年走势柱子加深，有数据的月份一眼能看见（原来淡到像没有）",
-    "记录/统计/设置三页共用同一套骨架：同高顶栏、同圆角白纸、同底部留白"
+    "修好「收不到更新」：镜像还在缓存旧清单时，不再把它当成「已是最新」",
+    "八个源同时问，谁先答上就等谁把最新版本号送回来，慢源也给它 5 秒",
+    "版本源换成实测能立刻回源的通道，GitHub 直连打不开也能查到新版",
+    "版本信息本地缓存从 6 小时缩到 30 分钟，刚发的版不会再被旧缓存挡住",
+    "网络不通时，「手动下载」直接给安装包直链，不再跳打不开的 GitHub 页面"
   ]
 }
