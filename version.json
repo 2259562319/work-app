@@ -1,18 +1,18 @@
 {
-  "versionCode": 63,
-  "versionName": "5.14.3",
-  "size": 13044740,
-  "apkSha256": "79b1a4f704cc64b9159d15687d3c0b94f660a7b329ccff9933ba14edd4a8d4e4",
-  "downloadUrl": "https://aka.doubaocdn.com/s/Z7vpUcskGj",
+  "versionCode": 64,
+  "versionName": "5.14.4",
+  "size": 13045180,
+  "apkSha256": "e50d287cda2a958bf08fe7e7ea252ee6fa0e0fcde5eff8bfecbe7b71de4f931a",
+  "downloadUrl": "https://aka.doubaocdn.com/s/nodlq4DF9l",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/Z7vpUcskGj"
+    "https://aka.doubaocdn.com/s/nodlq4DF9l",
+    "https://aka.doubaocdn.com/s/FjLdIBbIEQ"
   ],
   "updateDesc": [
-    "顶部那条更白的横带彻底去掉：顶栏、金额、内容、底部导航现在是同一张白纸",
-    "设置各子页（岗位与薪资、提醒与数据、关于与更新）同样一身白，不再上灰下白",
-    "顶栏不再吸顶，跟着内容一起滚，不会再和列表叠在一起",
-    "切到别的页再切回来，停在原来的位置（之前每次都跳回顶部）",
-    "进设置子页、从子页返回，都从顶部开始看",
-    "深色模式同步：整页一个颜色，不再是几块拼起来的"
+    "底部导航上方那片灰白渐隐带彻底消失：真凶是 5 个隐藏弹层的大阴影渗上来，现在关闭态一律不绘制",
+    "导航条恢复纯白，最底（手势条位置）不再露灰，整页从上到下就是一张纸",
+    "无壁纸时会透出壁纸的渐隐层全部关掉，漏底也漏不出灰",
+    "顶栏不吸顶、跟着内容一起滚，切页记住位置，进子页从顶部开始",
+    "深色模式同一底色，不会几块拼起来"
   ]
 }
