@@ -1,18 +1,18 @@
 {
-  "versionCode": 64,
-  "versionName": "5.14.4",
-  "size": 13045180,
-  "apkSha256": "e50d287cda2a958bf08fe7e7ea252ee6fa0e0fcde5eff8bfecbe7b71de4f931a",
-  "downloadUrl": "https://aka.doubaocdn.com/s/nodlq4DF9l",
+  "versionCode": 65,
+  "versionName": "5.14.5",
+  "size": 13048478,
+  "apkSha256": "c01c1e3e9e58e37a11d5ac2014dd57b703a18b50193f83f407f6ac433356f68e",
+  "downloadUrl": "https://aka.doubaocdn.com/s/Au2hw3kDC6",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/nodlq4DF9l",
-    "https://aka.doubaocdn.com/s/FjLdIBbIEQ"
+    "https://aka.doubaocdn.com/s/Au2hw3kDC6",
+    "https://aka.doubaocdn.com/s/qDIeriv3N2"
   ],
   "updateDesc": [
-    "底部导航上方那片灰白渐隐带彻底消失：真凶是 5 个隐藏弹层的大阴影渗上来，现在关闭态一律不绘制",
-    "导航条恢复纯白，最底（手势条位置）不再露灰，整页从上到下就是一张纸",
-    "无壁纸时会透出壁纸的渐隐层全部关掉，漏底也漏不出灰",
-    "顶栏不吸顶、跟着内容一起滚，切页记住位置，进子页从顶部开始",
-    "深色模式同一底色，不会几块拼起来"
+    "壁纸改成整屏通铺：从状态栏一直铺到导航后面，中间不再有白纸、白卡",
+    "首页内容直接浮在壁纸上，卡片默认完全透明；滚到最底也是壁纸",
+    "新增「卡片不透明度」0-100 可调：0 全透只剩字，100 回到纯白卡，还能分区微调",
+    "导航条跟着一起透，深色壁纸自动白字、浅色壁纸自动黑字",
+    "白底小胶囊（筛选、月份）固定白底深字，不会白到看不见"
   ]
 }
