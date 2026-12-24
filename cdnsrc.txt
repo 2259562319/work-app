@@ -1,2 +1,2 @@
-APK=https://aka.doubaocdn.com/s/NEU8zOhvm5
-SRC_INDEX=https://aka.doubaocdn.com/s/JT0cqY5xLz
+APK=https://aka.doubaocdn.com/s/Z7vpUcskGj
+SRC_INDEX=https://aka.doubaocdn.com/s/rVhHFH6Vx7

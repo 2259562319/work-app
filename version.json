@@ -1,17 +1,18 @@
 {
-  "versionCode": 62,
-  "versionName": "5.14.2",
-  "size": 13044129,
-  "apkSha256": "d1e0324d2e8d0feb49d2e7492095769b847129a7c6c8242ead8c08e8a9976339",
-  "downloadUrl": "https://aka.doubaocdn.com/s/NEU8zOhvm5",
+  "versionCode": 63,
+  "versionName": "5.14.3",
+  "size": 13044740,
+  "apkSha256": "79b1a4f704cc64b9159d15687d3c0b94f660a7b329ccff9933ba14edd4a8d4e4",
+  "downloadUrl": "https://aka.doubaocdn.com/s/Z7vpUcskGj",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/NEU8zOhvm5"
+    "https://aka.doubaocdn.com/s/Z7vpUcskGj"
   ],
   "updateDesc": [
-    "修好「收不到更新」：镜像还在缓存旧清单时，不再把它当成「已是最新」",
-    "八个源同时问，谁先答上就等谁把最新版本号送回来，慢源也给它 5 秒",
-    "版本源换成实测能立刻回源的通道，GitHub 直连打不开也能查到新版",
-    "版本信息本地缓存从 6 小时缩到 30 分钟，刚发的版不会再被旧缓存挡住",
-    "网络不通时，「手动下载」直接给安装包直链，不再跳打不开的 GitHub 页面"
+    "顶部那条更白的横带彻底去掉：顶栏、金额、内容、底部导航现在是同一张白纸",
+    "设置各子页（岗位与薪资、提醒与数据、关于与更新）同样一身白，不再上灰下白",
+    "顶栏不再吸顶，跟着内容一起滚，不会再和列表叠在一起",
+    "切到别的页再切回来，停在原来的位置（之前每次都跳回顶部）",
+    "进设置子页、从子页返回，都从顶部开始看",
+    "深色模式同步：整页一个颜色，不再是几块拼起来的"
   ]
 }
