@@ -1,18 +1,18 @@
 {
-  "versionCode": 66,
-  "versionName": "5.14.6",
-  "size": 13052769,
-  "apkSha256": "2c1059d8b63556bfb7822448efec2107a5d915673127e91c8c024d76aa57ce04",
-  "downloadUrl": "https://aka.doubaocdn.com/s/7UFaznsNQ0",
+  "versionCode": 67,
+  "versionName": "5.14.7",
+  "size": 13054452,
+  "apkSha256": "d3d01ec7e3190be3576a372dbe30122501986c2e15ac9abdc673359eeade47d7",
+  "downloadUrl": "https://aka.doubaocdn.com/s/OaNdt71dNI",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/7UFaznsNQ0",
-    "https://aka.doubaocdn.com/s/JrOl4iTfeD"
+    "https://aka.doubaocdn.com/s/OaNdt71dNI",
+    "https://aka.doubaocdn.com/s/VWVkGal5Na"
   ],
   "updateDesc": [
-    "卡片不透明度拆成 13 个分区：首页六块、统计四块、设置两块、底部导航都能单独调，整组默认收起成一行",
-    "每块拉到不透明时字自动转深色，不再白底白字；卡上的小按钮换成实心蓝或浅灰壳，边界清楚",
-    "深色主题下统计三列标签、去开启/恢复等小按钮的对比度修正",
-    "关掉壁纸不再残留壁纸白字，纯色页面文字正常",
-    "外观页「头图高度」说明修回原位，换壁纸后立即刷新；单独调过的分区会在入口显示「N 项已调」"
+    "换浅色壁纸又开着深色主题时，卡片上的字改成深色，不再白字糊在浅图上（记录页、统计页、日历、明细全部跟着壁纸亮度走）",
+    "深色主题下辅助说明文字提亮、滑块轨道看得见；分段开关的选中项改成主色块，不再是刺眼白块",
+    "壁纸模式里「添加岗位 / 把上月班表复制到本月」两行补上底，不再裸字压在图上",
+    "扣款/加钱规则的金额框加上底框；金额填负数自动纠正为正数，避免把扣款算成加钱",
+    "批量补记的提示改成「将补记 2 天 · 已有 3 天自动跳过」，一眼看懂"
   ]
 }
