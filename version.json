@@ -1,18 +1,17 @@
 {
-  "versionCode": 67,
-  "versionName": "5.14.7",
-  "size": 13054452,
-  "apkSha256": "d3d01ec7e3190be3576a372dbe30122501986c2e15ac9abdc673359eeade47d7",
-  "downloadUrl": "https://aka.doubaocdn.com/s/OaNdt71dNI",
+  "versionCode": 68,
+  "versionName": "5.14.8",
+  "size": 13054925,
+  "apkSha256": "9a45a5325c11f37f9e946543a4e55ae7c35eac539394d00990ab4b6e25b0fbbb",
+  "downloadUrl": "https://aka.doubaocdn.com/s/H1mUxvGVhj",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/OaNdt71dNI",
-    "https://aka.doubaocdn.com/s/VWVkGal5Na"
+    "https://aka.doubaocdn.com/s/H1mUxvGVhj",
+    "https://aka.doubaocdn.com/s/ciNgZahxUy"
   ],
   "updateDesc": [
-    "换浅色壁纸又开着深色主题时，卡片上的字改成深色，不再白字糊在浅图上（记录页、统计页、日历、明细全部跟着壁纸亮度走）",
-    "深色主题下辅助说明文字提亮、滑块轨道看得见；分段开关的选中项改成主色块，不再是刺眼白块",
-    "壁纸模式里「添加岗位 / 把上月班表复制到本月」两行补上底，不再裸字压在图上",
-    "扣款/加钱规则的金额框加上底框；金额填负数自动纠正为正数，避免把扣款算成加钱",
-    "批量补记的提示改成「将补记 2 天 · 已有 3 天自动跳过」，一眼看懂"
+    "修「检查更新收不到新版」：自动检查不再读本地旧缓存，只要任何一个通道拿到比本机新的版本就立刻弹更新框",
+    "版本通道从 5 个加到 9 个，超时放宽到 7 秒；弱网下一轮全超时会在 90 秒后自动再试一次",
+    "APP 常驻后台时，切回前台也会查一次（30 分钟最多一次），不用重启才能收到更新",
+    "手动检查失败时版本行会显示「检查失败 · 点这里重试」，不再没有任何反应"
   ]
 }
