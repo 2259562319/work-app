@@ -1,18 +1,18 @@
 {
-  "versionCode": 69,
-  "versionName": "5.14.9",
-  "size": 13057123,
-  "apkSha256": "32aab4fff2b67ea532f9331e87534c2c4ad4474e683ceb9024b8f316dea146ae",
-  "downloadUrl": "https://aka.doubaocdn.com/s/UkUd2U9ULm",
+  "versionCode": 70,
+  "versionName": "5.15.0",
+  "size": 13058633,
+  "apkSha256": "ebcbaf41940b072330cd4fad70426d35e237dc4656bb35ce54ce0cecf1004062",
+  "downloadUrl": "https://aka.doubaocdn.com/s/IzmEyk5dzt",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/UkUd2U9ULm",
-    "https://aka.doubaocdn.com/s/T4OugWTN9F"
+    "https://aka.doubaocdn.com/s/IzmEyk5dzt",
+    "https://aka.doubaocdn.com/s/TkEj2SalFV"
   ],
   "updateDesc": [
-    "统计页「当月工钱」改成扣款前的总数，现在「工钱 − 扣款 = 到手」能对上，不再自相矛盾",
-    "明细头部「整月另算」改成单独一行显示，开了壁纸也不会被省略号截断、不跟「记一笔」挤在一起",
-    "有扣款的日子在柱状图里改成从上方往下挂，一眼能分出是负数",
-    "修浅色主题＋深壁纸时岗位卡的分段按钮白字糊在白底上看不见",
-    "修设置页「当前岗位」卡在深色主题＋浅壁纸下黑底黑字；规则/岗位改完自动补回透明度标记"
+    "存储写满时不再半路停住：先自动腾出旧的每日快照，实在存不下会提示先导出备份，不会悄悄丢数据",
+    "记一笔时键盘弹出来不再挡住输入框和「保存」，弹层会跟着键盘抬上去",
+    "同一天有多条记录时，「已发/待发」会一起切换，待发合计和列表状态不会再对不上",
+    "批量补记生成的记录字段补齐，导出、备份、恢复之后状态和金额都一致",
+    "换月后记录页自动回到顶部，不用手动往上滑才发现月份换了"
   ]
 }
