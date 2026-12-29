@@ -1,17 +1,18 @@
 {
-  "versionCode": 68,
-  "versionName": "5.14.8",
-  "size": 13054925,
-  "apkSha256": "9a45a5325c11f37f9e946543a4e55ae7c35eac539394d00990ab4b6e25b0fbbb",
-  "downloadUrl": "https://aka.doubaocdn.com/s/H1mUxvGVhj",
+  "versionCode": 69,
+  "versionName": "5.14.9",
+  "size": 13057123,
+  "apkSha256": "32aab4fff2b67ea532f9331e87534c2c4ad4474e683ceb9024b8f316dea146ae",
+  "downloadUrl": "https://aka.doubaocdn.com/s/UkUd2U9ULm",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/H1mUxvGVhj",
-    "https://aka.doubaocdn.com/s/ciNgZahxUy"
+    "https://aka.doubaocdn.com/s/UkUd2U9ULm",
+    "https://aka.doubaocdn.com/s/T4OugWTN9F"
   ],
   "updateDesc": [
-    "修「检查更新收不到新版」：自动检查不再读本地旧缓存，只要任何一个通道拿到比本机新的版本就立刻弹更新框",
-    "版本通道多线并发一起抢，超时放宽到 7 秒；弱网下一轮全超时会在 90 秒后自动再试一次",
-    "APP 常驻后台时，切回前台也会查一次（30 分钟最多一次），不用重启才能收到更新",
-    "手动检查失败时版本行会显示「检查失败 · 点这里重试」，不再没有任何反应"
+    "统计页「当月工钱」改成扣款前的总数，现在「工钱 − 扣款 = 到手」能对上，不再自相矛盾",
+    "明细头部「整月另算」改成单独一行显示，开了壁纸也不会被省略号截断、不跟「记一笔」挤在一起",
+    "有扣款的日子在柱状图里改成从上方往下挂，一眼能分出是负数",
+    "修浅色主题＋深壁纸时岗位卡的分段按钮白字糊在白底上看不见",
+    "修设置页「当前岗位」卡在深色主题＋浅壁纸下黑底黑字；规则/岗位改完自动补回透明度标记"
   ]
 }
