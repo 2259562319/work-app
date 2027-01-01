@@ -1,18 +1,18 @@
 {
-  "versionCode": 70,
-  "versionName": "5.15.0",
-  "size": 13058633,
-  "apkSha256": "ebcbaf41940b072330cd4fad70426d35e237dc4656bb35ce54ce0cecf1004062",
-  "downloadUrl": "https://aka.doubaocdn.com/s/IzmEyk5dzt",
+  "versionCode": 71,
+  "versionName": "5.15.1",
+  "size": 13061344,
+  "apkSha256": "17d7e7915f5a14d02a3a9d6226db9b18a901938baafdfbe1833d2064dc76272a",
+  "downloadUrl": "https://aka.doubaocdn.com/s/gxWOVMEoJ7",
   "downloadUrls": [
-    "https://aka.doubaocdn.com/s/IzmEyk5dzt",
-    "https://aka.doubaocdn.com/s/TkEj2SalFV"
+    "https://aka.doubaocdn.com/s/gxWOVMEoJ7",
+    "https://aka.doubaocdn.com/s/nbqoTvVJwF"
   ],
   "updateDesc": [
-    "存储写满时不再半路停住：先自动腾出旧的每日快照，实在存不下会提示先导出备份，不会悄悄丢数据",
-    "记一笔时键盘弹出来不再挡住输入框和「保存」，弹层会跟着键盘抬上去",
-    "同一天有多条记录时，「已发/待发」会一起切换，待发合计和列表状态不会再对不上",
-    "批量补记生成的记录字段补齐，导出、备份、恢复之后状态和金额都一致",
-    "换月后记录页自动回到顶部，不用手动往上滑才发现月份换了"
+    "元旦第一次打开会有一段 5 秒的全屏「元旦快乐」，看完就收起来，之后再打开不会再出现",
+    "同一天记了两笔（白班＋夜班）时，点哪条改哪条，日历上要两笔都发完才显示「已发」",
+    "通知栏里今天的两笔会合起来显示，不再只报第一笔的金额",
+    "恢复某天的快照后可以「撤销」退回原数据，恢复和导入后会自动跳到数据所在月份",
+    "老版本留下的记录先补齐字段再进编辑弹层，不会再出现空白工时或 undefined"
   ]
 }
